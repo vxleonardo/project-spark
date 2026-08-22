@@ -22,6 +22,8 @@ import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { CART_MESSAGES, messageForLineStatus } from "@/storefront/cart/cart.errors";
 import { useCart } from "@/storefront/cart/cart.context";
+import { useCustomerWizard } from "@/storefront/customer/customer-wizard.context";
+
 import type { PublicStorePayload } from "@/lib/storefront.server";
 
 const parentRoute = getRouteApi("/loja/$slug");
