@@ -316,12 +316,17 @@ function CartPage() {
               </div>
               <div className="flex min-w-0 justify-between gap-4">
                 <dt className="min-w-0 text-muted-foreground">
-                  {cart.deliveryFee === null ? "Retirada na loja" : "Taxa de entrega"}
+                  {isDelivery ? "Taxa de entrega" : "Retirada na loja"}
                 </dt>
                 <dd className="shrink-0 tabular-nums">
-                  {cart.deliveryFee === null ? "Sem taxa" : brl(cart.deliveryFee)}
+                  {isDelivery
+                    ? cart.deliveryFee === null
+                      ? "A calcular"
+                      : brl(cart.deliveryFee)
+                    : "Sem taxa"}
                 </dd>
               </div>
+
               <div className="flex min-w-0 justify-between gap-4 border-t pt-2 text-lg font-semibold">
                 <dt>Total</dt>
                 <dd className="shrink-0 tabular-nums">{brl(cart.total)}</dd>
