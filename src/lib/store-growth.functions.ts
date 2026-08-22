@@ -1,3 +1,4 @@
+import type { JsonObject } from "@/lib/json";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
@@ -86,7 +87,7 @@ export interface AutomationRule {
   action_code: "sugerir_whatsapp" | "criar_tarefa" | "send_whatsapp_template";
   name: string;
   is_enabled: boolean;
-  config: Record<string, unknown>;
+  config: JsonObject;
   created_at: string;
   updated_at: string;
 }

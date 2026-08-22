@@ -1,3 +1,4 @@
+import type { JsonObject } from "@/lib/json";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
@@ -16,7 +17,7 @@ export type StorePlanBillingDetail = {
     id: string;
     code: string;
     name: string;
-    features: Record<string, unknown>;
+    features: JsonObject;
     max_orders_month: number | null;
     max_team_members: number | null;
     max_couriers: number | null;
@@ -122,7 +123,7 @@ export const getMyStorePlanBillingDetail = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => z.object({ storeId: storeIdSchema }).parse(data))
   .handler(async ({ data, context }) => {
-    const { data: result, error } = await context.supabase.rpc("get_my_store_plan_billing_detail", { _store_id: data.storeId } as never);
+    const { data: result, error } = await (context.supabase.rpc as unknown as RpcCaller)("get_my_store_plan_billing_detail", { _store_id: data.storeId });
     if (error) throw error;
     return result as StorePlanBillingDetail;
   });
