@@ -52,6 +52,9 @@ function CartPage() {
   const { store } = parentRoute.useLoaderData() as { store: PublicStorePayload };
   const navigate = useNavigate();
   const cart = useCart();
+  const wizard = useCustomerWizard();
+  const isDelivery = wizard.orderingContext?.type === "entrega";
+
   const [confirmEmpty, setConfirmEmpty] = useState(false);
   const [editingNotes, setEditingNotes] = useState<string | null>(null);
 
