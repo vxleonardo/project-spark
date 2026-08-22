@@ -321,7 +321,7 @@ function CreateStorePage() {
             <BrandLogo lockup="horizontal" className="h-9 w-auto sm:h-10" />
           </Link>
           <Link
-            to="/entrar/loja"
+            to="/entrar/loja" search={{}}
             className="hidden text-sm font-bold text-[#55207A] hover:underline sm:inline-flex"
           >
             Já possui conta? Entrar
@@ -693,7 +693,7 @@ function CreateStorePage() {
               </div>
               <p className="mt-3 text-center text-xs text-[#807684] sm:hidden">
                 Já possui conta?{" "}
-                <Link to="/entrar/loja" className="font-bold text-[#55207A]">
+                <Link to="/entrar/loja" search={{}} className="font-bold text-[#55207A]">
                   Entrar
                 </Link>
               </p>
