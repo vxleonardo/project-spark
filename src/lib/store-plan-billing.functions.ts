@@ -4,6 +4,8 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+type RpcCaller = (fn: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
+
 const storeIdSchema = z.string().uuid();
 const planCodeSchema = z.enum(["gratis", "essencial", "profissional", "avancado"]);
 const paidPlanCodeSchema = planCodeSchema.exclude(["gratis"]);
