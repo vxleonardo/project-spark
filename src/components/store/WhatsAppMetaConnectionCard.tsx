@@ -46,7 +46,7 @@ function loadFacebookSdk(): Promise<FacebookSdk> {
   if (window.FB) return Promise.resolve(window.FB);
   if (facebookSdkPromise) return facebookSdkPromise;
 
-  facebookSdkPromise = new Promise((resolve, reject) => {
+  const promise = new Promise<FacebookSdk>((resolve, reject) => {
     const existing = document.getElementById("facebook-jssdk") as HTMLScriptElement | null;
     const finish = () => {
       if (window.FB) resolve(window.FB);
@@ -69,12 +69,13 @@ function loadFacebookSdk(): Promise<FacebookSdk> {
     script.addEventListener("load", finish, { once: true });
     script.addEventListener("error", () => reject(new Error("FACEBOOK_SDK_UNAVAILABLE")), { once: true });
     document.head.appendChild(script);
-  }).catch((error) => {
+  }).catch((error: unknown) => {
     facebookSdkPromise = null;
     throw error;
   });
 
-  return facebookSdkPromise;
+  facebookSdkPromise = promise;
+  return promise;
 }
 
 function safeObject(value: unknown): Record<string, unknown> {

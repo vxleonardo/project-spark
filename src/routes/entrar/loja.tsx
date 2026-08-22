@@ -28,7 +28,7 @@ export const Route = createFileRoute("/entrar/loja")({
     ],
   }),
   validateSearch: (search: Record<string, unknown>) => ({
-    retorno: typeof search.retorno === "string" ? search.retorno : undefined,
+    retorno: typeof search.retorno === "string" ? search.retorno : (undefined as string | undefined),
   }),
   component: () => (
     <PublicOnlyRoute>

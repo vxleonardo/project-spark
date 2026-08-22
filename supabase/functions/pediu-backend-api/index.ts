@@ -10,6 +10,8 @@ const PUBLIC_RPCS = new Set([
   "storefront_price",
   "storefront_fulfillment",
   "storefront_validate_fulfillment",
+  "storefront_validate_fulfillment_v2",
+
   "storefront_payment_methods",
   "storefront_submit_order",
   "storefront_order_tracking",
