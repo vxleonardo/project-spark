@@ -1,0 +1,30 @@
+project_id = "tyoaawucsqmhvyibqmik"
+
+[functions.pediu-backend-api]
+verify_jwt = false
+
+[functions.pediu-public-support]
+verify_jwt = false
+
+[functions.spark-storage-migrate-once]
+verify_jwt = true
+
+[functions.comandiva-whatsapp-worker]
+verify_jwt = false
+
+[functions.comandiva-meta-whatsapp-webhook]
+verify_jwt = false
+
+[functions.comandiva-whatsapp-onboarding]
+verify_jwt = true
+
+[functions.comandiva-evolution-onboarding]
+verify_jwt = true
+
+[functions.comandiva-whatsapp-templates]
+verify_jwt = true
+[functions.comandiva-ifood-webhook]
+verify_jwt = false
+
+[functions.comandiva-ifood-worker]
+verify_jwt = false
