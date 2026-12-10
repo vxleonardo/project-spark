@@ -68,6 +68,12 @@ export type PublicOrderTracking = {
     neighborhoodName: string | null;
     estimatedMinutes: number | null;
     route?: PublicDeliveryRoute | null;
+    /**
+     * Lote F2 — prova de entrega: quando a loja exige PIN e o pedido saiu
+     * para entrega, o código de 6 dígitos aparece aqui para o cliente
+     * informar ao entregador. Fora dessa janela, required=false.
+     */
+    proof?: { required: boolean; code: string | null };
   };
   items: {
     productName: string;

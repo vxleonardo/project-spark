@@ -30,6 +30,16 @@ import {
   startMyDeliveryReturn,
   completeMyDeliveryReturn,
   reportMyDeliveryOccurrence,
+  fetchMyDeliveryDetail,
+  fetchStoreDeliveryProofSettings,
+  setStoreDeliveryProofMode,
+  fetchStoreDispatchSettings,
+  setStoreDispatchMode,
+  completeMyDeliveryWithPin,
+  completeMyDeliveryWithProofEscape,
+  setStoreCourierPaymentTerms,
+  fetchMyCourierEarnings,
+  fetchStoreCourierEarnings,
 } from "../courier.api";
 import { resetCourierAccess } from "@/lib/courier-access.functions";
 import { createStoreCourier } from "@/lib/courier-provisioning.functions";
@@ -107,3 +117,72 @@ export function useCompleteDelivery() { return useDeliveryActionMutation(complet
 export function useStartDeliveryReturn() { return useDeliveryActionMutation(startMyDeliveryReturn, "Retorno à loja iniciado."); }
 export function useCompleteDeliveryReturn() { return useDeliveryActionMutation(completeMyDeliveryReturn, "Pedido devolvido à loja."); }
 export function useReportDeliveryOccurrence() { return useDeliveryActionMutation(reportMyDeliveryOccurrence, "Ocorrência registrada."); }
+
+/* ------------------------------------------------------------------ */
+/* Lote F — várias entregas, PIN, despacho e ganhos                    */
+/* ------------------------------------------------------------------ */
+
+export function useMyDeliveryDetail(deliveryId: string | null | undefined) {
+  return useQuery({ queryKey: ["courier", "delivery-detail", deliveryId], queryFn: () => fetchMyDeliveryDetail(deliveryId as string), enabled: !!deliveryId, staleTime: 10000, refetchInterval: 15000 });
+}
+
+export function useStoreDeliveryProofSettings(storeId: string | null) {
+  return useQuery({ queryKey: ["couriers", "delivery-proof-settings", storeId], queryFn: () => fetchStoreDeliveryProofSettings(storeId), enabled: !!storeId });
+}
+export function useSetStoreDeliveryProofMode() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { storeId: string | null; mode: "none" | "pin" }) => setStoreDeliveryProofMode(input.storeId, input.mode),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["couriers", "delivery-proof-settings"] }); toast.success("Prova de entrega atualizada."); },
+    onError: (error) => toast.error(toFriendlyMessage(error)),
+  });
+}
+
+export function useStoreDispatchSettings(storeId: string | null) {
+  return useQuery({ queryKey: ["couriers", "dispatch-settings", storeId], queryFn: () => fetchStoreDispatchSettings(storeId), enabled: !!storeId });
+}
+export function useSetStoreDispatchMode() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { storeId: string | null; mode: "manual" | "automatico" }) => setStoreDispatchMode(input.storeId, input.mode),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["couriers", "dispatch-settings"] }); toast.success("Modo de despacho atualizado."); },
+    onError: (error) => toast.error(toFriendlyMessage(error)),
+  });
+}
+
+/**
+ * Conclusão com PIN: o resultado de negócio ({ ok:false, error }) volta
+ * como dado — quem chama decide a mensagem (tentativas restantes, janela
+ * de espera). Só invalidamos e comemoramos quando ok.
+ */
+export function useCompleteDeliveryWithPin() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: completeMyDeliveryWithPin,
+    onSuccess: (result) => {
+      if (result.ok) {
+        queryClient.invalidateQueries({ queryKey: ["courier", "operational-context"] });
+        queryClient.invalidateQueries({ queryKey: ["courier", "delivery-detail"] });
+        toast.success("Entrega concluída!");
+      }
+    },
+    onError: (error) => { const code = extractCode(error); if (code === "VERSION_CONFLICT") { toast.error("Esta entrega foi atualizada em outro acesso."); queryClient.invalidateQueries({ queryKey: ["courier", "operational-context"] }); } else toast.error(toFriendlyMessage(error)); },
+  });
+}
+export function useCompleteDeliveryWithProofEscape() { return useDeliveryActionMutation(completeMyDeliveryWithProofEscape, "Entrega concluída com motivo registrado."); }
+
+export function useSetStoreCourierPaymentTerms() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: setStoreCourierPaymentTerms,
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["couriers"] }); toast.success("Pagamento do entregador atualizado."); },
+    onError: (error) => { const code = extractCode(error); if (code === "VERSION_CONFLICT") { toast.error("O cadastro foi alterado em outro acesso. Recarregando..."); queryClient.invalidateQueries({ queryKey: ["couriers"] }); } else toast.error(toFriendlyMessage(error)); },
+  });
+}
+
+export function useMyCourierEarnings(from: string, to: string) {
+  return useQuery({ queryKey: ["courier", "earnings", from, to], queryFn: () => fetchMyCourierEarnings(from, to), staleTime: 30000 });
+}
+export function useStoreCourierEarnings(storeId: string | null, courierId: string | undefined, from: string, to: string, enabled = true) {
+  return useQuery({ queryKey: ["couriers", "earnings", storeId, courierId, from, to], queryFn: () => fetchStoreCourierEarnings(storeId, courierId as string, from, to), enabled: enabled && !!storeId && !!courierId });
+}

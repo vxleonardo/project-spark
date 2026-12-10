@@ -42,10 +42,12 @@ import {
   useConfirmArrivalAtStore,
   useConfirmOrderPickup,
   useMyCourierOperationalContext,
+  useMyDeliveryDetail,
   useReportDeliveryOccurrence,
   useStartDelivery,
   useStartDeliveryReturn,
 } from "@/store/couriers/hooks/useCouriers";
+import { DeliveryProofCompletion } from "@/components/courier/DeliveryProofCompletion";
 import {
   COURIER_VEHICLE_LABEL,
   DELIVERY_RETURN_REASON_LABEL,
@@ -57,7 +59,14 @@ import {
 } from "@/store/couriers/courier.formatters";
 import type { DeliveryReturnReason } from "@/store/couriers/courier.types";
 
-export const Route = createFileRoute("/app/entregador/entrega")({ component: DeliveryDetail });
+export const Route = createFileRoute("/app/entregador/entrega")({
+  // Lote F1 — com várias entregas simultâneas, a missão recebe a entrega
+  // escolhida na home; sem o parâmetro, usa a ativa mais recente.
+  validateSearch: (search: Record<string, unknown>) => ({
+    deliveryId: typeof search.deliveryId === "string" && search.deliveryId ? search.deliveryId : undefined,
+  }),
+  component: DeliveryDetail,
+});
 
 const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -76,7 +85,9 @@ function missionFor(status: string, arrivedAtStore: boolean) {
 
 function DeliveryDetail() {
   const navigate = useNavigate();
+  const { deliveryId } = Route.useSearch();
   const { data: context, isLoading, isError } = useMyCourierOperationalContext();
+  const detailQuery = useMyDeliveryDetail(deliveryId ?? null);
   const arriveAtStore = useConfirmArrivalAtStore();
   const pickupOrder = useConfirmOrderPickup();
   const startDelivery = useStartDelivery();
@@ -91,14 +102,22 @@ function DeliveryDetail() {
   const [returnOpen, setReturnOpen] = useState(false);
   const [returnReason, setReturnReason] = useState<DeliveryReturnReason>("customer_not_found");
   const [returnNote, setReturnNote] = useState("");
+  const [proofOpen, setProofOpen] = useState(false);
 
-  if (isLoading) {
+  if (isLoading || (deliveryId && detailQuery.isLoading)) {
     return <div className="min-h-dvh space-y-4 bg-background p-4"><Skeleton className="h-16 w-full" /><Skeleton className="h-40 w-full" /><Skeleton className="h-64 w-full" /></div>;
   }
 
-  const delivery = context?.activeDelivery;
+  // Lote F1 — a missão mostra a entrega escolhida (search) ou a ativa
+  // mais recente do contexto.
+  const delivery = deliveryId
+    ? detailQuery.data ?? context?.activeDeliveries?.find((item) => item.deliveryId === deliveryId) ?? null
+    : context?.activeDelivery ?? null;
   if (isError || !delivery || !context) {
     return <div className="min-h-dvh bg-background p-4"><ErrorState title="Nenhuma entrega ativa" description="Você não possui uma entrega em curso neste momento." onRetry={() => navigate({ to: "/app/entregador" })} /></div>;
+  }
+  if (delivery.status === "concluida" || delivery.status === "cancelada") {
+    return <div className="min-h-dvh bg-background p-4"><ErrorState title="Entrega encerrada" description="Esta entrega já foi finalizada. Volte para a operação para ver as demais." onRetry={() => navigate({ to: "/app/entregador" })} /></div>;
   }
 
   const handleAction = async (mutation: UseMutationResult<unknown, unknown, { deliveryId: string; expectedVersion: number; idempotencyKey: string }>) => {
@@ -138,6 +157,22 @@ function DeliveryDetail() {
   const handleCompleteReturn = async () => {
     try {
       await completeReturn.mutateAsync({ deliveryId: delivery.deliveryId, expectedVersion: delivery.version, idempotencyKey: crypto.randomUUID() });
+      await navigate({ to: "/app/entregador" });
+    } catch {
+      // O hook centraliza a mensagem de erro.
+    }
+  };
+
+  // Lote F2 — com PIN exigido pela loja, a conclusão passa pelo diálogo
+  // de código (com escape registrado); sem PIN, conclui direto.
+  const proofRequired = delivery.proofMode === "pin";
+  const handleCompleteDelivery = async () => {
+    if (proofRequired) {
+      setProofOpen(true);
+      return;
+    }
+    try {
+      await completeDelivery.mutateAsync({ deliveryId: delivery.deliveryId, expectedVersion: delivery.version, idempotencyKey: crypto.randomUUID() });
       await navigate({ to: "/app/entregador" });
     } catch {
       // O hook centraliza a mensagem de erro.
@@ -258,6 +293,17 @@ function DeliveryDetail() {
           </div>
         ) : null}
 
+        <Dialog open={proofOpen} onOpenChange={setProofOpen}>
+          <DialogContent className="max-w-[92vw] rounded-2xl">
+            <DialogHeader><DialogTitle>Confirmar a entrega</DialogTitle></DialogHeader>
+            <DeliveryProofCompletion
+              deliveryId={delivery.deliveryId}
+              expectedVersion={delivery.version}
+              onCompleted={() => { setProofOpen(false); void navigate({ to: "/app/entregador" }); }}
+            />
+          </DialogContent>
+        </Dialog>
+
         <Dialog open={returnOpen} onOpenChange={setReturnOpen}>
           <DialogContent className="max-w-[92vw] rounded-2xl">
             <DialogHeader><DialogTitle>Voltar com o pedido para a loja?</DialogTitle></DialogHeader>
@@ -278,7 +324,7 @@ function DeliveryDetail() {
           {(status === "aceita" || status === "atribuida") && !arrivedAtStore ? <Button className="h-16 w-full text-lg font-black" variant="brand" onClick={() => handleAction(arriveAtStore)} disabled={arriveAtStore.isPending}><MapPin className="mr-2 h-5 w-5" /> CHEGUEI NA LOJA</Button> : null}
           {(status === "aceita" || status === "atribuida") && arrivedAtStore ? <Button className="h-16 w-full bg-success text-lg font-black text-success-foreground hover:bg-success/90" onClick={() => handleAction(pickupOrder)} disabled={pickupOrder.isPending}><Package className="mr-2 h-5 w-5" /> COLETEI O PEDIDO</Button> : null}
           {status === "coletada" ? <Button className="h-16 w-full text-lg font-black" variant="brand" onClick={() => handleAction(startDelivery)} disabled={startDelivery.isPending}><VehicleIcon className="mr-2 h-5 w-5" /> INICIAR ENTREGA</Button> : null}
-          {status === "em_rota" ? <Button className="h-16 w-full bg-success text-lg font-black text-success-foreground hover:bg-success/90" onClick={() => handleAction(completeDelivery)} disabled={completeDelivery.isPending}><CheckCircle2 className="mr-2 h-5 w-5" /> ENTREGA CONCLUÍDA</Button> : null}
+          {status === "em_rota" ? <Button className="h-16 w-full bg-success text-lg font-black text-success-foreground hover:bg-success/90" onClick={handleCompleteDelivery} disabled={completeDelivery.isPending}><CheckCircle2 className="mr-2 h-5 w-5" /> ENTREGA CONCLUÍDA</Button> : null}
           {status === "retornando_loja" ? <Button className="h-16 w-full bg-warning text-base font-black text-warning-foreground hover:bg-warning/90" onClick={handleCompleteReturn} disabled={completeReturn.isPending}><Store className="mr-2 h-5 w-5" /> CHEGUEI À LOJA E DEVOLVI O PEDIDO</Button> : null}
         </div>
       </footer>

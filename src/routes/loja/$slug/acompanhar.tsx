@@ -180,6 +180,14 @@ function TrackingPage() {
             </div>
           ) : null}
 
+          {data.fulfillment.proof?.required && data.fulfillment.proof.code ? (
+            <div className="mb-4 rounded-xl border border-brand/30 bg-brand-soft/60 p-4 text-center">
+              <p className="text-xs font-black uppercase tracking-[.12em] text-muted-foreground">Código da entrega</p>
+              <p className="mt-1 font-mono text-4xl font-black tracking-[.3em] text-brand">{data.fulfillment.proof.code}</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Informe este código ao entregador quando receber o pedido. Ele confirma que a entrega chegou até você.</p>
+            </div>
+          ) : null}
+
           {!data.status.isFinal ? (
             <ol className="space-y-0" aria-label="Etapas do pedido">
               {steps.map((step, index) => (
