@@ -90,7 +90,7 @@ function AdminStoresPage() {
                     <TableCell className="font-semibold tabular-nums">{store.total_orders}</TableCell>
                     <TableCell>{store.current_period_end ? new Date(store.current_period_end).toLocaleDateString("pt-BR") : store.complimentary_until ? `Cortesia até ${new Date(store.complimentary_until).toLocaleDateString("pt-BR")}` : "Não agendado"}</TableCell>
                     <TableCell className="text-right">
-                      {store.status === "ativa" ? <Button size="sm" variant="outline" onClick={() => setSuspending({ id: store.id, name: store.name })}><PauseCircle className="size-4" /> Suspender</Button> : <Button size="sm" onClick={() => void activate(store.id)}><PlayCircle className="size-4" /> Ativar</Button>}
+                      {store.status === "ativa" ? <Button size="sm" variant="outline" onClick={() => setSuspending({ id: store.id, name: store.name })}><PauseCircle className="size-4" /> Suspender</Button> : store.status === "suspensa" ? <Button size="sm" onClick={() => void activate(store.id)}><PlayCircle className="size-4" /> Reativar</Button> : null}
                     </TableCell>
                   </TableRow>
                 ))}

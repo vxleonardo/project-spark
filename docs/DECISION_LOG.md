@@ -658,3 +658,8 @@ Toda ação administrativa de escrita deve ser registrada em private.platform_au
 ### D-088 — Projeção de Alertas Sanitizada
 - **Decisão:** Alertas operacionais são calculados no banco e devolvidos via RPC sanitizada, ocultando nomes e valores.
 - **Motivo:** Segurança e conformidade com RLS, permitindo que a interface saiba "que algo está errado" sem ter acesso a "quem" ou "quanto".
+
+## [2026-12-10]
+### D-089 — Suspensão de loja suspende a cobrança, com restauração condicional (Lote C)
+- **Decisão:** `admin_suspend_store` suspende também a assinatura vigente da loja (`store_subscriptions`), gravando o status anterior e a origem (`suspension_origin='store_suspension'`). `admin_reactivate_store` só restaura a assinatura quando a suspensão dela teve essa origem — assinatura suspensa por cobrança/provedor nunca revive junto com a loja. Transições de status da loja são validadas no servidor (suspender só de `ativa`/`em_implantacao`; reativar só de `suspensa`; salto ilegal = `INVALID_TRANSITION`).
+- **Motivo:** fecha AD-10/AD-11 da auditoria funcional de 10/12/2026 (loja suspensa continuava cobrável; "Ativar" forçava `ativa` de qualquer estado) preservando a proteção do lote 0054 (desacoplamento) contra reviver assinatura suspensa por inadimplência. A pausa/retomada real na Stripe continua dependente dos segredos (Lote F); o estado interno e a auditoria dos dois lados já nascem coerentes.

@@ -154,6 +154,8 @@ Status geral: `PENDENTE`
 
 #### P0.3 — Central de Lojas
 
+> **Atualização 10/12/2026 (Lote C da melhoria, baseline lote 0274):** suspender/reativar ganharam validação de transição no servidor (suspender só de `ativa`/`em_implantacao`; reativar só de `suspensa`; salto ilegal retorna `INVALID_TRANSITION`) e a suspensão da loja agora suspende junto a assinatura, com restauração condicional à origem (decisão D-089). Auditoria dos dois lados (loja e assinatura) em `audit_logs`. Pausa/retomada real na Stripe segue dependente dos segredos (Lote F).
+
 - [ ] Listagem com busca e filtros.
 - [ ] Status: ativa, trial, inadimplente, suspensa, bloqueada, arquivada.
 - [ ] Perfil 360° da loja.
@@ -257,6 +259,8 @@ Separar claramente **GMV** de **receita Comandiva**.
 **Exibição mínima por pedido:** valor cliente, taxas Stripe, taxa Comandiva, demais taxas, líquido da loja.
 
 #### P0.9 — Central de Pagamentos
+
+> **Atualização 10/12/2026 (Lote C da melhoria, baseline lote 0273):** cancelamento de pedido pago online após devolução à loja agora registra a **intenção de estorno** (`private.order_refund_intents`, idempotente por pedido/origem, com auditoria `payment.refund_intent_created`) na mesma transação do cancelamento — fecha o buraco LJ-6. A execução do refund na Stripe (e a confirmação via webhook, que já posta no ledger) depende dos segredos (Lote F). Serviços profissionais também passaram a auditar preço e status em `audit_logs` com before/after (lote 0275, AD-3).
 
 - [ ] Busca por pedido, loja, PaymentIntent/Checkout Session e cliente.
 - [ ] Status real do provedor.
