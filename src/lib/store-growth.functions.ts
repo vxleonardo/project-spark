@@ -70,17 +70,6 @@ export interface RevenuePoint {
   avg_ticket: number;
 }
 
-export interface MarketingCampaign {
-  id: string;
-  name: string;
-  audience: "todos" | GrowthSegment;
-  channel: "whatsapp";
-  message: string;
-  status: "rascunho" | "pronta" | "arquivada";
-  created_at: string;
-  updated_at: string;
-}
-
 export interface AutomationRule {
   id: string;
   event_code: AutomationEventCode;
@@ -184,38 +173,6 @@ export const getStoreRevenueSeries = createServerFn({ method: "GET" })
     const result = await rpcCaller(context.supabase)("get_store_revenue_series", { _store_id: data.storeId, _days: data.days });
     if (result.error) throw result.error;
     return (result.data ?? []) as RevenuePoint[];
-  });
-
-export const listStoreMarketingCampaigns = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => storeIdSchema.parse(d))
-  .handler(async ({ data, context }) => {
-    const result = await rpcCaller(context.supabase)("list_store_marketing_campaigns", { _store_id: data.storeId });
-    if (result.error) throw result.error;
-    return (result.data ?? []) as MarketingCampaign[];
-  });
-
-export const saveStoreMarketingCampaign = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({
-    storeId: z.string().uuid(),
-    id: z.string().uuid().nullable().optional(),
-    name: z.string().trim().min(2).max(120),
-    audience: z.enum(["todos", "novos", "recorrentes", "vip", "inativos"]),
-    message: z.string().trim().min(1).max(1200),
-    status: z.enum(["rascunho", "pronta", "arquivada"]).default("rascunho"),
-  }).parse(d))
-  .handler(async ({ data, context }) => {
-    const result = await rpcCaller(context.supabase)("save_store_marketing_campaign", {
-      _store_id: data.storeId,
-      _id: data.id ?? null,
-      _name: data.name,
-      _audience: data.audience,
-      _message: data.message,
-      _status: data.status,
-    });
-    if (result.error) throw result.error;
-    return { id: result.data as string };
   });
 
 export const listStoreAutomationRules = createServerFn({ method: "GET" })
