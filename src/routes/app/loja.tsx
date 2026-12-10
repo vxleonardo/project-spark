@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Link,
@@ -21,6 +21,7 @@ import {
   ShoppingBag,
   Truck,
   Users,
+  UsersRound,
   UtensilsCrossed,
   X,
 } from "lucide-react";
@@ -35,6 +36,8 @@ import { RequireAuth, RequireEnvironment, RequirePasswordChangeCompleted } from 
 import { useAuth } from "@/auth/useAuth";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useStoreBillingAccess } from "@/store/billing/store-billing.queries";
+import { useStorePermissions } from "@/store/permissions/store-permissions.queries";
+import type { AppPermission } from "@/domain/permissions";
 import { useStoreScope } from "@/store-scope/StoreScopeProvider";
 import { useOrderCounts, useOrderRealtime } from "@/store-orders/useStoreOrders";
 import { fetchOperationalPreview } from "@/store-config/api";
@@ -61,24 +64,29 @@ type NavItem = {
   icon: typeof LayoutGrid;
   section: NavSection;
   mobile?: boolean;
+  /** Permissão (matriz do servidor) exigida para o item aparecer — issue #45. */
+  permission?: AppPermission;
+  /** Centros restritos ao gestor da loja (proprietario/gerente no servidor). */
+  managerOnly?: boolean;
+  /** Exige a capability de crescimento do plano (can_use_growth). */
+  growth?: boolean;
 };
 
 const NAV_ITEMS: NavItem[] = [
-  { to: "/app/loja", label: "Início", icon: LayoutGrid, section: "Operação", mobile: true },
-  { to: "/app/loja/pedidos", label: "Pedidos", icon: ShoppingBag, section: "Operação", mobile: true },
-  { to: "/app/loja/cozinha", label: "Cozinha", icon: ChefHat, section: "Operação", mobile: true },
-  { to: "/app/loja/cardapio", label: "Cardápio", icon: UtensilsCrossed, section: "Operação", mobile: true },
-  { to: "/app/loja/entregas", label: "Entregas", icon: Truck, section: "Operação" },
-  { to: "/app/loja/crescimento", label: "Clientes", icon: Users, section: "Gestão" },
-  { to: "/app/loja/whatsapp", label: "WhatsApp", icon: MessageCircle, section: "Gestão" },
-  { to: "/app/loja/relatorios/entregas", label: "Relatórios", icon: BarChart3, section: "Gestão" },
-  { to: "/app/loja/modulos", label: "Recursos", icon: Blocks, section: "Conta" },
-  { to: "/app/loja/configuracoes", label: "Configurações", icon: Settings, section: "Conta" },
+  { to: "/app/loja", label: "Início", icon: LayoutGrid, section: "Operação", mobile: true, permission: "store.view_basic" },
+  { to: "/app/loja/pedidos", label: "Pedidos", icon: ShoppingBag, section: "Operação", mobile: true, permission: "orders.view_queue" },
+  { to: "/app/loja/cozinha", label: "Cozinha", icon: ChefHat, section: "Operação", mobile: true, permission: "kitchen.view" },
+  { to: "/app/loja/cardapio", label: "Cardápio", icon: UtensilsCrossed, section: "Operação", mobile: true, permission: "catalog.view" },
+  { to: "/app/loja/entregas", label: "Entregas", icon: Truck, section: "Operação", permission: "couriers.view" },
+  { to: "/app/loja/crescimento", label: "Clientes", icon: Users, section: "Gestão", permission: "reports.view_operational", growth: true },
+  { to: "/app/loja/whatsapp", label: "WhatsApp", icon: MessageCircle, section: "Gestão", permission: "reports.view_operational", growth: true },
+  { to: "/app/loja/relatorios/entregas", label: "Relatórios", icon: BarChart3, section: "Gestão", permission: "reports.view_operational" },
+  { to: "/app/loja/equipe", label: "Equipe", icon: UsersRound, section: "Gestão", permission: "team.view" },
+  { to: "/app/loja/modulos", label: "Recursos", icon: Blocks, section: "Conta", managerOnly: true },
+  { to: "/app/loja/configuracoes", label: "Configurações", icon: Settings, section: "Conta", permission: "store.manage_settings" },
 ];
 
 const NAV_SECTIONS: NavSection[] = ["Operação", "Gestão", "Conta"];
-const MOBILE_PRIMARY = NAV_ITEMS.filter((item) => item.mobile);
-const MOBILE_MORE = NAV_ITEMS.filter((item) => !item.mobile);
 
 function isActive(pathname: string, to: string) {
   if (to === "/app/loja") return pathname === "/app/loja" || pathname === "/app/loja/";
@@ -102,6 +110,7 @@ function StoreAppLayout() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const billingQuery = useStoreBillingAccess(scope.storeId);
+  const permissionsQuery = useStorePermissions(scope.storeId);
   const countsQuery = useOrderCounts(scope.storeId, Boolean(scope.storeId));
   useOrderRealtime(scope.storeId, "shell");
   const operationalQuery = useQuery({
@@ -114,6 +123,22 @@ function StoreAppLayout() {
   });
   const currentItem = NAV_ITEMS.find((item) => isActive(pathname, item.to)) ?? NAV_ITEMS[0];
   const newOrders = countsQuery.data?.byStatus?.aguardando_confirmacao ?? 0;
+  // Issue #45: item de menu só aparece para quem o servidor autorizaria
+  // (get_my_store_permissions; fallback pelo espelho de papéis globais).
+  const storePermissions = permissionsQuery.data;
+  const growthAllowed = billingQuery.data ? Boolean(billingQuery.data.can_use_growth) : true;
+  const visibleItems = useMemo(
+    () =>
+      NAV_ITEMS.filter((item) => {
+        if (item.permission && !storePermissions.permissions.includes(item.permission)) return false;
+        if (item.managerOnly && !storePermissions.isStoreManager) return false;
+        if (item.growth && !growthAllowed) return false;
+        return true;
+      }),
+    [storePermissions, growthAllowed],
+  );
+  const mobilePrimary = visibleItems.filter((item) => item.mobile);
+  const mobileMore = visibleItems.filter((item) => !item.mobile);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -164,7 +189,8 @@ function StoreAppLayout() {
 
         <nav aria-label="Navegação da loja" className="flex-1 overflow-y-auto p-3">
           {NAV_SECTIONS.map((section, sectionIndex) => {
-            const items = NAV_ITEMS.filter((item) => item.section === section);
+            const items = visibleItems.filter((item) => item.section === section);
+            if (items.length === 0) return null;
             return (
               <div key={section} className={sectionIndex > 0 ? "mt-5" : undefined}>
                 {collapsed ? null : <p className="mb-1.5 px-3 text-[10px] font-black uppercase tracking-[.16em] text-sidebar-foreground/40">{section}</p>}
@@ -202,11 +228,14 @@ function StoreAppLayout() {
               </div>
             ) : null}
             <div className="flex-1 overflow-y-auto p-3">
-              {NAV_SECTIONS.map((section, sectionIndex) => (
+              {NAV_SECTIONS.map((section, sectionIndex) => {
+                const sectionItems = visibleItems.filter((item) => item.section === section);
+                if (sectionItems.length === 0) return null;
+                return (
                 <section key={section} className={sectionIndex > 0 ? "mt-5" : undefined}>
                   <p className="mb-1.5 px-3 text-[10px] font-black uppercase tracking-[.16em] text-sidebar-foreground/40">{section}</p>
                   <div className="space-y-1">
-                    {NAV_ITEMS.filter((item) => item.section === section).map((item) => {
+                    {sectionItems.map((item) => {
                       const active = isActive(pathname, item.to);
                       const Icon = item.icon;
                       const badgeCount = badgeForItem(item, newOrders);
@@ -218,7 +247,8 @@ function StoreAppLayout() {
                     })}
                   </div>
                 </section>
-              ))}
+                );
+              })}
             </div>
           </nav>
         </div>
@@ -229,7 +259,7 @@ function StoreAppLayout() {
           <div className="max-h-[72dvh] w-full overflow-y-auto rounded-[24px] border border-border bg-card p-3 shadow-e3" onClick={(event) => event.stopPropagation()}>
             <div className="mb-3 flex items-center justify-between px-2 py-1"><div><p id="mobile-more-title" className="font-display text-lg font-black">Mais opções</p><p className="text-xs text-muted-foreground">Entregas, clientes, comunicação e conta</p></div><Button variant="ghost" size="icon" onClick={() => setMobileMoreOpen(false)} aria-label="Fechar"><X className="size-4" /></Button></div>
             {NAV_SECTIONS.map((section) => {
-              const items = MOBILE_MORE.filter((item) => item.section === section);
+              const items = mobileMore.filter((item) => item.section === section);
               if (items.length === 0) return null;
               return (
                 <section key={section} className="mb-4 last:mb-0">
@@ -270,7 +300,7 @@ function StoreAppLayout() {
         <main className="min-w-0 flex-1 pb-[calc(4.8rem+env(safe-area-inset-bottom))] lg:pb-0"><Outlet /></main>
 
         <nav aria-label="Navegação principal" className="app-premium-bottom-nav fixed inset-x-0 bottom-0 z-30 flex border-t backdrop-blur-xl lg:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-          {MOBILE_PRIMARY.map((item) => {
+          {mobilePrimary.map((item) => {
             const active = isActive(pathname, item.to);
             const Icon = item.icon;
             const badgeCount = badgeForItem(item, newOrders);
@@ -282,8 +312,8 @@ function StoreAppLayout() {
               </Link>
             );
           })}
-          <button type="button" onClick={() => { setMobileNavOpen(false); setMobileMoreOpen(true); }} aria-label="Abrir mais opções" aria-current={MOBILE_MORE.some((item) => isActive(pathname, item.to)) ? "page" : undefined} className={cn("relative flex min-h-[60px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[10px] font-semibold leading-tight sm:text-[11px]", MOBILE_MORE.some((item) => isActive(pathname, item.to)) ? "text-brand" : "text-muted-foreground")}>
-            {MOBILE_MORE.some((item) => isActive(pathname, item.to)) ? <span className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-primary" /> : null}<MoreHorizontal className="size-5 shrink-0" /><span>Mais</span>
+          <button type="button" onClick={() => { setMobileNavOpen(false); setMobileMoreOpen(true); }} aria-label="Abrir mais opções" aria-current={mobileMore.some((item) => isActive(pathname, item.to)) ? "page" : undefined} className={cn("relative flex min-h-[60px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[10px] font-semibold leading-tight sm:text-[11px]", mobileMore.some((item) => isActive(pathname, item.to)) ? "text-brand" : "text-muted-foreground")}>
+            {mobileMore.some((item) => isActive(pathname, item.to)) ? <span className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-primary" /> : null}<MoreHorizontal className="size-5 shrink-0" /><span>Mais</span>
           </button>
         </nav>
       </div>

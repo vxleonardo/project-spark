@@ -143,12 +143,14 @@ Status geral: `PENDENTE`
 
 #### P0.2 — Audit Log central
 
-- [ ] Auditar mecanismos de log já existentes.
-- [ ] Criar/normalizar `admin_audit_log` se necessário.
-- [ ] Registrar ações sensíveis server-side.
-- [ ] Criar visualizador de auditoria no painel.
-- [ ] Filtros por administrador, ação, recurso e período.
-- [ ] Exibir before/after de alterações relevantes.
+> **Atualização 10/12/2026 (Lote D da melhoria, baseline lote 0277):** o log central é a tabela existente `public.audit_logs` (sem tabela nova). A RPC `admin_list_audit_logs` (guarda `platform.audit.view`, a mesma de `get_platform_recent_errors`) alimenta a tela **Admin → Auditoria** (`src/routes/admin/auditoria.tsx`), com filtros por ação, tipo de ator, busca textual (ação/recurso) e período, paginação e o contexto do evento (inclui before/after quando a ação o registra). Passaram a ser consultáveis os eventos dos Lotes A/C: `payment.refund_intent_created`, `platform.professional_service_updated`, `platform.professional_service_order_status_changed`, `platform.store_suspended`, `platform.store_subscription_suspended`, `platform.store_reactivated`, `platform.store_subscription_restored` — e os de equipe do próprio Lote D (`store.team_member_*`, lote 0276). Prova: replay local 279/279 + smoke do Lote D (98/98, seção D3). Filtro por administrador específico (ator) segue pendente — hoje o filtro é por tipo de ator.
+
+- [x] Auditar mecanismos de log já existentes.
+- [x] Criar/normalizar `admin_audit_log` se necessário. (Normalizado sobre `audit_logs` existente.)
+- [x] Registrar ações sensíveis server-side.
+- [x] Criar visualizador de auditoria no painel.
+- [x] Filtros por administrador, ação, recurso e período. (Por tipo de ator; ator individual pendente.)
+- [x] Exibir before/after de alterações relevantes. (Via contexto do evento.)
 
 **Aceite:** qualquer mudança de plano, suspensão, impersonation, reembolso, ajuste de configuração ou permissão deixa trilha consultável.
 

@@ -20,6 +20,7 @@ import { Route as SemAcessoRouteImport } from './routes/sem-acesso'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TrocarSenhaInicialRouteImport } from './routes/trocar-senha-inicial'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminAuditoriaRouteImport } from './routes/admin/auditoria'
 import { Route as AdminExcecoesFinanceirasRouteImport } from './routes/admin/excecoes-financeiras'
 import { Route as AdminLojasRouteImport } from './routes/admin/lojas'
 import { Route as AdminModelosSolicitadosRouteImport } from './routes/admin/modelos-solicitados'
@@ -48,6 +49,7 @@ import { Route as AppLojaCozinhaRouteImport } from './routes/app/loja/cozinha'
 import { Route as AppLojaCrescimentoRouteImport } from './routes/app/loja/crescimento'
 import { Route as AppLojaDevolucoesRouteImport } from './routes/app/loja/devolucoes'
 import { Route as AppLojaEntregasRouteImport } from './routes/app/loja/entregas'
+import { Route as AppLojaEquipeRouteImport } from './routes/app/loja/equipe'
 import { Route as AppLojaFinanceiroRouteImport } from './routes/app/loja/financeiro'
 import { Route as AppLojaModulosRouteImport } from './routes/app/loja/modulos'
 import { Route as AppLojaPedidosRouteImport } from './routes/app/loja/pedidos'
@@ -151,6 +153,11 @@ const TrocarSenhaInicialRoute = TrocarSenhaInicialRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAuditoriaRoute = AdminAuditoriaRouteImport.update({
+  id: '/auditoria',
+  path: '/auditoria',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminExcecoesFinanceirasRoute =
@@ -292,6 +299,11 @@ const AppLojaDevolucoesRoute = AppLojaDevolucoesRouteImport.update({
 const AppLojaEntregasRoute = AppLojaEntregasRouteImport.update({
   id: '/entregas',
   path: '/entregas',
+  getParentRoute: () => AppLojaRoute,
+} as any)
+const AppLojaEquipeRoute = AppLojaEquipeRouteImport.update({
+  id: '/equipe',
+  path: '/equipe',
   getParentRoute: () => AppLojaRoute,
 } as any)
 const AppLojaFinanceiroRoute = AppLojaFinanceiroRouteImport.update({
@@ -578,6 +590,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/trocar-senha-inicial': typeof TrocarSenhaInicialRoute
   '/loja/$slug': typeof LojaSlugRouteRouteWithChildren
+  '/admin/auditoria': typeof AdminAuditoriaRoute
   '/admin/excecoes-financeiras': typeof AdminExcecoesFinanceirasRoute
   '/admin/lojas': typeof AdminLojasRoute
   '/admin/modelos-solicitados': typeof AdminModelosSolicitadosRoute
@@ -604,6 +617,7 @@ export interface FileRoutesByFullPath {
   '/app/loja/crescimento': typeof AppLojaCrescimentoRoute
   '/app/loja/devolucoes': typeof AppLojaDevolucoesRoute
   '/app/loja/entregas': typeof AppLojaEntregasRoute
+  '/app/loja/equipe': typeof AppLojaEquipeRoute
   '/app/loja/financeiro': typeof AppLojaFinanceiroRoute
   '/app/loja/modulos': typeof AppLojaModulosRoute
   '/app/loja/pedidos': typeof AppLojaPedidosRoute
@@ -666,6 +680,7 @@ export interface FileRoutesByTo {
   '/sem-acesso': typeof SemAcessoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/trocar-senha-inicial': typeof TrocarSenhaInicialRoute
+  '/admin/auditoria': typeof AdminAuditoriaRoute
   '/admin/excecoes-financeiras': typeof AdminExcecoesFinanceirasRoute
   '/admin/lojas': typeof AdminLojasRoute
   '/admin/modelos-solicitados': typeof AdminModelosSolicitadosRoute
@@ -688,6 +703,7 @@ export interface FileRoutesByTo {
   '/app/loja/crescimento': typeof AppLojaCrescimentoRoute
   '/app/loja/devolucoes': typeof AppLojaDevolucoesRoute
   '/app/loja/entregas': typeof AppLojaEntregasRoute
+  '/app/loja/equipe': typeof AppLojaEquipeRoute
   '/app/loja/financeiro': typeof AppLojaFinanceiroRoute
   '/app/loja/modulos': typeof AppLojaModulosRoute
   '/app/loja/pedidos': typeof AppLojaPedidosRoute
@@ -753,6 +769,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/trocar-senha-inicial': typeof TrocarSenhaInicialRoute
   '/loja/$slug': typeof LojaSlugRouteRouteWithChildren
+  '/admin/auditoria': typeof AdminAuditoriaRoute
   '/admin/excecoes-financeiras': typeof AdminExcecoesFinanceirasRoute
   '/admin/lojas': typeof AdminLojasRoute
   '/admin/modelos-solicitados': typeof AdminModelosSolicitadosRoute
@@ -779,6 +796,7 @@ export interface FileRoutesById {
   '/app/loja/crescimento': typeof AppLojaCrescimentoRoute
   '/app/loja/devolucoes': typeof AppLojaDevolucoesRoute
   '/app/loja/entregas': typeof AppLojaEntregasRoute
+  '/app/loja/equipe': typeof AppLojaEquipeRoute
   '/app/loja/financeiro': typeof AppLojaFinanceiroRoute
   '/app/loja/modulos': typeof AppLojaModulosRoute
   '/app/loja/pedidos': typeof AppLojaPedidosRoute
@@ -845,6 +863,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/trocar-senha-inicial'
     | '/loja/$slug'
+    | '/admin/auditoria'
     | '/admin/excecoes-financeiras'
     | '/admin/lojas'
     | '/admin/modelos-solicitados'
@@ -871,6 +890,7 @@ export interface FileRouteTypes {
     | '/app/loja/crescimento'
     | '/app/loja/devolucoes'
     | '/app/loja/entregas'
+    | '/app/loja/equipe'
     | '/app/loja/financeiro'
     | '/app/loja/modulos'
     | '/app/loja/pedidos'
@@ -933,6 +953,7 @@ export interface FileRouteTypes {
     | '/sem-acesso'
     | '/sitemap.xml'
     | '/trocar-senha-inicial'
+    | '/admin/auditoria'
     | '/admin/excecoes-financeiras'
     | '/admin/lojas'
     | '/admin/modelos-solicitados'
@@ -955,6 +976,7 @@ export interface FileRouteTypes {
     | '/app/loja/crescimento'
     | '/app/loja/devolucoes'
     | '/app/loja/entregas'
+    | '/app/loja/equipe'
     | '/app/loja/financeiro'
     | '/app/loja/modulos'
     | '/app/loja/pedidos'
@@ -1019,6 +1041,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/trocar-senha-inicial'
     | '/loja/$slug'
+    | '/admin/auditoria'
     | '/admin/excecoes-financeiras'
     | '/admin/lojas'
     | '/admin/modelos-solicitados'
@@ -1045,6 +1068,7 @@ export interface FileRouteTypes {
     | '/app/loja/crescimento'
     | '/app/loja/devolucoes'
     | '/app/loja/entregas'
+    | '/app/loja/equipe'
     | '/app/loja/financeiro'
     | '/app/loja/modulos'
     | '/app/loja/pedidos'
@@ -1201,6 +1225,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/auditoria': {
+      id: '/admin/auditoria'
+      path: '/auditoria'
+      fullPath: '/admin/auditoria'
+      preLoaderRoute: typeof AdminAuditoriaRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/excecoes-financeiras': {
@@ -1397,6 +1428,13 @@ declare module '@tanstack/react-router' {
       path: '/entregas'
       fullPath: '/app/loja/entregas'
       preLoaderRoute: typeof AppLojaEntregasRouteImport
+      parentRoute: typeof AppLojaRoute
+    }
+    '/app/loja/equipe': {
+      id: '/app/loja/equipe'
+      path: '/equipe'
+      fullPath: '/app/loja/equipe'
+      preLoaderRoute: typeof AppLojaEquipeRouteImport
       parentRoute: typeof AppLojaRoute
     }
     '/app/loja/financeiro': {
@@ -1746,6 +1784,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminAuditoriaRoute: typeof AdminAuditoriaRoute
   AdminExcecoesFinanceirasRoute: typeof AdminExcecoesFinanceirasRoute
   AdminLojasRoute: typeof AdminLojasRoute
   AdminModelosSolicitadosRoute: typeof AdminModelosSolicitadosRoute
@@ -1759,6 +1798,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminAuditoriaRoute: AdminAuditoriaRoute,
   AdminExcecoesFinanceirasRoute: AdminExcecoesFinanceirasRoute,
   AdminLojasRoute: AdminLojasRoute,
   AdminModelosSolicitadosRoute: AdminModelosSolicitadosRoute,
@@ -1883,6 +1923,7 @@ interface AppLojaRouteChildren {
   AppLojaCrescimentoRoute: typeof AppLojaCrescimentoRoute
   AppLojaDevolucoesRoute: typeof AppLojaDevolucoesRoute
   AppLojaEntregasRoute: typeof AppLojaEntregasRoute
+  AppLojaEquipeRoute: typeof AppLojaEquipeRoute
   AppLojaFinanceiroRoute: typeof AppLojaFinanceiroRoute
   AppLojaModulosRoute: typeof AppLojaModulosRoute
   AppLojaPedidosRoute: typeof AppLojaPedidosRoute
@@ -1906,6 +1947,7 @@ const AppLojaRouteChildren: AppLojaRouteChildren = {
   AppLojaCrescimentoRoute: AppLojaCrescimentoRoute,
   AppLojaDevolucoesRoute: AppLojaDevolucoesRoute,
   AppLojaEntregasRoute: AppLojaEntregasRoute,
+  AppLojaEquipeRoute: AppLojaEquipeRoute,
   AppLojaFinanceiroRoute: AppLojaFinanceiroRoute,
   AppLojaModulosRoute: AppLojaModulosRoute,
   AppLojaPedidosRoute: AppLojaPedidosRoute,

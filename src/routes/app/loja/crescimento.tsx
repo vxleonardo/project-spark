@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ArrowRight, Crown, MessageCircle, RefreshCw, Search, TrendingUp, Users, WalletCards } from "lucide-react";
+import { ArrowRight, Crown, LockKeyhole, MessageCircle, RefreshCw, Search, TrendingUp, Users, WalletCards } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -57,6 +57,33 @@ function CustomersCenter() {
   const maxRevenue = useMemo(() => Math.max(1, ...(revenue.data ?? []).map((point) => Number(point.revenue) || 0)), [revenue.data]);
 
   if (!storeId) return <div className="mx-auto max-w-5xl px-4 py-10 text-sm text-muted-foreground">Selecione uma loja para consultar os clientes.</div>;
+
+  // LJ-2: sem a permissão/capability de crescimento, o servidor responde
+  // FORBIDDEN — a tela mostra o motivo em vez de zeros silenciosos.
+  const accessDenied = [summary, crm, customers, revenue, campaigns].some(
+    (query) => query.isError && /FORBIDDEN|42501/i.test(query.error instanceof Error ? query.error.message : ""),
+  );
+  if (accessDenied) {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
+        <Card>
+          <CardHeader>
+            <span className="mb-2 grid size-10 place-items-center rounded-xl bg-brand-soft text-brand"><LockKeyhole className="size-5" /></span>
+            <CardTitle>Área restrita</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm leading-6 text-muted-foreground">
+              Clientes e crescimento ficam disponíveis para o proprietário e o gerente da loja, nos planos
+              com o módulo de crescimento ativo. Fale com o proprietário da loja se você precisa deste acesso.
+            </p>
+            <Button asChild variant="outline">
+              <Link to="/app/loja">Voltar ao início</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   const saveCampaign = () => {
     if (!campaignName.trim() || !campaignMessage.trim()) return;

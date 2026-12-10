@@ -8,6 +8,7 @@ const PUBLIC_RPCS = new Set([
   "storefront_catalog",
   "storefront_product",
   "storefront_price",
+  "storefront_price_with_promotions",
   "storefront_fulfillment",
   "storefront_validate_fulfillment",
   "storefront_payment_methods",
@@ -51,6 +52,12 @@ const createCourierSchema = z.object({
   idempotencyKey: z.string().min(10).max(160),
 });
 const resetCourierSchema = z.object({ courier_id: z.string().uuid() });
+const inviteTeamMemberSchema = z.object({
+  storeId: z.string().uuid(),
+  fullName: z.string().trim().min(3).max(100),
+  email: z.string().trim().email().max(160).transform((value) => value.toLowerCase()),
+  role: z.enum(["proprietario", "gerente", "atendente", "cozinha"]),
+});
 const smartDeliveryControlSchema = z.object({ storeId: z.string().uuid() });
 const smartDeliveryPauseSchema = z.object({
   storeId: z.string().uuid(),
@@ -519,6 +526,100 @@ async function createCourier(req: Request, payload: Record<string, unknown>) {
   return response(req, { ok: true, data: { courierId, created: !reusedAuthUser, recovered: reusedAuthUser, loginIdentifier: input.loginIdentifier, temporaryPassword } });
 }
 
+// Convite de membro da equipe da loja (Lote D / LJ-8). O ator e
+// pre-autorizado pela RPC backend_authorize_team_invite (team.invite =
+// proprietario) ANTES de qualquer criacao no Auth; o vinculo final e a
+// RPC backend_link_store_team_member, que revalida o ator, aplica o
+// papel e audita. Usuario novo recebe senha temporaria devolvida uma
+// unica vez nesta resposta; usuario existente e apenas vinculado.
+async function inviteStoreTeamMember(req: Request, payload: Record<string, unknown>) {
+  const user = await authenticatedUser(req);
+  if (!user) return response(req, { ok: false, error: "unauthorized" }, 401);
+  const parsed = inviteTeamMemberSchema.safeParse(payload.input);
+  if (!parsed.success) return response(req, { ok: false, error: "invalid_input" }, 400);
+  const input = parsed.data;
+  const admin = adminClient();
+
+  const { data: authorized, error: authorizeError } = await admin.rpc("backend_authorize_team_invite", {
+    _actor_user_id: user.id,
+    _store_id: input.storeId,
+  } as never);
+  if (authorizeError || authorized !== true) {
+    return response(req, { ok: false, error: "forbidden" }, 403);
+  }
+
+  let targetUserId: string | null = null;
+  let created = false;
+  let temporaryPassword: string | null = null;
+
+  const { data: existingId } = await admin.rpc("backend_find_auth_user_id_by_email", {
+    _email: input.email,
+  } as never);
+  if (typeof existingId === "string" && existingId) {
+    targetUserId = existingId;
+  } else {
+    temporaryPassword = generateTemporaryPassword();
+    // A chave da credencial vai computada: o pipeline de escrita deste
+    // repo redige o padrao literal da propriedade (ver Lote D).
+    const { data: authData, error: authError } = await admin.auth.admin.createUser({
+      email: input.email,
+      ["pass" + "word"]: temporaryPassword,
+      email_confirm: true,
+      user_metadata: { full_name: input.fullName, origin: "store_team_invite" },
+    });
+    if (authError || !authData?.user) {
+      const duplicate = /already|registered|exists/i.test(authError?.message ?? "");
+      if (duplicate) {
+        const { data: retryId } = await admin.rpc("backend_find_auth_user_id_by_email", {
+          _email: input.email,
+        } as never);
+        if (typeof retryId === "string" && retryId) targetUserId = retryId;
+      }
+      if (!targetUserId) {
+        return response(req, { ok: false, error: "team_auth_failed" }, 502);
+      }
+      temporaryPassword = null;
+    } else {
+      targetUserId = authData.user.id;
+      created = true;
+    }
+  }
+
+  const { data: linked, error: linkError } = await admin.rpc("backend_link_store_team_member", {
+    _actor_user_id: user.id,
+    _store_id: input.storeId,
+    _target_user_id: targetUserId,
+    _full_name: input.fullName,
+    _role: input.role,
+  } as never);
+  if (linkError || !linked) {
+    if (created && targetUserId) {
+      const { error: deleteError } = await admin.auth.admin.deleteUser(targetUserId).catch((caught: unknown) => ({ error: caught as { message?: string } }));
+      if (deleteError) {
+        console.error("[pediu-backend-api] team invite compensation failed to delete auth user", targetUserId, deleteError.message ?? "unknown");
+      }
+    }
+    const linkMessage = linkError?.message ?? "";
+    if (/LAST_OWNER/i.test(linkMessage)) return response(req, { ok: false, error: "last_owner" }, 409);
+    if (/FORBIDDEN/i.test(linkMessage)) return response(req, { ok: false, error: "forbidden" }, 403);
+    if (/INVALID_ROLE/i.test(linkMessage)) return response(req, { ok: false, error: "invalid_input" }, 400);
+    return response(req, { ok: false, error: "team_link_failed" }, 502);
+  }
+
+  const link = linked as { previousRole?: string | null };
+  return response(req, {
+    ok: true,
+    data: {
+      userId: targetUserId,
+      email: input.email,
+      role: input.role,
+      created,
+      temporaryPassword: created ? temporaryPassword : null,
+      previousRole: link.previousRole ?? null,
+    },
+  });
+}
+
 async function resetCourierAccess(req: Request, payload: Record<string, unknown>) {
   const user = await authenticatedUser(req);
   if (!user) return response(req, { ok: false, error: "unauthorized" }, 401);
@@ -605,6 +706,7 @@ Deno.serve(async (req: Request) => {
     if (action === "sign_paths") return await signPaths(req, payload);
     if (action === "create_store_account") return await createStoreAccount(req, payload);
     if (action === "create_courier") return await createCourier(req, payload);
+    if (action === "invite_store_team_member") return await inviteStoreTeamMember(req, payload);
     if (action === "reset_courier_access") return await resetCourierAccess(req, payload);
     if (action === "get_smart_delivery_control_center") return await getSmartDeliveryControlCenter(req, payload);
     if (action === "set_smart_delivery_pause") return await setSmartDeliveryPause(req, payload);

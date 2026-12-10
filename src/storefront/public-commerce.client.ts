@@ -100,13 +100,20 @@ async function quoteLine(
     return { ...unavailableLine(line), status: "sold_out", productName: product.name ?? null };
   }
 
-  const price = await rpc<PricePayload>("storefront_price", {
+  const priceArgs = {
     _slug: slug,
     _product_id: line.product_id,
     _variant_id: line.variant_id ?? undefined,
     _quantity: line.quantity,
     _selections: line.selections,
-  }).catch(() => null);
+  };
+  // VP-3: a cotação exibe a promoção vigente (a RPC promocional devolve o
+  // mesmo envelope de storefront_price, enriquecido). Se a chamada falhar
+  // (ex.: Edge ainda sem a RPC na allowlist), cai para o preço cheio —
+  // nunca bloqueia a compra por causa do desconto.
+  const price =
+    (await rpc<PricePayload>("storefront_price_with_promotions", priceArgs).catch(() => null)) ??
+    (await rpc<PricePayload>("storefront_price", priceArgs).catch(() => null));
 
   if (!price?.ok) {
     return {
@@ -130,6 +137,14 @@ async function quoteLine(
   }
 
   const total = round(Number(result.final_total ?? 0));
+  const originalTotal =
+    result.original_total == null ? total : round(Number(result.original_total));
+  const discountTotal =
+    result.discount_total == null ? 0 : round(Number(result.discount_total));
+  const promotion =
+    result.promotion && typeof result.promotion === "object"
+      ? (result.promotion as Record<string, unknown>)
+      : null;
   return {
     lineId: line.lineId,
     productId: line.product_id,
@@ -137,9 +152,9 @@ async function quoteLine(
     productName: product.name ?? null,
     unitPrice: round(Number(result.final_unit_price ?? result.base_price ?? 0)),
     total,
-    originalTotal: total,
-    discountTotal: 0,
-    promotionName: null,
+    originalTotal,
+    discountTotal,
+    promotionName: typeof promotion?.name === "string" ? promotion.name : null,
     optionsTotal: round(Number(result.additive_groups_total ?? 0)),
     validationErrors: [],
   };
@@ -166,8 +181,17 @@ export async function quotePublicCartFromBrowser(
       })
     : null;
 
+  // Mesmo fechamento do servidor (cart.server): subtotal é o bruto
+  // (base do pedido mínimo), desconto soma à parte e o total é
+  // subtotal − desconto + entrega.
   const subtotal = round(
-    lines.reduce((sum, line) => sum + (line.status === "ok" ? (line.total ?? 0) : 0), 0),
+    lines.reduce(
+      (sum, line) => sum + (line.status === "ok" ? (line.originalTotal ?? line.total ?? 0) : 0),
+      0,
+    ),
+  );
+  const discountTotal = round(
+    lines.reduce((sum, line) => sum + (line.status === "ok" ? line.discountTotal : 0), 0),
   );
   const deliveryFee =
     body.fulfillmentType === "entrega" && fulfillment?.isValid
@@ -188,13 +212,13 @@ export async function quotePublicCartFromBrowser(
       : [],
     storeIsOpen: Boolean(fulfillment?.storeIsOpen),
     subtotal,
-    discountTotal: 0,
+    discountTotal,
     deliveryFee,
     minimumOrderAmount,
     minimumOrderMet,
     estimatedMinutes:
       fulfillment?.estimatedMinutes == null ? null : Number(fulfillment.estimatedMinutes),
-    total: round(subtotal + (deliveryFee ?? 0)),
+    total: round(subtotal - discountTotal + (deliveryFee ?? 0)),
     hasBlockingIssues: lines.some((line) => line.status !== "ok"),
     lines,
   };

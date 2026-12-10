@@ -5,6 +5,7 @@ import {
   getPlatformBilling,
   getPlatformRecentErrors,
   listPlatformStores,
+  listPlatformAuditLogs,
   adminSuspendStore,
   adminReactivateStore,
 } from "@/lib/platform-admin.functions";
@@ -33,6 +34,16 @@ export function usePlatformRecentErrors(limit = 20) {
     queryKey: ["platform", "errors", limit],
     queryFn: () => fetchErrors({ data: { limit } }),
     refetchInterval: 60000,
+  });
+}
+
+export function usePlatformAuditLogs(
+  filters: { action?: string; actorKind?: string; search?: string; since?: string; limit?: number; offset?: number } = {},
+) {
+  const fetchLogs = useServerFn(listPlatformAuditLogs);
+  return useQuery({
+    queryKey: ["platform", "audit-logs", filters],
+    queryFn: () => fetchLogs({ data: filters }),
   });
 }
 

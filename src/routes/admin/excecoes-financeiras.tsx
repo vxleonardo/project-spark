@@ -8,6 +8,8 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import type { AdminPaymentExceptionItem, PaymentExceptionStatus } from "@/lib/admin-payment-exceptions.functions";
 
 export const Route = createFileRoute("/admin/excecoes-financeiras")({
@@ -74,14 +76,19 @@ function FinancialExceptionsPage() {
 
       <section className="space-y-3" aria-label="Fila de exceções">
         {items.map((item) => (
-          <ExceptionCard key={item.id} item={item} reviewing={actions.review.isPending} onReview={() => actions.review.mutate({ taskId: item.id, note: "Análise operacional iniciada; aguardando confirmação de reembolso pela Stripe." })} />
+          <ExceptionCard key={item.id} item={item} reviewing={actions.review.isPending} onReview={(note) => actions.review.mutate({ taskId: item.id, note })} />
         ))}
       </section>
     </main>
   );
 }
 
-function ExceptionCard({ item, reviewing, onReview }: { item: AdminPaymentExceptionItem; reviewing: boolean; onReview: () => void }) {
+function ExceptionCard({ item, reviewing, onReview }: { item: AdminPaymentExceptionItem; reviewing: boolean; onReview: (note: string) => void }) {
+  // AD-6: a nota da análise é digitada por quem analisa (fica na trilha da
+  // exceção); nada de texto fixo disfarçado de registro humano.
+  const [note, setNote] = useState("");
+  const [composing, setComposing] = useState(false);
+  const noteValid = note.trim().length >= 3 && note.trim().length <= 1000;
   const resolved = item.status === "resolved";
   const directCharge = item.metadata?.charge_pattern === "direct";
   const stripeUrl = `https://dashboard.stripe.com/payments/${encodeURIComponent(item.providerPaymentId)}`;
@@ -121,9 +128,32 @@ function ExceptionCard({ item, reviewing, onReview }: { item: AdminPaymentExcept
             <Button asChild variant="outline" size="sm">
               <a href={stripeUrl} target="_blank" rel="noreferrer">Abrir pagamento na Stripe <ArrowUpRight className="size-3.5" /></a>
             </Button>
-            {item.status === "open" ? <Button size="sm" disabled={reviewing} onClick={onReview}>{reviewing ? "Registrando…" : "Iniciar análise"}</Button> : null}
+            {item.status === "open" && !composing ? <Button size="sm" disabled={reviewing} onClick={() => setComposing(true)}>Iniciar análise</Button> : null}
           </div>
         </div>
+
+        {item.status === "open" && composing ? (
+          <div className="space-y-2 rounded-xl border border-border bg-surface-muted/25 p-3">
+            <Label htmlFor={`review-note-${item.id}`}>Nota da análise</Label>
+            <Textarea
+              id={`review-note-${item.id}`}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              maxLength={1000}
+              rows={3}
+              placeholder="O que foi verificado e qual é o próximo passo (ex.: reembolso solicitado na Stripe, aguardando charge.refunded)"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-muted-foreground">A nota fica registrada na exceção e na auditoria.</p>
+              <div className="flex gap-2">
+                <Button size="sm" variant="ghost" disabled={reviewing} onClick={() => setComposing(false)}>Voltar</Button>
+                <Button size="sm" disabled={reviewing || !noteValid} onClick={() => onReview(note.trim())}>
+                  {reviewing ? "Registrando…" : "Registrar e iniciar análise"}
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : null}
       </CardContent>
     </Card>
   );
