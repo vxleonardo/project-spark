@@ -181,7 +181,7 @@ export async function quotePublicCartFromBrowser(
       })
     : null;
 
-  // Mesmo fechamento do servidor (cart.server): subtotal é o bruto
+  // Mesmo fechamento do servidor: subtotal é o bruto
   // (base do pedido mínimo), desconto soma à parte e o total é
   // subtotal − desconto + entrega.
   const subtotal = round(

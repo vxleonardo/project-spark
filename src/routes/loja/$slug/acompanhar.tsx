@@ -201,10 +201,15 @@ function TrackingPage() {
                 />
               ))}
             </ol>
-          ) : (
+          ) : data.status.isSuccessful ? (
             <div className="rounded-xl border border-success/20 bg-success-soft/55 p-4 text-sm text-success">
               <p className="font-bold">Pedido concluído</p>
               <p className="mt-1 opacity-80">Obrigado por pedir com {data.store.name}.</p>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-border bg-surface-muted/55 p-4 text-sm text-foreground">
+              <p className="font-bold">{data.status.publicCode === "declined" ? "Pedido recusado" : "Pedido cancelado"}</p>
+              <p className="mt-1 text-muted-foreground">Este pedido foi encerrado sem ser concluído. Se precisar de ajuda, fale com {data.store.name} pelos contatos abaixo.</p>
             </div>
           )}
         </div>
