@@ -55,6 +55,16 @@ const STATUS_COPY: Record<string, { title: string; next: string }> = {
   concluida: { title: "Entrega concluída", next: "Você já pode receber uma nova corrida." },
 };
 
+// Codigos aceitos por private.courier_delivery_action no ramo 'decline'
+// (estruturados; o texto livre vai como nota separada e chega a loja).
+const DECLINE_REASONS = [
+  { code: "unavailable", label: "Estou indisponível" },
+  { code: "vehicle_problem", label: "Problema no veículo" },
+  { code: "cannot_reach_store", label: "Não consigo chegar à loja" },
+  { code: "personal_issue", label: "Motivo pessoal" },
+  { code: "other", label: "Outro" },
+] as const;
+
 function CourierDashboard() {
   const connected = useOnlineStatus();
   const { data: context, isLoading, isError, refetch, isRefetching } = useMyCourierOperationalContext();
@@ -66,6 +76,7 @@ function CourierDashboard() {
   const counter = useMyCourierDeliveryCounter();
   const [declineOpen, setDeclineOpen] = useState(false);
   const [declineReason, setDeclineReason] = useState("");
+  const [declineCode, setDeclineCode] = useState<string>("other");
 
   useEffect(() => {
     if (!context?.onlineIntent || !connected) return;
@@ -98,7 +109,7 @@ function CourierDashboard() {
   async function confirmDecline() {
     if (!offer) return;
     try {
-      await decline.mutateAsync({ deliveryId: offer.deliveryId, expectedVersion: offer.version, reasonCode: "other", idempotencyKey: crypto.randomUUID() });
+      await decline.mutateAsync({ deliveryId: offer.deliveryId, expectedVersion: offer.version, reasonCode: declineCode, reasonNote: declineReason.trim() || null, idempotencyKey: crypto.randomUUID() });
       setDeclineOpen(false);
     } catch {
       // O hook centraliza a mensagem de erro.
@@ -149,7 +160,7 @@ function CourierDashboard() {
           <div className="space-y-4 p-4">
             <div><p className="text-xs font-bold uppercase text-muted-foreground">Coleta</p><p className="mt-1 text-xl font-black">{context?.storeName}</p></div>
             <div className="flex items-center gap-2 rounded-xl bg-background/70 p-3"><MapPin className="size-5 text-brand" /><div><p className="text-[10px] font-bold uppercase text-muted-foreground">Destino</p><p className="font-bold">{offer.neighborhood || "Endereço disponível após aceitar"}</p></div></div>
-            <div className="grid grid-cols-2 gap-3"><Button variant="outline" className="h-14 font-black" onClick={() => { setDeclineReason(""); setDeclineOpen(true); }} disabled={accept.isPending || decline.isPending}>Recusar</Button><Button variant="brand" className="h-14 font-black" onClick={handleAccept} disabled={accept.isPending || decline.isPending}>Aceitar corrida</Button></div>
+            <div className="grid grid-cols-2 gap-3"><Button variant="outline" className="h-14 font-black" onClick={() => { setDeclineReason(""); setDeclineCode("other"); setDeclineOpen(true); }} disabled={accept.isPending || decline.isPending}>Recusar</Button><Button variant="brand" className="h-14 font-black" onClick={handleAccept} disabled={accept.isPending || decline.isPending}>Aceitar corrida</Button></div>
           </div>
         </section>
       ) : null}
@@ -177,7 +188,7 @@ function CourierDashboard() {
       <p className="text-center text-xs text-muted-foreground">Atualização automática · {PRESENCE_LABEL[presence]}</p>
 
       <Dialog open={declineOpen} onOpenChange={setDeclineOpen}>
-        <DialogContent className="max-w-[92vw] rounded-2xl"><DialogHeader><DialogTitle>Recusar esta corrida?</DialogTitle><DialogDescription>A entrega volta para a fila. Informe o motivo se quiser.</DialogDescription></DialogHeader><div className="space-y-2 py-2"><Label htmlFor="decline-reason">Motivo</Label><Textarea id="decline-reason" placeholder="Ex.: distância, veículo, indisponibilidade..." value={declineReason} onChange={(event) => setDeclineReason(event.target.value)} /></div><DialogFooter><Button variant="ghost" onClick={() => setDeclineOpen(false)}>Voltar</Button><Button variant="destructive" onClick={confirmDecline} disabled={decline.isPending}>Confirmar recusa</Button></DialogFooter></DialogContent>
+        <DialogContent className="max-w-[92vw] rounded-2xl"><DialogHeader><DialogTitle>Recusar esta corrida?</DialogTitle><DialogDescription>A entrega volta para a fila. A loja vê o motivo da recusa.</DialogDescription></DialogHeader><div className="space-y-3 py-2"><div className="flex flex-wrap gap-2">{DECLINE_REASONS.map((reason) => <Button key={reason.code} size="sm" type="button" variant={declineCode === reason.code ? "default" : "outline"} onClick={() => setDeclineCode(reason.code)}>{reason.label}</Button>)}</div><div className="space-y-2"><Label htmlFor="decline-reason">Detalhe (opcional)</Label><Textarea id="decline-reason" placeholder="Ex.: moto quebrou, volto em 30 min..." value={declineReason} onChange={(event) => setDeclineReason(event.target.value)} /></div></div><DialogFooter><Button variant="ghost" onClick={() => setDeclineOpen(false)}>Voltar</Button><Button variant="destructive" onClick={confirmDecline} disabled={decline.isPending}>Confirmar recusa</Button></DialogFooter></DialogContent>
       </Dialog>
     </main>
   );

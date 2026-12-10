@@ -41,6 +41,8 @@ export async function provisionCourierForStore(
           throw new Error("DADOS_INVALIDOS");
         case "courier_identifier_in_use":
           throw new Error("USUARIO_EXISTENTE");
+        case "courier_idempotency_conflict":
+          throw new Error("TENTATIVA_CONFLITANTE");
         case "courier_auth_failed":
           throw new Error("FALHA_AUTH");
         case "courier_provision_failed":

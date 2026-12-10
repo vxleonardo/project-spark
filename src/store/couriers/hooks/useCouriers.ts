@@ -16,6 +16,8 @@ import {
   retryReturnedDelivery,
   cancelReturnedDelivery,
   fetchMyCourierOperationalContext,
+  fetchDeliveryOccurrences,
+  resolveDeliveryOccurrence,
   setMyCourierOnline,
   setMyCourierOffline,
   heartbeatMyCourierPresence,
@@ -79,7 +81,15 @@ function usePostReturnMutation<T>(mutationFn: (input: T) => Promise<unknown>, su
 export function useRetryReturnedDelivery() { return usePostReturnMutation(retryReturnedDelivery, "Nova tentativa liberada. Escolha um entregador."); }
 export function useCancelReturnedDelivery() { return usePostReturnMutation(cancelReturnedDelivery, "Pedido cancelado após a devolução."); }
 
-export function useMyCourierOperationalContext() { return useQuery({ queryKey: ["courier", "operational-context"], queryFn: () => fetchMyCourierOperationalContext(), staleTime: 30000, refetchOnWindowFocus: true }); }
+// Canal de atualizacao do entregador = polling de 15 s (mesma cadencia do
+// CourierAlerts). Realtime via postgres_changes nao e viavel sem furar o
+// desenho de seguranca: deliveries/delivery_occurrences tem RLS sem nenhuma
+// policy para entregador (acesso so via RPCs DEFINER) e a unica tabela na
+// publication supabase_realtime e o outbox da loja (store_order_realtime_events),
+// ao qual o entregador nao tem acesso. Lote B (EN-2).
+export function useMyCourierOperationalContext() { return useQuery({ queryKey: ["courier", "operational-context"], queryFn: () => fetchMyCourierOperationalContext(), staleTime: 30000, refetchOnWindowFocus: true, refetchInterval: 15000 }); }
+export function useDeliveryOccurrences(storeId: string | null, orderId: string | null) { return useQuery({ queryKey: ["couriers", "occurrences", storeId, orderId], queryFn: () => fetchDeliveryOccurrences(storeId, orderId as string), enabled: !!storeId && !!orderId }); }
+export function useResolveDeliveryOccurrence() { const queryClient = useQueryClient(); return useMutation({ mutationFn: resolveDeliveryOccurrence, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["couriers", "occurrences"] }); queryClient.invalidateQueries({ queryKey: ["couriers"] }); toast.success("Ocorrência resolvida."); }, onError: (error) => toast.error(toFriendlyMessage(error)) }); }
 export function useSetCourierOnline() { const queryClient = useQueryClient(); return useMutation({ mutationFn: setMyCourierOnline, onSuccess: (data: CourierPresenceResult) => { queryClient.setQueryData(["courier", "operational-context"], (old: any) => old ? { ...old, onlineIntent: data.onlineIntent, presenceStatus: data.presenceStatus, lastSeenAt: data.lastSeenAt, version: data.version } : old); toast.success("Você está online."); }, onError: (error) => toast.error(toFriendlyMessage(error)) }); }
 export function useSetCourierOffline() { const queryClient = useQueryClient(); return useMutation({ mutationFn: setMyCourierOffline, onSuccess: (data: CourierPresenceResult) => { queryClient.setQueryData(["courier", "operational-context"], (old: any) => old ? { ...old, onlineIntent: data.onlineIntent, presenceStatus: data.presenceStatus, lastSeenAt: data.lastSeenAt, version: data.version } : old); toast.success("Você está offline."); }, onError: (error) => toast.error(toFriendlyMessage(error)) }); }
 export function useCourierHeartbeat() { const queryClient = useQueryClient(); return useMutation({ mutationFn: heartbeatMyCourierPresence, onSuccess: (data: CourierPresenceResult) => queryClient.setQueryData(["courier", "operational-context"], (old: any) => old ? { ...old, presenceStatus: data.presenceStatus, lastSeenAt: data.lastSeenAt, version: data.version } : old) }); }
