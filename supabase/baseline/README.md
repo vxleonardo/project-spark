@@ -6,8 +6,8 @@ sequência completa e ordenada de SQL que gerou o projeto Supabase **comandiva**
 
 ## Estrutura
 
-- `lotes/` — 272 arquivos `NNNN__<timestamp>_<nome>.sql`, aplicados em ordem
-  numérica estrita (`0001` → `0272`).
+- `lotes/` — 289 arquivos `NNNN__<timestamp>_<nome>.sql`, aplicados em ordem
+  numérica estrita (`0001` → `0289`).
 - `MANIFESTO.csv` — mapa de cada lote: ordem, nome original, tamanho e tipo
   (original intacta × patch de reconciliação/correção).
 - `replay/` — material do CI de replay integral (ver `replay/README.md`).
@@ -39,7 +39,18 @@ reescrever nada anterior:
 - **0262–0268 — Lote A** (catálogo simples, RPCs `backend_*` da família
   Stripe/readiness, correções pós-smoke);
 - **0269–0272 — Lote B** (alertas/ofertas do entregador, nota de recusa,
-  correção de `array_append` no fulfillment v1, RPC de apoio à issue #2).
+  correção de `array_append` no fulfillment v1, RPC de apoio à issue #2);
+- **0273–0275 — Lote C** (intenção de estorno idempotente, suspensão de loja
+  casada com a assinatura, auditoria de serviços profissionais);
+- **0276–0278 — Lote D** (permissões/equipe da loja, visualizador de
+  auditoria do admin, ocorrências nos alertas operacionais);
+- **0279–0282 — Lote F** (várias entregas simultâneas, PIN de prova de
+  entrega opcional por loja, despacho manual × automático, ganhos do
+  entregador por modelo de pagamento);
+- **0283–0285 — Lote H** (integração iFood: núcleo Open Delivery, sync de
+  status/vínculo, segredo do worker);
+- **0286–0289 — Lote J** (billing por uso: permissão, configuração,
+  medição por ledger e fechamento mensal).
 
 ## Como aplicar
 
@@ -58,8 +69,12 @@ reescrever nada anterior:
 - Replay local da Fase A sobre os lotes 0001–0258: **259/259 OK, 0 erros**
   (inclui a linha do stub no log da época).
 - Aplicação remota integral no projeto comandiva (10/12/2026): 260/260 lotes
-  sem erro na época; os lotes seguintes (0261–0272) foram aplicados um a um
-  com verificação e smokes próprios (Lote A: 41/41; Lote B: smokes por fluxo).
+  sem erro na época; os lotes seguintes (0261–0289) foram aplicados um a um
+  com verificação e smokes próprios (Lote A: 41/41; Lote B: smokes por fluxo;
+  Lote C: 32/32; Lote D: 98/98; Lote F: 43/43; Lote H: 28/28; Lote J: 31/31).
+- Replay local integral do baseline versionado (Lote G, 10/12/2026):
+  ver o resultado registrado no relatório do Lote G e no log do workflow
+  `Migration Replay (baseline)`.
 - Os arquivos deste diretório são **byte-idênticos** aos aplicados
   (SHA-256 conferido arquivo a arquivo na criação desta branch).
 
@@ -69,5 +84,5 @@ As migrations históricas em `supabase/migrations/` **não foram alteradas** —
 elas são o registro bruto de como o banco antigo evoluiu. Este baseline é a
 forma reconciliada e comprovada desse mesmo histórico. Mudanças novas de
 banco devem nascer como **lote novo no fim desta fila** (próximo número:
-`0273`), mantendo o MANIFESTO atualizado, até que o fluxo de migrations seja
+`0290`), mantendo o MANIFESTO atualizado, até que o fluxo de migrations seja
 normalizado.

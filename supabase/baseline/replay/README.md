@@ -6,23 +6,16 @@ lote der erro — é o gate que fecha o critério de CI da issue #4.
 
 ## Peças
 
-- `migration-replay.workflow.yml.txt` — o workflow do GitHub Actions pronto.
-  Ele está como `.txt` porque o token usado para versionar este baseline não
-  tinha a permissão **Workflows**; para ativar, basta renomear o conteúdo para
-  `.github/workflows/migration-replay.yml` num commit feito com uma
-  credencial que tenha essa permissão.
-
-## O que falta versionar aqui
-
-O replay fora de um projeto Supabase real precisa, antes dos lotes, do
-**stub de ambiente** (`00-stub-ambiente.sql`: papéis, schemas
-`auth`/`storage`/`vault`, funções `auth.*`, publication `supabase_realtime` e
-extensões dummy `pg_net`/`pg_cron`). Esse arquivo e os scripts de replay da
-Fase A vivem hoje apenas na pasta de auditoria do workspace
-(`project-spark-auditoria/recriacao/`) e **ainda não foram copiados para este
-diretório** — é o passo que falta para o workflow rodar de ponta a ponta.
-Enquanto isso, o workflow referencia o stub pelo caminho
-`supabase/baseline/replay/00-stub-ambiente.sql`.
+- `.github/workflows/migration-replay.yml` — o workflow do GitHub Actions
+  **ativo** (ativado no Lote G, 10/12/2026, com a permissão Workflows do
+  token `comandiva-dev-autonomo`; antes ele vivia aqui como
+  `migration-replay.workflow.yml.txt` porque o token da época não tinha essa
+  permissão).
+- `00-stub-ambiente.sql` — **versionado neste diretório** (também desde o
+  Lote G): papéis, schemas `auth`/`storage`/`vault`, funções `auth.*`,
+  publication `supabase_realtime` e extensões dummy `pg_net`/`pg_cron`.
+  Num projeto Supabase real esse ambiente já existe; o stub só é necessário
+  no replay em Postgres puro.
 
 ## Ordem de execução do replay
 
