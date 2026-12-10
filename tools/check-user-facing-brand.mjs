@@ -33,11 +33,6 @@ const scanAreas = [
   { dir: join(root, "supabase", "functions"), extensions: [".ts", ".tsx", ".html", ".txt", ".json"] },
 ];
 
-const LEGACY_ASSET_REASON =
-  "ativo vetorial legado da identidade anterior (wordmark em contornos/títulos do SVG), " +
-  "sem nenhuma referência em src/, no manifest ou nos scripts de instalação de marca; " +
-  "mantido apenas como registro histórico da identidade antiga";
-
 const allowlist = new Map([
   // Identificador técnico interno: domínio sintético de e-mail do entregador.
   // Nunca é exibido, enviado ou usado em recuperação (ver o próprio arquivo);
@@ -50,29 +45,10 @@ const allowlist = new Map([
     "supabase/functions/pediu-backend-api/index.ts",
     "mesmo domínio sintético interno courier.pediuaqui.internal — constante interna da Edge Function",
   ],
-  // Ativos legados da marca antiga em public/brand (não referenciados).
-  ["public/brand/logo-global-v3.svg", LEGACY_ASSET_REASON],
-  ["public/brand/logo-horizontal-carbon.svg", LEGACY_ASSET_REASON],
-  ["public/brand/logo-horizontal-monochrome.svg", LEGACY_ASSET_REASON],
-  ["public/brand/logo-horizontal-v2-white.svg", LEGACY_ASSET_REASON],
-  ["public/brand/logo-horizontal-v2.svg", LEGACY_ASSET_REASON],
-  ["public/brand/logo-horizontal-white.svg", LEGACY_ASSET_REASON],
-  ["public/brand/logo-stacked-carbon.svg", LEGACY_ASSET_REASON],
-  ["public/brand/logo-stacked-monochrome.svg", LEGACY_ASSET_REASON],
-  ["public/brand/logo-stacked-v2-white.svg", LEGACY_ASSET_REASON],
-  ["public/brand/logo-stacked-v2.svg", LEGACY_ASSET_REASON],
-  ["public/brand/logo-stacked-white.svg", LEGACY_ASSET_REASON],
-  ["public/brand/logo-ui-v4.svg", LEGACY_ASSET_REASON],
-  ["public/brand/pediu-aqui-master.svg", LEGACY_ASSET_REASON],
-  ["public/brand/pediu-aqui-symbol.svg", LEGACY_ASSET_REASON],
-  ["public/brand/pediu-aqui-wordmark.svg", LEGACY_ASSET_REASON],
-  ["public/brand/symbol-carbon-teal.svg", LEGACY_ASSET_REASON],
-  ["public/brand/symbol-carbon.svg", LEGACY_ASSET_REASON],
-  ["public/brand/symbol-global-v3.svg", LEGACY_ASSET_REASON],
-  ["public/brand/symbol-teal.svg", LEGACY_ASSET_REASON],
-  ["public/brand/symbol-v2.svg", LEGACY_ASSET_REASON],
-  ["public/brand/symbol-white.svg", LEGACY_ASSET_REASON],
-  ["public/brand/wordmark-v2.svg", LEGACY_ASSET_REASON],
+  // Nota (Lote K): os ativos vetoriais legados da identidade anterior que
+  // viviam em public/brand foram EXCLUÍDOS no rebrand — por isso não há mais
+  // nenhuma exceção de ativo aqui. Se um arquivo histórico voltar a ser
+  // versionado, nomeie-o nesta allowlist com o motivo.
 ]);
 
 async function walk(dir, extensions) {

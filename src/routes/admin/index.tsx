@@ -30,7 +30,7 @@ function AdminDashboard() {
   async function doReactivate(id:string,name:string){try{await reactivate.mutateAsync({storeId:id});toast.success(`Loja ${name} reativada.`)}catch{toast.error("Não foi possível reativar a loja.")}}
 
   return <main className="mx-auto w-full max-w-[1500px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-    <section className="rounded-[28px] bg-[#4B1D6D] p-6 text-white shadow-e2 lg:p-8">
+    <section className="rounded-[28px] bg-[#171216] p-6 text-white shadow-e2 lg:p-8">
       <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between"><div><Badge className="border-white/15 bg-white/10 text-white">SaaS Command Center</Badge><h1 className="mt-5 max-w-4xl font-display text-3xl font-black tracking-[-.045em] sm:text-5xl">Números reais da plataforma, sem misturar acesso com receita.</h1><p className="mt-3 max-w-3xl text-white/70">Stripe, serviços avulsos, GMV das lojas e operação separados para uma leitura financeira confiável.</p></div><div className="grid gap-3 sm:grid-cols-2"><Hero label="MRR Stripe" value={billing.isLoading?"—":money.format(mrr)} icon={<CircleDollarSign className="size-4"/>}/><Hero label="Caixa SaaS no mês" value={billing.isLoading?"—":money.format(recurringPaid+servicesPaid)} icon={<Banknote className="size-4"/>}/></div></div>
       <p className="mt-5 text-xs font-semibold text-white/60">{attention===0?"Operação estável":`${attention} ponto(s) exigindo atenção administrativa`}</p>
     </section>

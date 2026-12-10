@@ -1,18 +1,30 @@
 import { Bike, ChefHat, Clock3, ShoppingBag } from "lucide-react";
+import { useEffect, useState } from "react";
 
 /**
  * Composição de produto do hero. Não é imagem: é uma reconstrução em CSS
  * da linguagem real das telas do Comandiva (painel de pedidos + cardápio
  * no celular), usando os mesmos tokens do design system.
+ *
+ * Movimento único e significativo (padrão da landing): a cada poucos
+ * segundos um pedido novo "cai" no topo do painel — é a demonstração do
+ * produto funcionando, não um número de marketing.
  */
 export function ProductMock() {
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setTick((value) => value + 1), 4200);
+    return () => clearInterval(id);
+  }, []);
+
+  const newest = 1042 + tick;
+  const queue = tick % 3 === 2 ? 5 : 4;
+
   return (
     <div className="relative select-none" aria-hidden="true">
-      {/* halo da marca atrás da composição */}
-      <div className="pointer-events-none absolute -inset-10 rounded-[3rem] bg-brand/20 blur-3xl" />
-
       {/* painel do lojista */}
-      <div className="relative rounded-3xl border border-carbon-foreground/12 bg-surface/95 p-3 shadow-e3 backdrop-blur-xl sm:p-4">
+      <div className="relative rounded-[2rem] border border-[#171216] bg-surface p-3 sm:p-4">
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <span className="size-2.5 rounded-full bg-danger/70" />
           <span className="size-2.5 rounded-full bg-warning/70" />
@@ -23,20 +35,27 @@ export function ProductMock() {
         </div>
 
         <div className="mt-3 grid grid-cols-3 gap-2">
-          <MockKpi label="Na fila" value="4" icon={ShoppingBag} tone="brand" />
+          <MockKpi label="Na fila" value={String(queue)} icon={ShoppingBag} tone="brand" />
           <MockKpi label="Cozinha" value="2" icon={ChefHat} tone="highlight" />
           <MockKpi label="Na rua" value="3" icon={Bike} tone="info" />
         </div>
 
         <div className="mt-3 space-y-2">
-          <MockOrder code="#1042" title="2 itens · Entrega" status="Aceito" tone="brand" time="2 min" />
-          <MockOrder code="#1041" title="4 itens · Retirada" status="Em preparo" tone="highlight" time="9 min" />
-          <MockOrder code="#1040" title="1 item · Entrega" status="Saiu p/ entrega" tone="info" time="17 min" />
+          <MockOrder
+            key={newest}
+            code={`#${newest}`}
+            title="2 itens · Entrega"
+            status="Novo"
+            tone="brand"
+            time="agora"
+          />
+          <MockOrder code={`#${newest - 1}`} title="4 itens · Retirada" status="Em preparo" tone="highlight" time="9 min" />
+          <MockOrder code={`#${newest - 2}`} title="1 item · Entrega" status="Saiu p/ entrega" tone="info" time="17 min" />
         </div>
       </div>
 
       {/* cardápio no celular, sobreposto */}
-      <div className="absolute -bottom-8 -right-3 w-[38%] min-w-[132px] max-w-[190px] rounded-[1.75rem] border border-carbon-foreground/15 bg-carbon p-2 shadow-e3 sm:-right-8">
+      <div className="absolute -bottom-8 -right-3 w-[38%] min-w-[132px] max-w-[190px] rounded-[1.75rem] border border-[#171216] bg-carbon p-2 sm:-right-8">
         <div className="rounded-[1.35rem] bg-surface p-2.5">
           <div className="h-12 rounded-lg bg-brand/25" />
           <div className="mt-2 flex gap-1.5">

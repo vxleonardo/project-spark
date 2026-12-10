@@ -145,7 +145,7 @@ function FieldError({ value }: { value?: string }) {
 }
 
 const inputClass =
-  "h-14 rounded-2xl border-[#DED7E3] bg-white text-base text-[#17131C] shadow-none placeholder:text-[#9B929F] focus-visible:border-[#55207A]/45 focus-visible:ring-[#55207A]/12";
+  "h-14 rounded-2xl border-[#E0D6D0] bg-white text-base text-[#171216] shadow-none placeholder:text-[#A39A94] focus-visible:border-[#171216]/45 focus-visible:ring-[#171216]/12";
 
 function CreateStorePage() {
   const navigate = useNavigate();
@@ -314,15 +314,15 @@ function CreateStorePage() {
   }
 
   return (
-    <main className="min-h-dvh bg-[radial-gradient(circle_at_100%_0%,rgba(255,104,31,.08),transparent_24rem),radial-gradient(circle_at_0%_100%,rgba(85,32,122,.055),transparent_24rem),#FCFAF8] text-[#17131C]">
-      <header className="border-b border-[#EAE5ED]/80 bg-[#FCFAF8]/90 backdrop-blur-xl">
+    <main className="min-h-dvh bg-[radial-gradient(circle_at_100%_0%,rgba(255,77,0,.08),transparent_24rem),radial-gradient(circle_at_0%_100%,rgba(23,18,22,.055),transparent_24rem),#FAF8F7] text-[#171216]">
+      <header className="border-b border-[#E8E2DE]/80 bg-[#FAF8F7]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-[76px] max-w-[1040px] items-center justify-between px-4 sm:px-6">
           <Link to="/" aria-label="Comandiva, voltar ao início">
             <BrandLogo lockup="horizontal" className="h-9 w-auto sm:h-10" />
           </Link>
           <Link
             to="/entrar/loja"
-            className="hidden text-sm font-bold text-[#55207A] hover:underline sm:inline-flex"
+            className="hidden text-sm font-bold text-[#171216] hover:underline sm:inline-flex"
           >
             Já possui conta? Entrar
           </Link>
@@ -332,16 +332,16 @@ function CreateStorePage() {
       <div className="mx-auto w-full max-w-[1040px] px-4 py-6 sm:px-6 sm:py-10 lg:py-12">
         <Link
           to="/"
-          className="mb-5 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-[#55207A] sm:hidden"
+          className="mb-5 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-[#171216] sm:hidden"
         >
           <ArrowLeft className="size-4" /> Voltar ao início
         </Link>
 
-        <section className="rounded-[28px] border border-[#EAE5ED] bg-white/88 shadow-[0_22px_70px_rgba(27,13,44,.08)] backdrop-blur-sm">
-          <div className="border-b border-[#EAE5ED] p-5 sm:p-7 lg:p-8">
+        <section className="rounded-[28px] border border-[#E8E2DE] bg-white/88 shadow-[0_22px_70px_rgba(23,18,22,.08)] backdrop-blur-sm">
+          <div className="border-b border-[#E8E2DE] p-5 sm:p-7 lg:p-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#F2EAF5] text-[#55207A]">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFEEE3] text-[#171216]">
                   <CheckCircle2 className="size-5" />
                 </div>
                 <div>
@@ -355,7 +355,7 @@ function CreateStorePage() {
                   </p>
                 </div>
               </div>
-              <span className="inline-flex w-fit rounded-full bg-[#FFF0E8] px-3 py-1.5 text-xs font-extrabold text-[#C94A0E]">
+              <span className="inline-flex w-fit rounded-full bg-[#FFEEE3] px-3 py-1.5 text-xs font-extrabold text-[#B23300]">
                 Etapa {step + 1} de 4
               </span>
             </div>
@@ -366,7 +366,7 @@ function CreateStorePage() {
                   key={item.title}
                   className={cn(
                     "h-1.5 flex-1 rounded-full transition-colors",
-                    index <= step ? "bg-[#FF681F]" : "bg-[#E7DDEA]",
+                    index <= step ? "bg-[#FF4D00]" : "bg-[#E8E2DE]",
                   )}
                 />
               ))}
@@ -376,10 +376,10 @@ function CreateStorePage() {
           <form onSubmit={submit}>
             <div className="p-5 sm:p-7 lg:p-8">
               <div className="max-w-3xl">
-                <h1 className="font-display text-3xl font-extrabold tracking-[-.04em] text-[#55207A] sm:text-4xl">
+                <h1 className="font-display text-3xl font-extrabold tracking-[-.04em] text-[#171216] sm:text-4xl">
                   {STEPS[step].title}
                 </h1>
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-[#69626E] sm:text-base sm:leading-7">
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-[#6E646B] sm:text-base sm:leading-7">
                   {STEPS[step].description}
                 </p>
               </div>
@@ -394,7 +394,7 @@ function CreateStorePage() {
                         Nome da loja
                       </Label>
                       <div className="relative">
-                        <Store className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#55207A]" />
+                        <Store className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#171216]" />
                         <Input
                           id="storeName"
                           value={form.storeName}
@@ -411,8 +411,8 @@ function CreateStorePage() {
                       <Label htmlFor="slug" className="font-bold text-[#2B183B]">
                         Endereço do cardápio
                       </Label>
-                      <div className="flex overflow-hidden rounded-2xl border border-[#DED7E3] bg-white focus-within:border-[#55207A]/45 focus-within:ring-2 focus-within:ring-[#55207A]/12">
-                        <span className="flex h-14 items-center border-r border-[#EAE5ED] bg-[#F7F2F8] px-4 text-sm font-extrabold text-[#55207A]">
+                      <div className="flex overflow-hidden rounded-2xl border border-[#E0D6D0] bg-white focus-within:border-[#171216]/45 focus-within:ring-2 focus-within:ring-[#171216]/12">
+                        <span className="flex h-14 items-center border-r border-[#E8E2DE] bg-[#F4F1EF] px-4 text-sm font-extrabold text-[#171216]">
                           /loja/
                         </span>
                         <Input
@@ -426,11 +426,11 @@ function CreateStorePage() {
                           onBlur={(event) => void verifySlug(event.target.value)}
                           disabled={busy}
                           placeholder="bella-napoli"
-                          className="h-14 rounded-none border-0 bg-white text-base text-[#17131C] shadow-none focus-visible:ring-0"
+                          className="h-14 rounded-none border-0 bg-white text-base text-[#171216] shadow-none focus-visible:ring-0"
                         />
                       </div>
                       <p className="text-xs text-[#807684]">
-                        Seu link ficará: <strong className="text-[#55207A]">/loja/{effectiveSlug || "sua-loja"}</strong>
+                        Seu link ficará: <strong className="text-[#171216]">/loja/{effectiveSlug || "sua-loja"}</strong>
                       </p>
                       <FieldError value={errors.slug} />
                       {slugState ? (
@@ -446,7 +446,7 @@ function CreateStorePage() {
                       <h2 className="text-xl font-extrabold tracking-[-.02em] text-[#2B183B]">
                         Qual é o tipo da sua loja?
                       </h2>
-                      <p className="mt-1.5 text-sm leading-6 text-[#69626E]">
+                      <p className="mt-1.5 text-sm leading-6 text-[#6E646B]">
                         Isso define o modelo inicial do cardápio. Você pode personalizar tudo depois.
                       </p>
                     </div>
@@ -477,18 +477,18 @@ function CreateStorePage() {
                               "relative min-h-[112px] rounded-[20px] border p-3.5 text-left transition sm:min-h-[126px] sm:p-4",
                               profile.code === "outros" && "col-span-2 min-h-[92px] sm:min-h-[100px]",
                               selectedType
-                                ? "border-[#FF681F] bg-[#FFF8F4] shadow-[0_10px_26px_rgba(255,104,31,.09)] ring-1 ring-[#FF681F]/20"
-                                : "border-[#EAE5ED] bg-white hover:border-[#55207A]/25 hover:shadow-[0_10px_28px_rgba(27,13,44,.05)]",
+                                ? "border-[#FF4D00] bg-[#FFF8F4] shadow-[0_10px_26px_rgba(255,77,0,.09)] ring-1 ring-[#FF4D00]/20"
+                                : "border-[#E8E2DE] bg-white hover:border-[#171216]/25 hover:shadow-[0_10px_28px_rgba(23,18,22,.05)]",
                             )}
                           >
                             {selectedType ? (
-                              <span className="absolute right-3 top-3 flex size-6 items-center justify-center rounded-full bg-[#55207A] text-white">
+                              <span className="absolute right-3 top-3 flex size-6 items-center justify-center rounded-full bg-[#171216] text-white">
                                 <Check className="size-3.5" />
                               </span>
                             ) : null}
                             <div
                               className={cn(
-                                "mb-3 flex size-10 items-center justify-center rounded-2xl bg-[#F2EAF5] text-[#55207A] sm:size-11",
+                                "mb-3 flex size-10 items-center justify-center rounded-2xl bg-[#FFEEE3] text-[#171216] sm:size-11",
                                 profile.code === "outros" && "mb-0 mr-3 inline-flex align-middle",
                               )}
                             >
@@ -510,7 +510,7 @@ function CreateStorePage() {
                   </div>
 
                   {form.profileCode === "outros" ? (
-                    <div className="space-y-2.5 rounded-[20px] border border-dashed border-[#55207A]/25 bg-[#F7F2F8]/70 p-4 sm:p-5">
+                    <div className="space-y-2.5 rounded-[20px] border border-dashed border-[#171216]/25 bg-[#F4F1EF]/70 p-4 sm:p-5">
                       <Label htmlFor="otherBusinessType" className="font-bold text-[#2B183B]">
                         Qual é o seu tipo de negócio?
                       </Label>
@@ -536,7 +536,7 @@ function CreateStorePage() {
                   <div className="space-y-2.5 sm:col-span-2">
                     <Label htmlFor="phone" className="font-bold text-[#2B183B]">WhatsApp</Label>
                     <div className="relative">
-                      <Phone className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#55207A]" />
+                      <Phone className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#171216]" />
                       <Input
                         id="phone"
                         inputMode="tel"
@@ -552,7 +552,7 @@ function CreateStorePage() {
                   <div className="space-y-2.5">
                     <Label htmlFor="city" className="font-bold text-[#2B183B]">Cidade</Label>
                     <div className="relative">
-                      <MapPin className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#55207A]" />
+                      <MapPin className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#171216]" />
                       <Input
                         id="city"
                         value={form.city}
@@ -584,7 +584,7 @@ function CreateStorePage() {
                   <div className="space-y-2.5">
                     <Label htmlFor="ownerName" className="font-bold text-[#2B183B]">Seu nome</Label>
                     <div className="relative">
-                      <UserRound className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#55207A]" />
+                      <UserRound className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#171216]" />
                       <Input
                         id="ownerName"
                         value={form.ownerName}
@@ -599,7 +599,7 @@ function CreateStorePage() {
                   <div className="space-y-2.5">
                     <Label htmlFor="email" className="font-bold text-[#2B183B]">E-mail de acesso</Label>
                     <div className="relative">
-                      <Mail className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#55207A]" />
+                      <Mail className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#171216]" />
                       <Input
                         id="email"
                         type="email"
@@ -629,32 +629,32 @@ function CreateStorePage() {
 
               {step === 3 ? (
                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-[20px] border border-[#EAE5ED] bg-[#FCFAF8] p-4 sm:p-5">
+                  <div className="rounded-[20px] border border-[#E8E2DE] bg-[#FAF8F7] p-4 sm:p-5">
                     <p className="text-xs font-extrabold uppercase tracking-[.12em] text-[#8A7F8E]">Sua loja</p>
                     <p className="mt-2 text-lg font-extrabold text-[#2B183B]">{form.storeName}</p>
-                    <p className="mt-1 text-sm text-[#69626E]">/loja/{effectiveSlug}</p>
+                    <p className="mt-1 text-sm text-[#6E646B]">/loja/{effectiveSlug}</p>
                   </div>
-                  <div className="rounded-[20px] border border-[#EAE5ED] bg-[#FCFAF8] p-4 sm:p-5">
+                  <div className="rounded-[20px] border border-[#E8E2DE] bg-[#FAF8F7] p-4 sm:p-5">
                     <p className="text-xs font-extrabold uppercase tracking-[.12em] text-[#8A7F8E]">Tipo</p>
                     <p className="mt-2 text-lg font-extrabold text-[#2B183B]">
                       {selectedProfile?.name}
                     </p>
                     {form.profileCode === "outros" ? (
-                      <p className="mt-1 text-sm text-[#69626E]">{form.otherBusinessType.trim()}</p>
+                      <p className="mt-1 text-sm text-[#6E646B]">{form.otherBusinessType.trim()}</p>
                     ) : null}
                   </div>
-                  <div className="rounded-[20px] border border-[#EAE5ED] bg-[#FCFAF8] p-4 sm:p-5">
+                  <div className="rounded-[20px] border border-[#E8E2DE] bg-[#FAF8F7] p-4 sm:p-5">
                     <p className="text-xs font-extrabold uppercase tracking-[.12em] text-[#8A7F8E]">Local</p>
                     <p className="mt-2 text-base font-bold text-[#2B183B]">{form.city}/{form.state}</p>
-                    <p className="mt-1 text-sm text-[#69626E]">{form.phone}</p>
+                    <p className="mt-1 text-sm text-[#6E646B]">{form.phone}</p>
                   </div>
-                  <div className="rounded-[20px] border border-[#EAE5ED] bg-[#FCFAF8] p-4 sm:p-5">
+                  <div className="rounded-[20px] border border-[#E8E2DE] bg-[#FAF8F7] p-4 sm:p-5">
                     <p className="text-xs font-extrabold uppercase tracking-[.12em] text-[#8A7F8E]">Acesso</p>
                     <p className="mt-2 text-base font-bold text-[#2B183B]">{form.ownerName}</p>
-                    <p className="mt-1 break-all text-sm text-[#69626E]">{form.email}</p>
+                    <p className="mt-1 break-all text-sm text-[#6E646B]">{form.email}</p>
                   </div>
-                  <div className="sm:col-span-2 rounded-[20px] border border-[#55207A]/12 bg-[#F7F2F8] p-4 sm:p-5">
-                    <p className="font-bold text-[#55207A]">
+                  <div className="sm:col-span-2 rounded-[20px] border border-[#171216]/12 bg-[#F4F1EF] p-4 sm:p-5">
+                    <p className="font-bold text-[#171216]">
                       {paid
                         ? `Depois de criar a loja, você continuará para o Plano ${PLAN_NAMES[selected.plan]}.`
                         : "Sua loja começará no Plano Gratuito."}
@@ -664,14 +664,14 @@ function CreateStorePage() {
               ) : null}
             </div>
 
-            <div className="sticky bottom-0 z-10 border-t border-[#EAE5ED] bg-white/95 p-4 backdrop-blur-xl sm:static sm:px-7 sm:py-5 lg:px-8">
+            <div className="sticky bottom-0 z-10 border-t border-[#E8E2DE] bg-white/95 p-4 backdrop-blur-xl sm:static sm:px-7 sm:py-5 lg:px-8">
               <div className="flex gap-3">
                 {step > 0 ? (
                   <button
                     type="button"
                     onClick={goBack}
                     disabled={busy}
-                    className="inline-flex h-14 min-w-[108px] items-center justify-center gap-2 rounded-2xl border border-[#DED7E3] bg-white px-5 text-sm font-extrabold text-[#55207A] transition hover:bg-[#F7F2F8] disabled:opacity-50"
+                    className="inline-flex h-14 min-w-[108px] items-center justify-center gap-2 rounded-2xl border border-[#E0D6D0] bg-white px-5 text-sm font-extrabold text-[#171216] transition hover:bg-[#F4F1EF] disabled:opacity-50"
                   >
                     <ArrowLeft className="size-4" /> Voltar
                   </button>
@@ -680,7 +680,7 @@ function CreateStorePage() {
                   type={step === 3 ? "submit" : "button"}
                   onClick={step < 3 ? advance : undefined}
                   disabled={busy}
-                  className="inline-flex h-14 flex-1 items-center justify-center rounded-2xl bg-[#FF681F] px-5 text-center text-base font-extrabold text-white shadow-[0_10px_24px_rgba(255,104,31,.20)] transition hover:bg-[#E95612] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex h-14 flex-1 items-center justify-center rounded-2xl bg-[#FF4D00] px-5 text-center text-base font-extrabold text-white shadow-[0_10px_24px_rgba(255,77,0,.20)] transition hover:bg-[#E84800] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {busy
                     ? "Criando loja…"
@@ -693,7 +693,7 @@ function CreateStorePage() {
               </div>
               <p className="mt-3 text-center text-xs text-[#807684] sm:hidden">
                 Já possui conta?{" "}
-                <Link to="/entrar/loja" className="font-bold text-[#55207A]">
+                <Link to="/entrar/loja" className="font-bold text-[#171216]">
                   Entrar
                 </Link>
               </p>

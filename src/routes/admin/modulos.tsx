@@ -31,8 +31,8 @@ function PlatformAddonPricingPage() {
   const providerReady = items.filter((item) => item.monthly_price?.provider_ready || item.annual_price?.provider_ready).length;
 
   return <main className="mx-auto w-full max-w-[1500px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-    <section className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#4B1D6D] p-6 text-white shadow-e2 sm:p-8">
-      <div className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-[#FF6A4D]/20 blur-3xl" />
+    <section className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#171216] p-6 text-white shadow-e2 sm:p-8">
+      <div className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-[#FF4D00]/20 blur-3xl" />
       <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between"><div><div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-black uppercase tracking-[.12em]"><CircleDollarSign className="size-3.5"/> Monetização</div><h1 className="mt-4 font-display text-3xl font-black sm:text-4xl">Módulos e preços</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-white/70">Catálogo, preços e assinaturas do Comandiva processados exclusivamente pela Stripe.</p></div><Badge className="w-fit border-white/15 bg-white/10 text-white hover:bg-white/10">Provider: Stripe</Badge></div>
     </section>
 

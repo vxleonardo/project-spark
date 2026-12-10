@@ -54,7 +54,7 @@ function ProfessionalServicesAdminPage() {
 
   return (
     <main className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-      <section className="rounded-[28px] border border-white/10 bg-[#4B1D6D] p-6 text-white shadow-e2 sm:p-8">
+      <section className="rounded-[28px] border border-white/10 bg-[#171216] p-6 text-white shadow-e2 sm:p-8">
         <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-black uppercase tracking-[.12em]"><BriefcaseBusiness className="size-3.5" /> Receita avulsa</div>
         <h1 className="mt-4 font-display text-3xl font-black sm:text-4xl">Serviços profissionais</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-white/70">Defina preços, acompanhe pagamentos e controle a execução dos serviços sem misturar com assinatura ou add-ons recorrentes.</p>
