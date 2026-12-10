@@ -1,4 +1,4 @@
-export const EXPECTED_SUPABASE_PROJECT_REF = "ypgteuxzgqmkkkpvibhi";
+export const EXPECTED_SUPABASE_PROJECT_REF = "tyoaawucsqmhvyibqmik";
 export const EXPECTED_SUPABASE_URL = `https://${EXPECTED_SUPABASE_PROJECT_REF}.supabase.co`;
 
 export type PublicSupabaseBrowserConfig = {
@@ -16,9 +16,7 @@ function legacyJwtPayload(value: string): Record<string, unknown> | null {
     const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
     const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
     const parsed: unknown = JSON.parse(atob(padded));
-    return parsed !== null && typeof parsed === "object"
-      ? (parsed as Record<string, unknown>)
-      : null;
+    return parsed !== null && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null;
   } catch {
     return null;
   }
