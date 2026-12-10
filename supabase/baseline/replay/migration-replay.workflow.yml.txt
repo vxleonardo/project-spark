@@ -1,0 +1,56 @@
+name: Migration Replay (baseline)
+
+# Reconstrói o banco do zero a partir de supabase/baseline/lotes/
+# sempre que um PR tocar o baseline ou as migrations históricas.
+# Fecha o critério de CI de replay da issue #4.
+#
+# Pré-requisito: supabase/baseline/replay/00-stub-ambiente.sql versionado
+# (ver supabase/baseline/replay/README.md).
+
+on:
+  pull_request:
+    paths:
+      - "supabase/baseline/**"
+      - "supabase/migrations/**"
+      - ".github/workflows/migration-replay.yml"
+  workflow_dispatch:
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: postgres
+      PSQL: psql -h localhost -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -q
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar cliente PostgreSQL 16
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-16 || sudo apt-get install -y postgresql-client
+
+      - name: Aplicar stub de ambiente Supabase
+        run: $PSQL -f supabase/baseline/replay/00-stub-ambiente.sql
+
+      - name: Replay integral dos lotes do baseline
+        run: |
+          set -e
+          count=0
+          for f in $(ls supabase/baseline/lotes/*.sql | sort); do
+            echo "== $f"
+            $PSQL -f "$f"
+            count=$((count+1))
+          done
+          echo "Replay OK: $count lotes aplicados, 0 erros."

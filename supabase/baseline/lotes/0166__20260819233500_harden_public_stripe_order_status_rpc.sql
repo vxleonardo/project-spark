@@ -1,0 +1,3 @@
+-- BASELINE: revoke/grant guardado por existencia (funcao so-remoto, D8).
+DO $g$ BEGIN IF EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='get_public_order_stripe_payment_status') THEN EXECUTE 'revoke all on function public.get_public_order_stripe_payment_status(uuid,text) from public, anon, authenticated'; END IF; END $g$;
+DO $g$ BEGIN IF EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='get_public_order_stripe_payment_status') THEN EXECUTE 'grant execute on function public.get_public_order_stripe_payment_status(uuid,text) to service_role;'; END IF; END $g$;

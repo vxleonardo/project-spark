@@ -1,0 +1,1 @@
+-- BASELINE: Fase 22 neutralizada — fundacao canonica = Fundacao 1 (defeito D1).
