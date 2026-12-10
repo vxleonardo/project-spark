@@ -111,6 +111,7 @@ export interface DeliveryAssignmentHistoryEntry {
   occurredAt: string;
   kind: string;
   reasonCode: string | null;
+  note: string | null;
   courierName: string | null;
   previousCourierName: string | null;
   version: number | null;
@@ -158,6 +159,8 @@ export interface StoreDeliveryOccurrence {
 export interface CourierCreationResult {
   courierId: string;
   created: boolean;
+  /** true quando a resposta é a recuperação idempotente de uma criação já concluída (issue #2): a senha temporária retornada é uma nova credencial emitida na recuperação. */
+  recovered?: boolean;
   loginIdentifier: string;
   temporaryPassword: string | null;
 }

@@ -340,6 +340,54 @@ async function createStoreAccount(req: Request, payload: Record<string, unknown>
   return response(req, { ok: true, data: { storeId: result.store_id, slug: result.slug } });
 }
 
+// Emite uma NOVA credencial temporaria para um entregador ja provisionado
+// (mesma mecanica auditavel do resetCourierAccess). Usada na recuperacao
+// idempotente da issue #2: a senha original nunca e persistida, entao um
+// retry apos a criacao concluida recebe uma credencial nova, registrada em
+// audit_logs, em vez de duplicar a identidade.
+async function reissueCourierTemporaryPassword(
+  admin: ReturnType<typeof adminClient>,
+  storeId: string,
+  courierId: string,
+  actorUserId: string,
+): Promise<string | null> {
+  const { data: identity, error: identityError } = await admin
+    .from("courier_auth_identities")
+    .select("id, auth_user_id")
+    .eq("store_id", storeId)
+    .eq("courier_id", courierId)
+    .maybeSingle();
+  if (identityError || !identity) {
+    console.error("[pediu-backend-api] courier reissue: identity not found", identityError?.code ?? "missing");
+    return null;
+  }
+  const temporaryPassword = generateTemporaryPassword();
+  const { error: updateError } = await admin.auth.admin.updateUserById(identity.auth_user_id, { password: temporaryPassword });
+  if (updateError) {
+    console.error("[pediu-backend-api] courier reissue: password update failed", updateError.code ?? "unknown");
+    return null;
+  }
+  const { error: flagError } = await admin.from("courier_auth_identities").update({
+    requires_password_change: true,
+    is_login_enabled: true,
+    temporary_password_issued_at: new Date().toISOString(),
+  }).eq("id", identity.id);
+  if (flagError) {
+    console.error("[pediu-backend-api] courier reissue: identity flag update failed", flagError.code ?? "unknown");
+    return null;
+  }
+  await admin.from("audit_logs").insert({
+    store_id: storeId,
+    actor_user_id: actorUserId,
+    actor_kind: "loja",
+    action: "courier_access_reset",
+    entity: "courier_auth_identities",
+    entity_id: identity.id,
+    context: { courier_id: courierId, reason: "provisioning_retry_reissue" },
+  });
+  return temporaryPassword;
+}
+
 async function createCourier(req: Request, payload: Record<string, unknown>) {
   const user = await authenticatedUser(req);
   if (!user) return response(req, { ok: false, error: "unauthorized" }, 401);
@@ -351,20 +399,70 @@ async function createCourier(req: Request, payload: Record<string, unknown>) {
   if (resolveError || typeof storeId !== "string") return response(req, { ok: false, error: "unauthorized" }, 403);
 
   const syntheticEmail = await courierSyntheticEmail(input.loginIdentifier);
-  const temporaryPassword = generateTemporaryPassword();
   const requestHash = await sha256([input.fullName, input.phone, input.loginIdentifier, input.vehicle, input.canAcceptDeliveries, input.isActive].join("|"));
-  const { data: authData, error: authError } = await admin.auth.admin.createUser({
-    email: syntheticEmail,
-    password: temporaryPassword,
-    email_confirm: true,
-    user_metadata: { role: "entregador", full_name: input.fullName },
-  });
-  if (authError || !authData.user) {
-    const duplicate = /already|registered|exists/i.test(authError?.message ?? "");
-    return response(req, { ok: false, error: duplicate ? "courier_identifier_in_use" : "courier_auth_failed" }, duplicate ? 409 : 502);
+
+  // Issue #2 — recuperacao ANTES de criar qualquer coisa no Auth. A ordem
+  // antiga (createUser primeiro, idempotencia so dentro da RPC) queimava o
+  // identificador em qualquer falha entre os dois sistemas.
+  //
+  // (1) Replay da intencao: mesma chave ja concluida = a criacao original
+  //     teve sucesso e a resposta se perdeu. Devolve o mesmo entregador com
+  //     uma nova credencial temporaria auditavel. Mesma chave com payload
+  //     diferente = conflito explicito.
+  const { data: intent } = await admin
+    .from("courier_provisioning_intents")
+    .select("status, courier_id, request_hash")
+    .eq("store_id", storeId)
+    .eq("idempotency_key", input.idempotencyKey)
+    .maybeSingle();
+  if (intent) {
+    if (intent.request_hash !== requestHash) {
+      return response(req, { ok: false, error: "courier_idempotency_conflict" }, 409);
+    }
+    if (intent.status === "concluida" && intent.courier_id) {
+      const reissued = await reissueCourierTemporaryPassword(admin, storeId, intent.courier_id, user.id);
+      if (!reissued) return response(req, { ok: false, error: "courier_provision_failed" }, 502);
+      return response(req, { ok: true, data: { courierId: intent.courier_id, created: false, recovered: true, loginIdentifier: input.loginIdentifier, temporaryPassword: reissued } });
+    }
+    // status 'falha' ou pendente: segue o fluxo — a RPC reusa a intencao.
   }
 
-  const authUserId = authData.user.id;
+  // (2) Identificador ja pertence a um entregador de verdade desta loja:
+  //     duplicidade real (a redefinicao de acesso e o caminho de recuperacao).
+  const { data: existingIdentity } = await admin
+    .from("courier_auth_identities")
+    .select("courier_id")
+    .eq("store_id", storeId)
+    .eq("login_identifier", input.loginIdentifier)
+    .maybeSingle();
+  if (existingIdentity) {
+    return response(req, { ok: false, error: "courier_identifier_in_use" }, 409);
+  }
+
+  // (3) Orfao de Auth: uma tentativa anterior criou a conta e morreu antes da
+  //     RPC. Reutiliza a conta (a RPC completa o provisionamento) em vez de
+  //     responder USUARIO_EXISTENTE para um entregador que nao existe.
+  const temporaryPassword = generateTemporaryPassword();
+  let authUserId: string | null = null;
+  let reusedAuthUser = false;
+  const { data: orphanId } = await admin.rpc("backend_find_auth_user_id_by_email", { _email: syntheticEmail } as never);
+  if (typeof orphanId === "string" && orphanId) {
+    authUserId = orphanId;
+    reusedAuthUser = true;
+  } else {
+    const { data: authData, error: authError } = await admin.auth.admin.createUser({
+      email: syntheticEmail,
+      password: temporaryPassword,
+      email_confirm: true,
+      user_metadata: { role: "entregador", full_name: input.fullName },
+    });
+    if (authError || !authData.user) {
+      const duplicate = /already|registered|exists/i.test(authError?.message ?? "");
+      return response(req, { ok: false, error: duplicate ? "courier_identifier_in_use" : "courier_auth_failed" }, duplicate ? 409 : 502);
+    }
+    authUserId = authData.user.id;
+  }
+
   const { data: provisioned, error: provisionError } = await admin.rpc("provision_store_courier_admin_v2", {
     _actor_user_id: user.id,
     _store_id: storeId,
@@ -379,20 +477,46 @@ async function createCourier(req: Request, payload: Record<string, unknown>) {
     _idempotency_key: input.idempotencyKey,
     _request_hash: requestHash,
   } as never);
-  if (provisionError || !provisioned) {
-    await admin.auth.admin.deleteUser(authUserId).catch(() => undefined);
+  const result = provisioned as { courierId?: string; courier_id?: string } | null;
+  const courierId = result?.courierId ?? result?.courier_id;
+
+  // Sucesso sem courierId tambem e falha (caminho (a) da issue #2): cai na
+  // mesma compensacao — nada de orfao silencioso.
+  if (provisionError || !provisioned || !courierId) {
+    const provisionMessage = provisionError?.message ?? "";
+    // Compensacao NAO silenciosa: se a delecao falhar, o erro e registrado e
+    // a conta remanescente volta a ser encontrada pelo passo (3) no proximo
+    // retry — orfao deixou de ser beco sem saida.
+    const { error: deleteError } = await admin.auth.admin.deleteUser(authUserId).catch((caught: unknown) => ({ error: caught as { message?: string } }));
+    if (deleteError) {
+      console.error("[pediu-backend-api] courier provisioning compensation failed to delete auth user", authUserId, deleteError.message ?? "unknown");
+    }
     try {
       await admin.rpc("fail_courier_provisioning_admin", { _store_id: storeId, _idempotency_key: input.idempotencyKey } as never);
-    } catch {
-      // best effort
+    } catch (failError) {
+      console.error("[pediu-backend-api] courier provisioning fail-marking failed", failError);
+    }
+    if (/COURIER_LINK_UNAVAILABLE/i.test(provisionMessage)) {
+      return response(req, { ok: false, error: "courier_identifier_in_use" }, 409);
+    }
+    if (/IDEMPOTENCY_CONFLICT/i.test(provisionMessage)) {
+      return response(req, { ok: false, error: "courier_idempotency_conflict" }, 409);
     }
     return response(req, { ok: false, error: "courier_provision_failed" }, 502);
   }
 
-  const result = provisioned as { courierId?: string; courier_id?: string };
-  const courierId = result.courierId ?? result.courier_id;
-  if (!courierId) return response(req, { ok: false, error: "courier_provision_failed" }, 502);
-  return response(req, { ok: true, data: { courierId, created: true, loginIdentifier: input.loginIdentifier, temporaryPassword } });
+  // Conta reutilizada: a senha original se perdeu com a tentativa anterior —
+  // emite a credencial desta tentativa antes de responder.
+  if (reusedAuthUser) {
+    const { error: passwordError } = await admin.auth.admin.updateUserById(authUserId, { password: temporaryPassword });
+    if (passwordError) {
+      // O entregador EXISTE; a loja recupera pela redefinicao de acesso.
+      console.error("[pediu-backend-api] courier provisioning: password issue failed for reused auth user", authUserId, passwordError.code ?? "unknown");
+      return response(req, { ok: false, error: "courier_provision_failed" }, 502);
+    }
+  }
+
+  return response(req, { ok: true, data: { courierId, created: !reusedAuthUser, recovered: reusedAuthUser, loginIdentifier: input.loginIdentifier, temporaryPassword } });
 }
 
 async function resetCourierAccess(req: Request, payload: Record<string, unknown>) {

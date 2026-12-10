@@ -60,11 +60,14 @@ import { printOrderReceipt } from "@/lib/thermal-receipt";
 import {
   useAssignCourier,
   useDeliveryAssignment,
+  useDeliveryOccurrences,
   useEligibleCouriers,
+  useResolveDeliveryOccurrence,
 } from "@/store/couriers/hooks/useCouriers";
 import {
   BLOCKING_REASON_LABEL,
   COURIER_VEHICLE_LABEL,
+  OCCURRENCE_LABEL,
   formatRouteDistance,
   formatRouteDuration,
 } from "@/store/couriers/courier.formatters";
@@ -259,6 +262,7 @@ function OrderDetailDialog({ storeId, storeName, orderId, onClose }: { storeId: 
               <p className="text-xs text-muted-foreground">{detail.payment.label ?? "Pagamento"}{detail.payment.needsChange && detail.payment.changeFor ? ` · troco para ${brl(detail.payment.changeFor)}` : ""}</p>
               <Button variant="outline" onClick={() => printOrderReceipt(detail, { name: storeName })}><Printer className="size-4" /> Imprimir pedido</Button>
               {detail.fulfillment === "entrega" ? <DeliveryAssignmentPanel storeId={storeId} orderId={detail.id} /> : null}
+              {detail.fulfillment === "entrega" ? <DeliveryOccurrencesPanel storeId={storeId} orderId={detail.id} /> : null}
               <Separator />
               <div><h3 className="text-sm font-semibold">Histórico</h3>{historyQuery.isLoading ? <Skeleton className="mt-2 h-20 w-full rounded-lg" /> : historyQuery.error ? <p className="mt-2 text-xs text-muted-foreground">O histórico completo não está disponível para este perfil.</p> : <ol className="mt-2 space-y-2">{(historyQuery.data ?? []).map((entry, index) => <li key={`${entry.occurredAt}-${index}`} className="text-xs"><span className="font-medium">{STATUS_LABEL[entry.toStatus]}</span>{" "}<span className="text-muted-foreground">{new Date(entry.occurredAt).toLocaleString("pt-BR")} · {entry.actorName ?? "Equipe"}</span>{entry.internalNote ? <p className="text-muted-foreground">{entry.internalNote}</p> : null}</li>)}</ol>}</div>
             </div>
@@ -292,6 +296,78 @@ function DeliveryAssignmentPanel({ storeId, orderId }: { storeId: string | null;
           {eligibleQuery.data?.map((courier) => <Button key={courier.courierId} type="button" variant={current?.courierId === courier.courierId ? "default" : "outline"} className="h-auto min-h-11 flex-col items-start gap-0.5 py-2 text-left" disabled={assign.isPending || courier.eligibility === "blocked" || Boolean(current)} onClick={() => assign.mutate({ storeId, orderId, courierId: courier.courierId, expectedDeliveryVersion: assignment.delivery?.version ?? 0 })}><span>{courier.displayName} · {COURIER_VEHICLE_LABEL[courier.vehicle]}</span><span className="text-[10px] font-normal opacity-70">{courier.blockingReason ? BLOCKING_REASON_LABEL[courier.blockingReason] ?? "Indisponível" : courier.presenceStatus === "offline" ? "Offline — confirme antes" : "Disponível"}</span></Button>)}
         </div>
       )}
+      {(assignment.delivery.history?.length ?? 0) > 0 ? (
+        <div>
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Histórico da entrega</h4>
+          <ol className="mt-2 space-y-2">
+            {assignment.delivery.history?.map((entry, index) => (
+              <li key={`${entry.occurredAt}-${index}`} className="text-xs">
+                <span className="font-medium">{deliveryEventLabel(entry)}</span>{" "}
+                <span className="text-muted-foreground">{new Date(entry.occurredAt).toLocaleString("pt-BR")}{entry.courierName ?? entry.previousCourierName ? ` · ${entry.courierName ?? entry.previousCourierName}` : ""}</span>
+                {entry.note ? <p className="text-muted-foreground">“{entry.note}”</p> : null}
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+// Rotulos do historico da atribuicao (delivery_events). Recusa do entregador
+// chega como kind 'ocorrencia' com reasonCode da familia da recusa e
+// previousCourierName preenchido — e assim que a loja le o motivo (Lote B, EN-4).
+const DECLINE_REASON_LABEL: Record<string, string> = {
+  unavailable: "Recusou — indisponível",
+  vehicle_problem: "Recusou — problema no veículo",
+  cannot_reach_store: "Recusou — não consegue chegar à loja",
+  personal_issue: "Recusou — motivo pessoal",
+  other: "Recusou a corrida",
+};
+
+const DELIVERY_EVENT_LABEL: Record<string, string> = {
+  atribuida: "Corrida atribuída",
+  aceita: "Corrida aceita",
+  chegada_loja: "Chegou à loja",
+  coleta: "Pedido coletado",
+  inicio_entrega: "Saiu para entrega",
+  tentativa_falha: "Tentativa de entrega falhou",
+  inicio_retorno: "Retorno à loja iniciado",
+  devolucao_loja: "Pedido devolvido à loja",
+  ocorrencia: "Ocorrência registrada",
+  concluida: "Entrega concluída",
+  cancelada: "Entrega cancelada",
+};
+
+function deliveryEventLabel(entry: { kind: string; reasonCode: string | null }): string {
+  if (entry.kind === "ocorrencia" && entry.reasonCode && entry.reasonCode in DECLINE_REASON_LABEL) {
+    return DECLINE_REASON_LABEL[entry.reasonCode];
+  }
+  return DELIVERY_EVENT_LABEL[entry.kind] ?? entry.kind;
+}
+
+function DeliveryOccurrencesPanel({ storeId, orderId }: { storeId: string | null; orderId: string }) {
+  const occurrencesQuery = useDeliveryOccurrences(storeId, orderId);
+  const resolve = useResolveDeliveryOccurrence();
+  const occurrences = occurrencesQuery.data ?? [];
+  if (occurrencesQuery.isLoading || occurrences.length === 0) return null;
+  return (
+    <section className="space-y-3 rounded-xl border border-border p-4">
+      <div><h3 className="font-semibold">Ocorrências da entrega</h3><p className="text-xs text-muted-foreground">Registradas pelo entregador durante a corrida.</p></div>
+      <ul className="space-y-2">
+        {occurrences.map((occurrence) => (
+          <li key={occurrence.occurrenceId} className="rounded-lg bg-muted/50 p-3 text-sm">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-semibold">{OCCURRENCE_LABEL[occurrence.code] ?? occurrence.code}</p>
+              {occurrence.requiresStoreAttention && !occurrence.resolvedAt ? <Badge variant="destructive">Requer atenção</Badge> : null}
+              {occurrence.resolvedAt ? <Badge variant="secondary">Resolvida</Badge> : null}
+            </div>
+            {occurrence.note ? <p className="mt-1 text-xs text-muted-foreground">{occurrence.note}</p> : null}
+            <p className="mt-1 text-xs text-muted-foreground">{occurrence.courierName ?? "Entregador"} · {new Date(occurrence.createdAt).toLocaleString("pt-BR")}</p>
+            {!occurrence.resolvedAt ? <Button size="sm" variant="outline" className="mt-2" disabled={resolve.isPending} onClick={() => resolve.mutate({ storeId, occurrenceId: occurrence.occurrenceId, expectedVersion: occurrence.version })}>Marcar resolvida</Button> : null}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
