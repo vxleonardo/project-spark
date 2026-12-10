@@ -126,7 +126,11 @@ const ordersSource = await readFile(merchantOrdersPath, "utf8");
 for (const required of ["delayedOnly", "fulfillment", "Filtrar pedidos", "ORDER_QUEUES"]) {
   if (!ordersSource.includes(required)) fail(merchantOrdersPath, `pedidos sem elemento operacional obrigatório: ${required}`);
 }
-for (const forbidden of ["iFood", "paymentFilter", "valueFilter", "periodFilter"]) {
+// Lote H (10/12/2026): "iFood" saiu da lista — a integracao com a
+// Merchant API agora existe de verdade (vinculo em Configuracoes ->
+// Integracoes) e o selo do canal no pedido e informacao operacional,
+// nao filtro. Os filtros inventados continuam proibidos.
+for (const forbidden of ["paymentFilter", "valueFilter", "periodFilter"]) {
   if (ordersSource.includes(forbidden)) fail(merchantOrdersPath, `filtro não suportado ou inventado encontrado: ${forbidden}`);
 }
 

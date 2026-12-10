@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { useAdminActions, usePlatformStores } from "@/store/platform/platform-admin.queries";
+import { usePlatformStoreIntegrations } from "@/store/platform/platform-integrations.queries";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,6 +15,76 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 export const Route = createFileRoute("/admin/lojas")({ component: AdminStoresPage });
 
 const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+const INTEGRATION_STATUS_LABEL: Record<string, string> = {
+  aguardando_autorizacao: "Aguardando autorização",
+  ativo: "Ativo",
+  erro: "Com erro",
+  desvinculado: "Desvinculado",
+};
+
+/** Lote H — integrações de marketplace por loja (somente leitura). */
+function StoreIntegrationsCard() {
+  const integrations = usePlatformStoreIntegrations();
+  const links = integrations.data ?? [];
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Integrações de marketplace</CardTitle>
+        <CardDescription>
+          Vínculos de canais externos (hoje, iFood) por loja: estado da autorização, último evento e
+          pendências da sincronização de status. A prontidão global depende das credenciais do app da
+          plataforma no iFood.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {integrations.isLoading ? (
+          <p className="text-sm text-muted-foreground">Carregando integrações…</p>
+        ) : integrations.isError ? (
+          <p className="text-sm text-muted-foreground">Não foi possível carregar as integrações agora.</p>
+        ) : links.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Nenhuma loja vinculou um marketplace ainda.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Loja</TableHead>
+                  <TableHead>Canal</TableHead>
+                  <TableHead>Estado</TableHead>
+                  <TableHead>Merchant</TableHead>
+                  <TableHead>Último evento</TableHead>
+                  <TableHead>Pedidos (30d)</TableHead>
+                  <TableHead>Sincronização</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {links.map((link) => (
+                  <TableRow key={`${link.storeId}-${link.channel}`}>
+                    <TableCell className="font-semibold">{link.storeName}</TableCell>
+                    <TableCell>iFood</TableCell>
+                    <TableCell>
+                      <Badge variant={link.status === "ativo" ? "default" : link.status === "erro" ? "destructive" : "outline"}>
+                        {INTEGRATION_STATUS_LABEL[link.status] ?? link.status}
+                      </Badge>
+                      {link.lastError ? <div className="mt-1 text-xs text-muted-foreground">{link.lastError}</div> : null}
+                    </TableCell>
+                    <TableCell className="tabular-nums">{link.merchantId ?? "—"}</TableCell>
+                    <TableCell>{link.lastEventAt ? new Date(link.lastEventAt).toLocaleString("pt-BR") : "—"}</TableCell>
+                    <TableCell className="tabular-nums">{link.orders30d}</TableCell>
+                    <TableCell className="tabular-nums">
+                      {link.pendingSync} pendente(s){link.failedSync ? ` · ${link.failedSync} com falha` : ""}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
 
 function billingLabel(store: any) {
   if (store.stripe_recurring_confirmed) return "Stripe recorrente";
@@ -99,6 +170,8 @@ function AdminStoresPage() {
           </div>
         </CardContent>
       </Card>
+
+      <StoreIntegrationsCard />
 
       <Dialog open={Boolean(suspending)} onOpenChange={(open) => { if (!open) setSuspending(null); }}>
         <DialogContent><DialogHeader><DialogTitle>Suspender {suspending?.name}</DialogTitle><DialogDescription>Informe o motivo. O histórico fica preservado e a loja poderá ser reativada depois.</DialogDescription></DialogHeader><Input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} placeholder="Motivo da suspensão" /><DialogFooter><Button variant="outline" onClick={() => setSuspending(null)}>Voltar</Button><Button variant="destructive" disabled={!reason.trim() || suspend.isPending} onClick={() => void confirmSuspend()}>Confirmar suspensão</Button></DialogFooter></DialogContent>

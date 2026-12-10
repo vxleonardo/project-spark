@@ -48,6 +48,10 @@ export interface StoreOrderListItem {
   status: StoreOrderStatus;
   publicCode: string;
   fulfillment: FulfillmentType;
+  /** Canal de origem (orders.source): 'publico' | 'loja' | 'admin' | 'ifood'. */
+  channel: string;
+  /** displayId do pedido no marketplace (só pedidos externos). */
+  externalDisplayId: string | null;
   customerFirstName: string;
   itemCount: number;
   total: number;
@@ -80,6 +84,16 @@ export interface StoreOrderDetail {
   fulfillment: FulfillmentType;
   version: number;
   etaMinutes: number | null;
+  /** Canal de origem (orders.source). */
+  channel: string;
+  /** Vínculo com o marketplace de origem (null em pedidos próprios). */
+  external: {
+    channel: string;
+    externalOrderId: string;
+    displayId: string | null;
+    deliveryBy: string | null;
+    orderType: string | null;
+  } | null;
   customer: { firstName: string; fullName: string | null; phone: string | null };
   delivery: {
     neighborhood: string | null;

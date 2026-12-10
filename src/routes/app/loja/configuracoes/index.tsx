@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Building2, Clock3, CreditCard, KeyRound, LifeBuoy, MapPin, Palette, Settings2, Star, Truck, UserRoundCog, Wallet } from "lucide-react";
+import { Building2, Clock3, CreditCard, KeyRound, LifeBuoy, MapPin, Palette, Plug, Settings2, Star, Truck, UserRoundCog, Wallet } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useStorePermissions } from "@/store/permissions/store-permissions.queries";
@@ -39,6 +39,13 @@ const GROUPS = [
     description: "Formas de pagamento aceitas nos pedidos da loja.",
     items: [
       { to: "/app/loja/configuracoes/pagamentos", label: "Pagamentos e recebimentos", description: "Pagamento online, Pix, dinheiro e maquininha", icon: CreditCard },
+    ],
+  },
+  {
+    title: "Integrações",
+    description: "Canais externos que trazem pedidos para a sua loja.",
+    items: [
+      { to: "/app/loja/configuracoes/integracoes", label: "iFood", description: "Receba os pedidos do iFood na fila da loja", icon: Plug },
     ],
   },
   {

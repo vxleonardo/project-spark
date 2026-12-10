@@ -81,6 +81,7 @@ import { Route as AppLojaConfiguracoesEnderecoRouteImport } from './routes/app/l
 import { Route as AppLojaConfiguracoesEntregasRouteImport } from './routes/app/loja/configuracoes/entregas'
 import { Route as AppLojaConfiguracoesHorariosRouteImport } from './routes/app/loja/configuracoes/horarios'
 import { Route as AppLojaConfiguracoesIdentidadeRouteImport } from './routes/app/loja/configuracoes/identidade'
+import { Route as AppLojaConfiguracoesIntegracoesRouteImport } from './routes/app/loja/configuracoes/integracoes'
 import { Route as AppLojaConfiguracoesPagamentosRouteImport } from './routes/app/loja/configuracoes/pagamentos'
 import { Route as AppLojaEntregadoresIndexRouteImport } from './routes/app/loja/entregadores/index'
 import { Route as AppLojaEntregadoresCourierIdRouteImport } from './routes/app/loja/entregadores/$courierId'
@@ -466,6 +467,12 @@ const AppLojaConfiguracoesIdentidadeRoute =
     path: '/identidade',
     getParentRoute: () => AppLojaConfiguracoesRoute,
   } as any)
+const AppLojaConfiguracoesIntegracoesRoute =
+  AppLojaConfiguracoesIntegracoesRouteImport.update({
+    id: '/integracoes',
+    path: '/integracoes',
+    getParentRoute: () => AppLojaConfiguracoesRoute,
+  } as any)
 const AppLojaConfiguracoesPagamentosRoute =
   AppLojaConfiguracoesPagamentosRouteImport.update({
     id: '/pagamentos',
@@ -614,6 +621,7 @@ export interface FileRoutesByFullPath {
   '/app/loja/configuracoes/entregas': typeof AppLojaConfiguracoesEntregasRoute
   '/app/loja/configuracoes/horarios': typeof AppLojaConfiguracoesHorariosRoute
   '/app/loja/configuracoes/identidade': typeof AppLojaConfiguracoesIdentidadeRoute
+  '/app/loja/configuracoes/integracoes': typeof AppLojaConfiguracoesIntegracoesRoute
   '/app/loja/configuracoes/pagamentos': typeof AppLojaConfiguracoesPagamentosRoute
   '/app/loja/entregadores/$courierId': typeof AppLojaEntregadoresCourierIdRoute
   '/app/loja/entregadores/novo': typeof AppLojaEntregadoresNovoRoute
@@ -695,6 +703,7 @@ export interface FileRoutesByTo {
   '/app/loja/configuracoes/entregas': typeof AppLojaConfiguracoesEntregasRoute
   '/app/loja/configuracoes/horarios': typeof AppLojaConfiguracoesHorariosRoute
   '/app/loja/configuracoes/identidade': typeof AppLojaConfiguracoesIdentidadeRoute
+  '/app/loja/configuracoes/integracoes': typeof AppLojaConfiguracoesIntegracoesRoute
   '/app/loja/configuracoes/pagamentos': typeof AppLojaConfiguracoesPagamentosRoute
   '/app/loja/entregadores/$courierId': typeof AppLojaEntregadoresCourierIdRoute
   '/app/loja/entregadores/novo': typeof AppLojaEntregadoresNovoRoute
@@ -783,6 +792,7 @@ export interface FileRoutesById {
   '/app/loja/configuracoes/entregas': typeof AppLojaConfiguracoesEntregasRoute
   '/app/loja/configuracoes/horarios': typeof AppLojaConfiguracoesHorariosRoute
   '/app/loja/configuracoes/identidade': typeof AppLojaConfiguracoesIdentidadeRoute
+  '/app/loja/configuracoes/integracoes': typeof AppLojaConfiguracoesIntegracoesRoute
   '/app/loja/configuracoes/pagamentos': typeof AppLojaConfiguracoesPagamentosRoute
   '/app/loja/entregadores/$courierId': typeof AppLojaEntregadoresCourierIdRoute
   '/app/loja/entregadores/novo': typeof AppLojaEntregadoresNovoRoute
@@ -872,6 +882,7 @@ export interface FileRouteTypes {
     | '/app/loja/configuracoes/entregas'
     | '/app/loja/configuracoes/horarios'
     | '/app/loja/configuracoes/identidade'
+    | '/app/loja/configuracoes/integracoes'
     | '/app/loja/configuracoes/pagamentos'
     | '/app/loja/entregadores/$courierId'
     | '/app/loja/entregadores/novo'
@@ -953,6 +964,7 @@ export interface FileRouteTypes {
     | '/app/loja/configuracoes/entregas'
     | '/app/loja/configuracoes/horarios'
     | '/app/loja/configuracoes/identidade'
+    | '/app/loja/configuracoes/integracoes'
     | '/app/loja/configuracoes/pagamentos'
     | '/app/loja/entregadores/$courierId'
     | '/app/loja/entregadores/novo'
@@ -1040,6 +1052,7 @@ export interface FileRouteTypes {
     | '/app/loja/configuracoes/entregas'
     | '/app/loja/configuracoes/horarios'
     | '/app/loja/configuracoes/identidade'
+    | '/app/loja/configuracoes/integracoes'
     | '/app/loja/configuracoes/pagamentos'
     | '/app/loja/entregadores/$courierId'
     | '/app/loja/entregadores/novo'
@@ -1590,6 +1603,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLojaConfiguracoesIdentidadeRouteImport
       parentRoute: typeof AppLojaConfiguracoesRoute
     }
+    '/app/loja/configuracoes/integracoes': {
+      id: '/app/loja/configuracoes/integracoes'
+      path: '/integracoes'
+      fullPath: '/app/loja/configuracoes/integracoes'
+      preLoaderRoute: typeof AppLojaConfiguracoesIntegracoesRouteImport
+      parentRoute: typeof AppLojaConfiguracoesRoute
+    }
     '/app/loja/configuracoes/pagamentos': {
       id: '/app/loja/configuracoes/pagamentos'
       path: '/pagamentos'
@@ -1800,6 +1820,7 @@ interface AppLojaConfiguracoesRouteChildren {
   AppLojaConfiguracoesEntregasRoute: typeof AppLojaConfiguracoesEntregasRoute
   AppLojaConfiguracoesHorariosRoute: typeof AppLojaConfiguracoesHorariosRoute
   AppLojaConfiguracoesIdentidadeRoute: typeof AppLojaConfiguracoesIdentidadeRoute
+  AppLojaConfiguracoesIntegracoesRoute: typeof AppLojaConfiguracoesIntegracoesRoute
   AppLojaConfiguracoesPagamentosRoute: typeof AppLojaConfiguracoesPagamentosRoute
   AppLojaConfiguracoesIndexRoute: typeof AppLojaConfiguracoesIndexRoute
 }
@@ -1812,6 +1833,7 @@ const AppLojaConfiguracoesRouteChildren: AppLojaConfiguracoesRouteChildren = {
   AppLojaConfiguracoesEntregasRoute: AppLojaConfiguracoesEntregasRoute,
   AppLojaConfiguracoesHorariosRoute: AppLojaConfiguracoesHorariosRoute,
   AppLojaConfiguracoesIdentidadeRoute: AppLojaConfiguracoesIdentidadeRoute,
+  AppLojaConfiguracoesIntegracoesRoute: AppLojaConfiguracoesIntegracoesRoute,
   AppLojaConfiguracoesPagamentosRoute: AppLojaConfiguracoesPagamentosRoute,
   AppLojaConfiguracoesIndexRoute: AppLojaConfiguracoesIndexRoute,
 }

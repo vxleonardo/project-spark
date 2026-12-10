@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { UsageBillingAdminSection } from "@/components/billing/UsageBillingAdminSection";
 import type { AddonAvailability, AddonBillingInterval, PlatformAddonOffer, PlatformAddonPrice } from "@/lib/platform-addons.functions";
 import { usePlatformAddonOffers, usePlatformAddonPricingActions } from "@/store/platform/platform-addons.queries";
 import { usePlatformBillingProviderReadiness } from "@/store/platform/platform-billing-readiness.queries";
@@ -40,6 +41,8 @@ function PlatformAddonPricingPage() {
     <Card className={readiness.data?.ready_for_billing ? "border-success/25" : "border-amber-500/25"}><CardHeader><div className="flex items-start justify-between gap-4"><div><CardTitle>Readiness Stripe</CardTitle><CardDescription className="mt-2">Secret key, publishable key, webhook e conectividade são verificados pelo backend.</CardDescription></div><Button size="sm" variant="outline" disabled={readiness.isFetching} onClick={() => void readiness.refetch()}>{readiness.isFetching ? <Loader2 className="size-4 animate-spin"/> : <RefreshCw className="size-4"/>} Atualizar</Button></div></CardHeader><CardContent><div className="grid gap-3 md:grid-cols-4"><Signal label="API" ok={readiness.data?.provider_connected===true}/><Signal label="Publishable key" ok={readiness.data?.publishable_key_configured===true}/><Signal label="Webhook" ok={readiness.data?.webhook_secret_configured===true}/><Signal label="Connect" ok={readiness.data?.connect_enabled===true}/></div>{readiness.data?.last_error ? <p className="mt-3 text-xs text-destructive">Último erro: {readiness.data.last_error}</p> : null}</CardContent></Card>
 
     {offers.isLoading ? <div className="rounded-2xl border p-8 text-sm text-muted-foreground">Carregando catálogo…</div> : offers.isError ? <div className="rounded-2xl border border-destructive/20 p-6 text-sm text-destructive">Não foi possível carregar o catálogo.</div> : <section className="space-y-4">{items.map((offer) => <AddonCard key={offer.id} offer={offer} actions={actions}/>)}</section>}
+
+    <UsageBillingAdminSection />
   </main>;
 }
 

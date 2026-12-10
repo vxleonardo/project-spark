@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { Check, Copy, Download, QrCode } from "lucide-react";
+import QRCode from "qrcode";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -24,7 +26,68 @@ import { useStoreConfig } from "@/store-config/StoreConfigProvider";
 export const Route = createFileRoute("/app/loja/configuracoes/identidade")({ component: IdentidadeSection });
 
 function IdentidadeSection() {
-  return <div className="space-y-6"><SlugCard /><ThemeCard /><AssetsCard /></div>;
+  return <div className="space-y-6"><SlugCard /><ShareCard /><ThemeCard /><AssetsCard /></div>;
+}
+
+/**
+ * Lote I: o cardápio é publicável por link E QR Code (núcleo comum da
+ * categoria). Antes o produto só mostrava o slug em texto — e o alerta do
+ * SlugCard já mandava o lojista "conferir QR Codes" que não existiam.
+ * O QR é gerado no navegador a partir do link público salvo da loja.
+ */
+function ShareCard() {
+  const { configuration } = useStoreConfig();
+  const slug = configuration?.store?.slug ?? "";
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const publicUrl = slug && typeof window !== "undefined" ? `${window.location.origin}/loja/${slug}` : "";
+
+  useEffect(() => {
+    if (!publicUrl) return;
+    let active = true;
+    void QRCode.toDataURL(publicUrl, { width: 520, margin: 2, errorCorrectionLevel: "M" })
+      .then((url) => { if (active) setQrDataUrl(url); })
+      .catch(() => { if (active) setQrDataUrl(null); });
+    return () => { active = false; };
+  }, [publicUrl]);
+
+  if (!slug) return null;
+
+  const copyLink = () => {
+    void navigator.clipboard?.writeText(publicUrl).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2"><QrCode className="size-5 text-brand" /> Divulgue seu cardápio</CardTitle>
+        <CardDescription>Compartilhe o link ou imprima o QR Code para mesas, balcão e redes sociais. Quem escanear cai direto no seu cardápio.</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <div className="mx-auto shrink-0 rounded-2xl border border-border bg-white p-3 sm:mx-0">
+          {qrDataUrl ? <img src={qrDataUrl} alt={`QR Code do cardápio de ${configuration?.store?.name ?? "sua loja"}`} className="size-40" /> : <div className="grid size-40 place-items-center text-xs text-muted-foreground">Gerando QR Code…</div>}
+        </div>
+        <div className="min-w-0 flex-1 space-y-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[.1em] text-muted-foreground">Link público</p>
+            <p className="mt-1 break-all text-sm font-semibold text-foreground">{publicUrl}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" className="min-h-11" onClick={copyLink}>{copied ? <Check className="size-4" /> : <Copy className="size-4" />} {copied ? "Link copiado" : "Copiar link"}</Button>
+            {qrDataUrl ? (
+              <Button asChild className="min-h-11">
+                <a href={qrDataUrl} download={`comandiva-qr-${slug}.png`}><Download className="size-4" /> Baixar QR Code</a>
+              </Button>
+            ) : null}
+          </div>
+          <p className="text-xs text-muted-foreground">Ao trocar o endereço no cartão acima, gere o QR Code novamente — os antigos continuam redirecionando, mas o ideal é divulgar o endereço atual.</p>
+        </div>
+      </CardContent>
+    </Card>
+  );
 }
 
 function SlugCard() {
