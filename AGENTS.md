@@ -27,3 +27,7 @@ For any task involving the SaaS owner/admin panel, stores, users, subscriptions,
 10. Preserve compatibility with the connected Lovable workflow and keep `main` in a working, syncable state.
 
 If current code contradicts the roadmap, do not silently choose one. Inspect the implementation, determine whether the roadmap or code is stale, then update the documentation alongside the implementation so future agents inherit the corrected state.
+
+## Supabase public configuration
+- Server consumers select browser-safe keys through `requirePublicSupabaseKey`; never restore literal key fallbacks, so privileged keys cannot enter public requests.
+- Import shared public configuration types from `public-config.ts`, not the server-function module, to preserve the client/server boundary.
