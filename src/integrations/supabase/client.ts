@@ -3,8 +3,8 @@ import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 import { brokeredPreviewStorage } from './previewAuthStorage';
 
-const SUPABASE_URL = "https://mcalpjkarirhcytkuctt.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_C746Icav1NEnGjYeFwB2RQ_ZkXsAgJe";
+const SUPABASE_URL = "https://tyoaawucsqmhvyibqmik.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9JBfnltWMYOI2y2u4qFb5w_uK-udSb4";
 
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
