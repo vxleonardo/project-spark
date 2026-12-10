@@ -1,0 +1,6 @@
+# pg_net dummy extension — SOMENTE para replay local/CI do baseline.
+# No Supabase real, pg_net é a extensão de verdade; este dummy existe para o
+# Postgres puro aceitar CREATE EXTENSION pg_net e as chamadas net.http_*.
+comment = 'dummy pg_net for baseline replay only (not for production)'
+default_version = '1.0'
+relocatable = false

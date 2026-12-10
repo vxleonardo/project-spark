@@ -1,0 +1,6 @@
+# pg_cron dummy extension — SOMENTE para replay local/CI do baseline.
+# No Supabase real, pg_cron é a extensão de verdade; este dummy registra os
+# agendamentos sem executá-los.
+comment = 'dummy pg_cron for baseline replay only (not for production)'
+default_version = '1.0'
+relocatable = false

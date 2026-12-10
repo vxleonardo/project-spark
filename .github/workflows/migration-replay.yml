@@ -41,6 +41,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y postgresql-client-16 || sudo apt-get install -y postgresql-client
 
+      - name: Instalar extensões dummy pg_net/pg_cron no serviço Postgres
+        # O postgres:16 puro não traz pg_net/pg_cron; os dummies SQL-only
+        # versionados em supabase/baseline/replay/extensions/ são copiados
+        # para o sharedir do container do serviço antes do stub.
+        run: |
+          cid=$(docker ps -q --filter "ancestor=postgres:16" | head -1)
+          test -n "$cid"
+          sharedir=$(docker exec "$cid" pg_config --sharedir)
+          docker cp supabase/baseline/replay/extensions/. "$cid:$sharedir/extension/"
+          $PSQL -c "CREATE EXTENSION IF NOT EXISTS pg_net"
+          $PSQL -c "CREATE EXTENSION IF NOT EXISTS pg_cron"
+
       - name: Aplicar stub de ambiente Supabase
         run: $PSQL -f supabase/baseline/replay/00-stub-ambiente.sql
 

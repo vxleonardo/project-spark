@@ -12,10 +12,13 @@ lote der erro — é o gate que fecha o critério de CI da issue #4.
   `migration-replay.workflow.yml.txt` porque o token da época não tinha essa
   permissão).
 - `00-stub-ambiente.sql` — **versionado neste diretório** (também desde o
-  Lote G): papéis, schemas `auth`/`storage`/`vault`, funções `auth.*`,
-  publication `supabase_realtime` e extensões dummy `pg_net`/`pg_cron`.
-  Num projeto Supabase real esse ambiente já existe; o stub só é necessário
-  no replay em Postgres puro.
+  Lote G): papéis, schemas `auth`/`storage`/`vault`, funções `auth.*` e
+  publication `supabase_realtime`. Num projeto Supabase real esse ambiente
+  já existe; o stub só é necessário no replay em Postgres puro.
+- `extensions/` — extensões dummy SQL-only `pg_net`/`pg_cron` (4 arquivos
+  `.control`/`--1.0.sql`), copiadas pelo workflow para o sharedir do
+  Postgres do CI antes do stub; sem elas os lotes 0114/0122/0128
+  (`CREATE EXTENSION pg_cron/pg_net`) falham em Postgres puro.
 
 ## Ordem de execução do replay
 
