@@ -20,9 +20,9 @@ import { useEffect, useRef, useState } from "react";
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { PricingSection } from "@/components/marketing/PricingSection";
+import { ProductMock } from "@/components/marketing/ProductMock";
 import { Reveal } from "@/components/motion/Reveal";
 import { listPublicPlans } from "@/lib/marketing.functions";
-import { cn } from "@/lib/utils";
 
 const description =
   "Venda pelo seu cardápio e organize pedidos, cozinha, entregas e clientes em um só lugar com a Comandiva.";
@@ -58,8 +58,6 @@ type ProductDemo = {
   title: string;
   text: string;
   bullets: string[];
-  imageTitle: string;
-  imageNote: string;
 };
 
 const painPoints: Feature[] = [
@@ -117,27 +115,18 @@ const productDemos: ProductDemo[] = [
     title: "Entenda o que está acontecendo sem montar planilha.",
     text: "A visão geral deve mostrar somente os números que ajudam o lojista a agir: pedidos, faturamento, ticket e andamento da operação.",
     bullets: ["Pedidos e faturamento", "Status da operação", "Indicadores fáceis de ler"],
-    imageTitle: "IMAGEM A INSERIR — VISÃO GERAL DO PAINEL",
-    imageNote:
-      "Usar print real do Comandiva em desktop, com faturamento, pedidos, ticket médio e pedidos em andamento legíveis.",
   },
   {
     eyebrow: "Pedidos e produção",
     title: "Do pedido recebido à cozinha, sem informação duplicada.",
     text: "O pedido deve avançar por etapas claras para que atendimento e produção enxerguem a mesma informação.",
     bullets: ["Fila de pedidos", "Status claros", "Tela de cozinha em destaque"],
-    imageTitle: "IMAGEM A INSERIR — PEDIDOS + COZINHA",
-    imageNote:
-      "Usar composição com dois prints reais: gestão de pedidos e tela de cozinha. Nada de mockup minúsculo.",
   },
   {
     eyebrow: "Cardápio e entrega",
     title: "Venda no seu próprio cardápio e mantenha a entrega conectada.",
     text: "O cliente compra em uma experiência da loja, enquanto a equipe gerencia produtos, adicionais, pedidos e entregadores no mesmo sistema.",
     bullets: ["Cardápio mobile", "Adicionais e variações", "Entregadores próprios"],
-    imageTitle: "IMAGEM A INSERIR — CARDÁPIO MOBILE + ENTREGAS",
-    imageNote:
-      "Usar print real do cardápio no celular ao lado de uma tela real de entregas/entregadores. Sem banco de imagens.",
   },
 ];
 
@@ -173,33 +162,6 @@ const faqs = [
       "A base atual inclui cardápio, pedidos, cozinha, operação com entregadores, relatórios, planos e recursos de clientes e crescimento. Recursos futuros aparecem separados por status.",
   },
 ] as const;
-
-function ImagePlaceholder({
-  title,
-  note,
-  className,
-}: {
-  title: string;
-  note: string;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex min-h-72 w-full items-center justify-center rounded-[28px] border-2 border-dashed border-[#55207A]/20 bg-white p-6 text-center sm:min-h-80 sm:p-10",
-        className,
-      )}
-    >
-      <div className="max-w-xl">
-        <p className="text-xs font-black uppercase tracking-[.18em] text-[#FF681F]">Placeholder de imagem</p>
-        <p className="mt-3 font-display text-xl font-extrabold tracking-[-.025em] text-[#1B0D2C] sm:text-2xl">
-          {title}
-        </p>
-        <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-[#69626E]">{note}</p>
-      </div>
-    </div>
-  );
-}
 
 function Home() {
   const plans = Route.useLoaderData();
@@ -340,7 +302,7 @@ function Home() {
                   href="#demonstracao"
                   className="inline-flex min-h-14 items-center justify-center rounded-[14px] border border-[#55207A]/15 bg-white px-7 text-sm font-bold text-[#55207A] transition hover:border-[#55207A]/30 hover:bg-[#F6F1F8]"
                 >
-                  Ver o sistema funcionando
+                  Conhecer o produto por dentro
                 </a>
               </Reveal>
 
@@ -351,12 +313,8 @@ function Home() {
               </Reveal>
             </div>
 
-            <Reveal delay={120}>
-              <ImagePlaceholder
-                className="min-h-[390px] lg:min-h-[500px]"
-                title="IMAGEM A INSERIR — HERO DO PRODUTO"
-                note="Criar uma composição de alta fidelidade com dashboard real do Comandiva em desktop + cardápio real no celular. Interfaces grandes, legíveis e sem recortes ruins."
-              />
+            <Reveal delay={120} className="px-2 pb-12 pt-2 sm:px-6">
+              <ProductMock />
             </Reveal>
           </div>
         </section>
@@ -451,71 +409,55 @@ function Home() {
         <section id="demonstracao" className="bg-white py-20 sm:py-24">
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
             <Reveal className="mx-auto max-w-3xl text-center">
-              <p className="text-xs font-black uppercase tracking-[.18em] text-[#FF681F]">Demonstração real</p>
+              <p className="text-xs font-black uppercase tracking-[.18em] text-[#FF681F]">Por dentro do produto</p>
               <h2 className="mt-4 text-balance font-display text-3xl font-extrabold tracking-[-.04em] text-[#1B0D2C] sm:text-4xl lg:text-5xl">
-                Veja o Comandiva funcionando, não apenas uma lista de recursos.
+                O que cada área resolve na prática.
               </h2>
             </Reveal>
 
-            <div className="mt-12 space-y-16 sm:mt-16 sm:space-y-20">
+            <div className="mx-auto mt-12 grid max-w-[1240px] gap-4 sm:mt-16 lg:grid-cols-3">
               {productDemos.map((demo, index) => (
-                <div
-                  key={demo.title}
-                  className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14"
-                >
-                  <Reveal className={cn(index % 2 === 1 && "lg:order-2")}>
-                    <div>
-                      <p className="text-xs font-black uppercase tracking-[.18em] text-[#55207A]">{demo.eyebrow}</p>
-                      <h3 className="mt-4 text-balance font-display text-3xl font-extrabold tracking-[-.04em] text-[#17131C] sm:text-4xl">
-                        {demo.title}
-                      </h3>
-                      <p className="mt-4 text-base leading-7 text-[#69626E]">{demo.text}</p>
-                      <ul className="mt-6 space-y-3">
-                        {demo.bullets.map((bullet) => (
-                          <li key={bullet} className="flex items-center gap-2.5 text-sm font-semibold text-[#342D39]">
-                            <span className="flex size-6 items-center justify-center rounded-full bg-[#EAF6EF] text-[#188653]">
-                              <Check className="size-3.5" />
-                            </span>
-                            {bullet}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </Reveal>
-                  <Reveal delay={70} className={cn(index % 2 === 1 && "lg:order-1")}>
-                    <ImagePlaceholder title={demo.imageTitle} note={demo.imageNote} />
-                  </Reveal>
-                </div>
+                <Reveal key={demo.title} delay={index * 60}>
+                  <article className="h-full rounded-[22px] border border-[#EAE5ED] bg-[#FCFAF8] p-6 sm:p-7">
+                    <p className="text-xs font-black uppercase tracking-[.18em] text-[#55207A]">{demo.eyebrow}</p>
+                    <h3 className="mt-4 text-balance font-display text-2xl font-extrabold tracking-[-.03em] text-[#17131C]">
+                      {demo.title}
+                    </h3>
+                    <p className="mt-3 text-sm leading-6 text-[#69626E]">{demo.text}</p>
+                    <ul className="mt-6 space-y-3">
+                      {demo.bullets.map((bullet) => (
+                        <li key={bullet} className="flex items-center gap-2.5 text-sm font-semibold text-[#342D39]">
+                          <span className="flex size-6 items-center justify-center rounded-full bg-[#EAF6EF] text-[#188653]">
+                            <Check className="size-3.5" />
+                          </span>
+                          {bullet}
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                </Reveal>
               ))}
             </div>
           </div>
         </section>
 
         <section className="border-y border-[#1B0D2C]/6 bg-[#F6F1F8] py-20 sm:py-24">
-          <div className="mx-auto grid max-w-[1240px] items-center gap-8 px-4 sm:px-6 lg:grid-cols-[.8fr_1.2fr] lg:gap-14 lg:px-8">
-            <Reveal>
-              <div>
-                <p className="text-xs font-black uppercase tracking-[.18em] text-[#FF681F]">Clientes e recompra</p>
-                <h2 className="mt-4 text-balance font-display text-3xl font-extrabold tracking-[-.04em] text-[#1B0D2C] sm:text-4xl lg:text-5xl">
-                  Não deixe o relacionamento acabar depois da entrega.
-                </h2>
-                <p className="mt-5 text-base leading-7 text-[#69626E]">
-                  O histórico dos pedidos ajuda a identificar clientes recorrentes, VIP e inativos sem exigir que o lojista monte uma planilha de clientes.
-                </p>
-                <div className="mt-7 grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-                  {["Recorrentes", "Clientes VIP", "Clientes inativos"].map((label) => (
-                    <div key={label} className="rounded-[16px] border border-[#55207A]/10 bg-white px-4 py-4 text-sm font-bold text-[#55207A]">
-                      {label}
-                    </div>
-                  ))}
-                </div>
+          <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+            <Reveal className="mx-auto max-w-3xl text-center">
+              <p className="text-xs font-black uppercase tracking-[.18em] text-[#FF681F]">Clientes e recompra</p>
+              <h2 className="mt-4 text-balance font-display text-3xl font-extrabold tracking-[-.04em] text-[#1B0D2C] sm:text-4xl lg:text-5xl">
+                Não deixe o relacionamento acabar depois da entrega.
+              </h2>
+              <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-[#69626E]">
+                O histórico dos pedidos ajuda a identificar clientes recorrentes, VIP e inativos sem exigir que o lojista monte uma planilha de clientes.
+              </p>
+              <div className="mx-auto mt-7 grid max-w-2xl gap-3 sm:grid-cols-3">
+                {["Recorrentes", "Clientes VIP", "Clientes inativos"].map((label) => (
+                  <div key={label} className="rounded-[16px] border border-[#55207A]/10 bg-white px-4 py-4 text-sm font-bold text-[#55207A]">
+                    {label}
+                  </div>
+                ))}
               </div>
-            </Reveal>
-            <Reveal delay={70}>
-              <ImagePlaceholder
-                title="IMAGEM A INSERIR — CLIENTES E RECOMPRA"
-                note="Usar print real da área de crescimento/clientes mostrando segmentos como novos, recorrentes, VIP e inativos. Evitar qualquer número inventado."
-              />
             </Reveal>
           </div>
         </section>

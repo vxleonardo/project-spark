@@ -1,5 +1,5 @@
 /**
- * Pediu Aqui — Tipos de domínio (Fase 04)
+ * Comandiva — Tipos de domínio (Fase 04)
  *
  * Fonte de verdade: schema físico do banco.
  * Estes aliases derivam dos tipos gerados em `src/integrations/supabase/types.ts`,

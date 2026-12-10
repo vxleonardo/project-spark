@@ -123,7 +123,7 @@ export function buildReceiptHtml(order: StoreOrderDetail, store: ReceiptStoreInf
   }
   ${order.notes ? `<hr /><div class="muted">Obs: ${escapeHtml(order.notes)}</div>` : ""}
   <hr />
-  <div class="center muted">Pediu Aqui · pedido registrado às ${new Date(
+  <div class="center muted">Comandiva · pedido registrado às ${new Date(
     order.createdAt,
   ).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</div>
   <div style="height:8mm"></div>

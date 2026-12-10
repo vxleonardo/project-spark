@@ -1,4 +1,4 @@
-// Server authentication middleware for Project Spark / Pediu Aqui.
+// Server authentication middleware for Project Spark / Comandiva.
 // Auth tokens are always validated against the external production foundation;
 // Lovable Cloud environment variables are intentionally ignored here so a
 // stale QA project cannot authenticate production requests by accident.
