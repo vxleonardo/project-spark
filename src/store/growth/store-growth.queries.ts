@@ -8,21 +8,10 @@ import {
   getStoreRevenueSeries,
   listStoreAutomationRules,
   listStoreCustomerInsights,
-  listStoreMarketingCampaigns,
   saveStoreAutomationRule,
-  saveStoreMarketingCampaign,
   type AutomationEventCode,
   type GrowthSegment,
 } from "@/lib/store-growth.functions";
-
-type CampaignInput = {
-  storeId: string;
-  id?: string | null;
-  name: string;
-  audience: "todos" | GrowthSegment;
-  message: string;
-  status: "rascunho" | "pronta" | "arquivada";
-};
 
 type AutomationInput = {
   storeId: string;
@@ -74,15 +63,6 @@ export function useStoreRevenueSeries(storeId: string | null, days = 30) {
   });
 }
 
-export function useStoreMarketingCampaigns(storeId: string | null) {
-  const fn = useServerFn(listStoreMarketingCampaigns);
-  return useQuery({
-    queryKey: ["store-growth", storeId, "campaigns"],
-    queryFn: () => fn({ data: { storeId: storeId! } }),
-    enabled: Boolean(storeId),
-  });
-}
-
 export function useStoreAutomationRules(storeId: string | null) {
   const fn = useServerFn(listStoreAutomationRules);
   return useQuery({
@@ -104,18 +84,12 @@ export function useStoreAutomationBuilderCatalog(storeId: string | null) {
 
 export function useStoreGrowthActions() {
   const queryClient = useQueryClient();
-  const saveCampaignFn = useServerFn(saveStoreMarketingCampaign);
   const saveRuleFn = useServerFn(saveStoreAutomationRule);
-
-  const saveCampaign = useMutation({
-    mutationFn: (data: CampaignInput) => saveCampaignFn({ data }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["store-growth"] }),
-  });
 
   const saveRule = useMutation({
     mutationFn: (data: AutomationInput) => saveRuleFn({ data: { ...data, config: data.config ?? {} } }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["store-growth"] }),
   });
 
-  return { saveCampaign, saveRule };
+  return { saveRule };
 }

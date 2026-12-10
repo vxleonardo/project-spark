@@ -6,15 +6,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import type { GrowthSegment } from "@/lib/store-growth.functions";
 import {
   useStoreCrmSegmentSummary,
   useStoreCustomerInsights,
-  useStoreGrowthActions,
   useStoreGrowthSummary,
-  useStoreMarketingCampaigns,
   useStoreRevenueSeries,
 } from "@/store/growth/store-growth.queries";
 import { useStoreScope } from "@/store-scope/StoreScopeProvider";
@@ -43,16 +39,11 @@ function CustomersCenter() {
   const { storeId, selectedStore } = useStoreScope();
   const [search, setSearch] = useState("");
   const [segment, setSegment] = useState<GrowthSegment | "todos">("todos");
-  const [campaignName, setCampaignName] = useState("");
-  const [campaignMessage, setCampaignMessage] = useState("");
-  const [campaignAudience, setCampaignAudience] = useState<"todos" | GrowthSegment>("todos");
 
   const summary = useStoreGrowthSummary(storeId);
   const crm = useStoreCrmSegmentSummary(storeId);
   const customers = useStoreCustomerInsights(storeId, { search: search || undefined, segment: segment === "todos" ? undefined : segment });
   const revenue = useStoreRevenueSeries(storeId, 30);
-  const campaigns = useStoreMarketingCampaigns(storeId);
-  const actions = useStoreGrowthActions();
 
   const maxRevenue = useMemo(() => Math.max(1, ...(revenue.data ?? []).map((point) => Number(point.revenue) || 0)), [revenue.data]);
 
@@ -60,7 +51,7 @@ function CustomersCenter() {
 
   // LJ-2: sem a permissão/capability de crescimento, o servidor responde
   // FORBIDDEN — a tela mostra o motivo em vez de zeros silenciosos.
-  const accessDenied = [summary, crm, customers, revenue, campaigns].some(
+  const accessDenied = [summary, crm, customers, revenue].some(
     (query) => query.isError && /FORBIDDEN|42501/i.test(query.error instanceof Error ? query.error.message : ""),
   );
   if (accessDenied) {
@@ -84,14 +75,6 @@ function CustomersCenter() {
       </div>
     );
   }
-
-  const saveCampaign = () => {
-    if (!campaignName.trim() || !campaignMessage.trim()) return;
-    actions.saveCampaign.mutate(
-      { storeId, name: campaignName, audience: campaignAudience, message: campaignMessage, status: "rascunho" },
-      { onSuccess: () => { setCampaignName(""); setCampaignMessage(""); } },
-    );
-  };
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
@@ -170,20 +153,15 @@ function CustomersCenter() {
         </Card>
       </section>
 
-      <section className="grid min-w-0 gap-6 lg:grid-cols-[1.35fr_.65fr]">
-        <Card className="min-w-0">
-          <CardHeader><CardTitle className="flex items-center gap-2"><MessageCircle className="size-5 text-brand" /> Rascunhos de campanha</CardTitle><p className="text-sm text-muted-foreground">Organize uma mensagem e um público. Salvar aqui não envia nada automaticamente.</p></CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div><Label>Nome</Label><Input value={campaignName} onChange={(e) => setCampaignName(e.target.value)} placeholder="Ex.: Volta dos clientes inativos" /></div>
-              <div><Label>Público</Label><select className="mt-2 h-11 w-full rounded-xl border border-input bg-surface px-3 text-sm text-foreground" value={campaignAudience} onChange={(e) => setCampaignAudience(e.target.value as "todos" | GrowthSegment)}>{SEGMENTS.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select></div>
-            </div>
-            <div><Label>Mensagem</Label><Textarea value={campaignMessage} onChange={(e) => setCampaignMessage(e.target.value)} placeholder="Escreva a mensagem da campanha…" rows={4} /></div>
-            <Button onClick={saveCampaign} disabled={actions.saveCampaign.isPending || !campaignName.trim() || !campaignMessage.trim()}>Salvar rascunho</Button>
-            <div className="space-y-2 pt-2">{(campaigns.data ?? []).slice(0, 5).map((campaign) => <div key={campaign.id} className="rounded-xl border border-border bg-surface-muted/45 p-3"><div className="flex min-w-0 items-center justify-between gap-2"><p className="min-w-0 truncate font-semibold">{campaign.name}</p><Badge variant="outline">{campaign.audience}</Badge></div><p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{campaign.message}</p></div>)}</div>
-          </CardContent>
-        </Card>
-
+      {/*
+        Lote I: o cartão "Rascunhos de campanha" foi excluído — salvar
+        gravava sempre status "rascunho" e não existe envio de campanha no
+        produto (LJ-5). O código exclusivo da superfície (hook, server
+        functions e tipo) também foi removido; a tabela e as RPCs de
+        campanha no banco foram mantidas (dado/schema não se apaga).
+        Reversão: restaurar os arquivos do commit anterior a este lote.
+      */}
+      <section>
         <Card className="min-w-0 border-brand/20 bg-brand-soft/20">
           <CardHeader><CardTitle className="flex items-center gap-2"><MessageCircle className="size-5 text-brand" /> Comunicação</CardTitle><p className="text-sm text-muted-foreground">Conexão, mensagens automáticas, templates e histórico ficam em um único lugar.</p></CardHeader>
           <CardContent className="space-y-3">
