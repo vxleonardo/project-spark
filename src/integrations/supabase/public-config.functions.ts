@@ -1,38 +1,22 @@
 import { createServerFn } from "@tanstack/react-start";
 
-const EXPECTED_SUPABASE_PROJECT_REF = "ypgteuxzgqmkkkpvibhi";
-const EXPECTED_SUPABASE_URL = `https://${EXPECTED_SUPABASE_PROJECT_REF}.supabase.co`;
+import {
+  EXPECTED_SUPABASE_URL,
+  isBrowserSafeSupabaseKey,
+  parsePublishableKeys,
+  type PublicSupabaseBrowserConfig,
+} from "./public-config";
+
+export type { PublicSupabaseBrowserConfig };
+
 const AUTH_SETTINGS_URL = `${EXPECTED_SUPABASE_URL}/auth/v1/settings`;
 const VALIDATION_TIMEOUT_MS = 3_000;
 
-// Browser-safe Supabase publishable key for the external COMANDIVA project.
-// Publishable keys are intentionally public and are protected by RLS; privileged
-// sb_secret_* material is never accepted or exposed by this bootstrap.
-const EXTERNAL_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_r2VeXySDe1VMkFkeubZ7ww_usGb6kSG";
-
-export type PublicSupabaseBrowserConfig = {
-  url: string;
-  publishableKey: string | null;
-};
-
-function isBrowserSafeSupabaseKey(value: string | undefined): value is string {
-  if (!value) return false;
-  const normalized = value.trim();
-  if (!normalized || normalized.startsWith("sb_secret_")) return false;
-  if (normalized.startsWith("sb_publishable_")) return true;
-  const parts = normalized.split(".");
-  return parts.length === 3 && parts.every(Boolean) && normalized.startsWith("eyJ");
-}
-
-function parsePublishableKeys(raw: string | undefined): string[] {
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    return Object.values(parsed).filter((value): value is string => typeof value === "string");
-  } catch {
-    return [];
-  }
-}
+// Browser-safe Supabase publishable key for the COMANDIVA project (comandiva,
+// ref tyoaawucsqmhvyibqmik). Publishable keys are intentionally public and are
+// protected by RLS; privileged sb_secret_* material is never accepted or
+// exposed by this bootstrap.
+const EXTERNAL_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9JBfnltWMYOI2y2u4qFb5w_uK-udSb4";
 
 function configuredCandidates(): string[] {
   return [
@@ -77,8 +61,9 @@ async function resolvePublicConfig(): Promise<PublicSupabaseBrowserConfig> {
   }
 
   // Lovable production can omit public env vars or block server-side validation
-  // calls. This key is intentionally browser-public, belongs to the fixed external
-  // COMANDIVA project and was validated independently before being retained here.
+  // calls. This key is intentionally browser-public, belongs to the fixed
+  // COMANDIVA project (comandiva) and was validated independently before being
+  // retained here.
   return {
     url: EXPECTED_SUPABASE_URL,
     publishableKey: EXTERNAL_SUPABASE_PUBLISHABLE_KEY,
