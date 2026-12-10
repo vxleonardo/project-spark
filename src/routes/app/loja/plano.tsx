@@ -4,6 +4,7 @@ import { CalendarDays, CreditCard, FileText, RefreshCw, ShieldCheck } from "luci
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { PlanCatalog, type BillingInterval } from "@/components/billing/PlanCatalog";
+import { UsageBillingCard } from "@/components/billing/UsageBillingCard";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -344,6 +345,8 @@ function StorePlanPage() {
           </CardContent>
         </Card>
       </section>
+
+      <UsageBillingCard storeId={storeId} />
 
       <Card>
         <CardHeader><CardTitle className="flex items-center gap-2"><FileText className="size-5 text-brand" /> Histórico de cobranças</CardTitle><CardDescription>Mensalidades e cobranças da assinatura da Comandiva.</CardDescription></CardHeader>
