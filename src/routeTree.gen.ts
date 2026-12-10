@@ -66,7 +66,6 @@ import { Route as PreviewCardapioIndexRouteImport } from './routes/preview/carda
 import { Route as PreviewCardapioThemeRouteImport } from './routes/preview/cardapio/$theme'
 import { Route as PreviewWizardIndexRouteImport } from './routes/preview/wizard/index'
 import { Route as PreviewWizardThemeRouteImport } from './routes/preview/wizard/$theme'
-import { Route as ApiPublicStorefrontSlugRouteImport } from './routes/api/public/storefront/$slug'
 import { Route as AppLojaCardapioIndexRouteImport } from './routes/app/loja/cardapio/index'
 import { Route as AppLojaCardapioBuscaRouteImport } from './routes/app/loja/cardapio/busca'
 import { Route as AppLojaCardapioCategoriasRouteImport } from './routes/app/loja/cardapio/categorias'
@@ -87,19 +86,13 @@ import { Route as AppLojaEntregadoresIndexRouteImport } from './routes/app/loja/
 import { Route as AppLojaEntregadoresCourierIdRouteImport } from './routes/app/loja/entregadores/$courierId'
 import { Route as AppLojaEntregadoresNovoRouteImport } from './routes/app/loja/entregadores/novo'
 import { Route as AppLojaRelatoriosIndexRouteImport } from './routes/app/loja/relatorios/index'
-import { Route as ApiPublicStorefrontSlugAtendimentoRouteImport } from './routes/api/public/storefront/$slug/atendimento'
-import { Route as ApiPublicStorefrontSlugPagamentosRouteImport } from './routes/api/public/storefront/$slug/pagamentos'
-import { Route as ApiPublicStorefrontSlugPedidosRouteImport } from './routes/api/public/storefront/$slug/pedidos'
 import { Route as ApiPublicStorefrontSlugPrecoRouteImport } from './routes/api/public/storefront/$slug/preco'
 import { Route as ApiPublicStorefrontSlugRecomendacoesRouteImport } from './routes/api/public/storefront/$slug/recomendacoes'
 import { Route as ApiPublicStorefrontPedidoAvaliacaoRouteImport } from './routes/api/public/storefront/pedido/avaliacao'
-import { Route as ApiPublicStorefrontPedidoStatusRouteImport } from './routes/api/public/storefront/pedido/status'
 import { Route as AppLojaCardapioProdutosIndexRouteImport } from './routes/app/loja/cardapio/produtos/index'
 import { Route as AppLojaCardapioProdutosIdRouteImport } from './routes/app/loja/cardapio/produtos/$id'
 import { Route as AppLojaCardapioProdutosNovoRouteImport } from './routes/app/loja/cardapio/produtos/novo'
 import { Route as AppLojaRelatoriosEntregasIndexRouteImport } from './routes/app/loja/relatorios/entregas/index'
-import { Route as ApiPublicStorefrontSlugAtendimentoValidarRouteImport } from './routes/api/public/storefront/$slug/atendimento/validar'
-import { Route as ApiPublicStorefrontSlugCarrinhoCotacaoRouteImport } from './routes/api/public/storefront/$slug/carrinho/cotacao'
 import { Route as ApiPublicStorefrontSlugProdutosProductIdRouteImport } from './routes/api/public/storefront/$slug/produtos/$productId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -388,11 +381,6 @@ const PreviewWizardThemeRoute = PreviewWizardThemeRouteImport.update({
   path: '/preview/wizard/$theme',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicStorefrontSlugRoute = ApiPublicStorefrontSlugRouteImport.update({
-  id: '/api/public/storefront/$slug',
-  path: '/api/public/storefront/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AppLojaCardapioIndexRoute = AppLojaCardapioIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -506,46 +494,22 @@ const AppLojaRelatoriosIndexRoute = AppLojaRelatoriosIndexRouteImport.update({
   path: '/relatorios/',
   getParentRoute: () => AppLojaRoute,
 } as any)
-const ApiPublicStorefrontSlugAtendimentoRoute =
-  ApiPublicStorefrontSlugAtendimentoRouteImport.update({
-    id: '/atendimento',
-    path: '/atendimento',
-    getParentRoute: () => ApiPublicStorefrontSlugRoute,
-  } as any)
-const ApiPublicStorefrontSlugPagamentosRoute =
-  ApiPublicStorefrontSlugPagamentosRouteImport.update({
-    id: '/pagamentos',
-    path: '/pagamentos',
-    getParentRoute: () => ApiPublicStorefrontSlugRoute,
-  } as any)
-const ApiPublicStorefrontSlugPedidosRoute =
-  ApiPublicStorefrontSlugPedidosRouteImport.update({
-    id: '/pedidos',
-    path: '/pedidos',
-    getParentRoute: () => ApiPublicStorefrontSlugRoute,
-  } as any)
 const ApiPublicStorefrontSlugPrecoRoute =
   ApiPublicStorefrontSlugPrecoRouteImport.update({
-    id: '/preco',
-    path: '/preco',
-    getParentRoute: () => ApiPublicStorefrontSlugRoute,
+    id: '/api/public/storefront/$slug/preco',
+    path: '/api/public/storefront/$slug/preco',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicStorefrontSlugRecomendacoesRoute =
   ApiPublicStorefrontSlugRecomendacoesRouteImport.update({
-    id: '/recomendacoes',
-    path: '/recomendacoes',
-    getParentRoute: () => ApiPublicStorefrontSlugRoute,
+    id: '/api/public/storefront/$slug/recomendacoes',
+    path: '/api/public/storefront/$slug/recomendacoes',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicStorefrontPedidoAvaliacaoRoute =
   ApiPublicStorefrontPedidoAvaliacaoRouteImport.update({
     id: '/api/public/storefront/pedido/avaliacao',
     path: '/api/public/storefront/pedido/avaliacao',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicStorefrontPedidoStatusRoute =
-  ApiPublicStorefrontPedidoStatusRouteImport.update({
-    id: '/api/public/storefront/pedido/status',
-    path: '/api/public/storefront/pedido/status',
     getParentRoute: () => rootRouteImport,
   } as any)
 const AppLojaCardapioProdutosIndexRoute =
@@ -572,23 +536,11 @@ const AppLojaRelatoriosEntregasIndexRoute =
     path: '/relatorios/entregas/',
     getParentRoute: () => AppLojaRoute,
   } as any)
-const ApiPublicStorefrontSlugAtendimentoValidarRoute =
-  ApiPublicStorefrontSlugAtendimentoValidarRouteImport.update({
-    id: '/validar',
-    path: '/validar',
-    getParentRoute: () => ApiPublicStorefrontSlugAtendimentoRoute,
-  } as any)
-const ApiPublicStorefrontSlugCarrinhoCotacaoRoute =
-  ApiPublicStorefrontSlugCarrinhoCotacaoRouteImport.update({
-    id: '/carrinho/cotacao',
-    path: '/carrinho/cotacao',
-    getParentRoute: () => ApiPublicStorefrontSlugRoute,
-  } as any)
 const ApiPublicStorefrontSlugProdutosProductIdRoute =
   ApiPublicStorefrontSlugProdutosProductIdRouteImport.update({
-    id: '/produtos/$productId',
-    path: '/produtos/$productId',
-    getParentRoute: () => ApiPublicStorefrontSlugRoute,
+    id: '/api/public/storefront/$slug/produtos/$productId',
+    path: '/api/public/storefront/$slug/produtos/$productId',
+    getParentRoute: () => rootRouteImport,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -649,7 +601,6 @@ export interface FileRoutesByFullPath {
   '/loja/$slug/': typeof LojaSlugIndexRoute
   '/preview/cardapio/': typeof PreviewCardapioIndexRoute
   '/preview/wizard/': typeof PreviewWizardIndexRoute
-  '/api/public/storefront/$slug': typeof ApiPublicStorefrontSlugRouteWithChildren
   '/app/loja/cardapio/busca': typeof AppLojaCardapioBuscaRoute
   '/app/loja/cardapio/categorias': typeof AppLojaCardapioCategoriasRoute
   '/app/loja/cardapio/opcoes': typeof AppLojaCardapioOpcoesRoute
@@ -670,19 +621,13 @@ export interface FileRoutesByFullPath {
   '/app/loja/configuracoes/': typeof AppLojaConfiguracoesIndexRoute
   '/app/loja/entregadores/': typeof AppLojaEntregadoresIndexRoute
   '/app/loja/relatorios/': typeof AppLojaRelatoriosIndexRoute
-  '/api/public/storefront/$slug/atendimento': typeof ApiPublicStorefrontSlugAtendimentoRouteWithChildren
-  '/api/public/storefront/$slug/pagamentos': typeof ApiPublicStorefrontSlugPagamentosRoute
-  '/api/public/storefront/$slug/pedidos': typeof ApiPublicStorefrontSlugPedidosRoute
   '/api/public/storefront/$slug/preco': typeof ApiPublicStorefrontSlugPrecoRoute
   '/api/public/storefront/$slug/recomendacoes': typeof ApiPublicStorefrontSlugRecomendacoesRoute
   '/api/public/storefront/pedido/avaliacao': typeof ApiPublicStorefrontPedidoAvaliacaoRoute
-  '/api/public/storefront/pedido/status': typeof ApiPublicStorefrontPedidoStatusRoute
   '/app/loja/cardapio/produtos/$id': typeof AppLojaCardapioProdutosIdRoute
   '/app/loja/cardapio/produtos/novo': typeof AppLojaCardapioProdutosNovoRoute
   '/app/loja/cardapio/produtos/': typeof AppLojaCardapioProdutosIndexRoute
   '/app/loja/relatorios/entregas/': typeof AppLojaRelatoriosEntregasIndexRoute
-  '/api/public/storefront/$slug/atendimento/validar': typeof ApiPublicStorefrontSlugAtendimentoValidarRoute
-  '/api/public/storefront/$slug/carrinho/cotacao': typeof ApiPublicStorefrontSlugCarrinhoCotacaoRoute
   '/api/public/storefront/$slug/produtos/$productId': typeof ApiPublicStorefrontSlugProdutosProductIdRoute
 }
 export interface FileRoutesByTo {
@@ -737,7 +682,6 @@ export interface FileRoutesByTo {
   '/loja/$slug': typeof LojaSlugIndexRoute
   '/preview/cardapio': typeof PreviewCardapioIndexRoute
   '/preview/wizard': typeof PreviewWizardIndexRoute
-  '/api/public/storefront/$slug': typeof ApiPublicStorefrontSlugRouteWithChildren
   '/app/loja/cardapio/busca': typeof AppLojaCardapioBuscaRoute
   '/app/loja/cardapio/categorias': typeof AppLojaCardapioCategoriasRoute
   '/app/loja/cardapio/opcoes': typeof AppLojaCardapioOpcoesRoute
@@ -758,19 +702,13 @@ export interface FileRoutesByTo {
   '/app/loja/configuracoes': typeof AppLojaConfiguracoesIndexRoute
   '/app/loja/entregadores': typeof AppLojaEntregadoresIndexRoute
   '/app/loja/relatorios': typeof AppLojaRelatoriosIndexRoute
-  '/api/public/storefront/$slug/atendimento': typeof ApiPublicStorefrontSlugAtendimentoRouteWithChildren
-  '/api/public/storefront/$slug/pagamentos': typeof ApiPublicStorefrontSlugPagamentosRoute
-  '/api/public/storefront/$slug/pedidos': typeof ApiPublicStorefrontSlugPedidosRoute
   '/api/public/storefront/$slug/preco': typeof ApiPublicStorefrontSlugPrecoRoute
   '/api/public/storefront/$slug/recomendacoes': typeof ApiPublicStorefrontSlugRecomendacoesRoute
   '/api/public/storefront/pedido/avaliacao': typeof ApiPublicStorefrontPedidoAvaliacaoRoute
-  '/api/public/storefront/pedido/status': typeof ApiPublicStorefrontPedidoStatusRoute
   '/app/loja/cardapio/produtos/$id': typeof AppLojaCardapioProdutosIdRoute
   '/app/loja/cardapio/produtos/novo': typeof AppLojaCardapioProdutosNovoRoute
   '/app/loja/cardapio/produtos': typeof AppLojaCardapioProdutosIndexRoute
   '/app/loja/relatorios/entregas': typeof AppLojaRelatoriosEntregasIndexRoute
-  '/api/public/storefront/$slug/atendimento/validar': typeof ApiPublicStorefrontSlugAtendimentoValidarRoute
-  '/api/public/storefront/$slug/carrinho/cotacao': typeof ApiPublicStorefrontSlugCarrinhoCotacaoRoute
   '/api/public/storefront/$slug/produtos/$productId': typeof ApiPublicStorefrontSlugProdutosProductIdRoute
 }
 export interface FileRoutesById {
@@ -832,7 +770,6 @@ export interface FileRoutesById {
   '/loja/$slug/': typeof LojaSlugIndexRoute
   '/preview/cardapio/': typeof PreviewCardapioIndexRoute
   '/preview/wizard/': typeof PreviewWizardIndexRoute
-  '/api/public/storefront/$slug': typeof ApiPublicStorefrontSlugRouteWithChildren
   '/app/loja/cardapio/busca': typeof AppLojaCardapioBuscaRoute
   '/app/loja/cardapio/categorias': typeof AppLojaCardapioCategoriasRoute
   '/app/loja/cardapio/opcoes': typeof AppLojaCardapioOpcoesRoute
@@ -853,19 +790,13 @@ export interface FileRoutesById {
   '/app/loja/configuracoes/': typeof AppLojaConfiguracoesIndexRoute
   '/app/loja/entregadores/': typeof AppLojaEntregadoresIndexRoute
   '/app/loja/relatorios/': typeof AppLojaRelatoriosIndexRoute
-  '/api/public/storefront/$slug/atendimento': typeof ApiPublicStorefrontSlugAtendimentoRouteWithChildren
-  '/api/public/storefront/$slug/pagamentos': typeof ApiPublicStorefrontSlugPagamentosRoute
-  '/api/public/storefront/$slug/pedidos': typeof ApiPublicStorefrontSlugPedidosRoute
   '/api/public/storefront/$slug/preco': typeof ApiPublicStorefrontSlugPrecoRoute
   '/api/public/storefront/$slug/recomendacoes': typeof ApiPublicStorefrontSlugRecomendacoesRoute
   '/api/public/storefront/pedido/avaliacao': typeof ApiPublicStorefrontPedidoAvaliacaoRoute
-  '/api/public/storefront/pedido/status': typeof ApiPublicStorefrontPedidoStatusRoute
   '/app/loja/cardapio/produtos/$id': typeof AppLojaCardapioProdutosIdRoute
   '/app/loja/cardapio/produtos/novo': typeof AppLojaCardapioProdutosNovoRoute
   '/app/loja/cardapio/produtos/': typeof AppLojaCardapioProdutosIndexRoute
   '/app/loja/relatorios/entregas/': typeof AppLojaRelatoriosEntregasIndexRoute
-  '/api/public/storefront/$slug/atendimento/validar': typeof ApiPublicStorefrontSlugAtendimentoValidarRoute
-  '/api/public/storefront/$slug/carrinho/cotacao': typeof ApiPublicStorefrontSlugCarrinhoCotacaoRoute
   '/api/public/storefront/$slug/produtos/$productId': typeof ApiPublicStorefrontSlugProdutosProductIdRoute
 }
 export interface FileRouteTypes {
@@ -928,7 +859,6 @@ export interface FileRouteTypes {
     | '/loja/$slug/'
     | '/preview/cardapio/'
     | '/preview/wizard/'
-    | '/api/public/storefront/$slug'
     | '/app/loja/cardapio/busca'
     | '/app/loja/cardapio/categorias'
     | '/app/loja/cardapio/opcoes'
@@ -949,19 +879,13 @@ export interface FileRouteTypes {
     | '/app/loja/configuracoes/'
     | '/app/loja/entregadores/'
     | '/app/loja/relatorios/'
-    | '/api/public/storefront/$slug/atendimento'
-    | '/api/public/storefront/$slug/pagamentos'
-    | '/api/public/storefront/$slug/pedidos'
     | '/api/public/storefront/$slug/preco'
     | '/api/public/storefront/$slug/recomendacoes'
     | '/api/public/storefront/pedido/avaliacao'
-    | '/api/public/storefront/pedido/status'
     | '/app/loja/cardapio/produtos/$id'
     | '/app/loja/cardapio/produtos/novo'
     | '/app/loja/cardapio/produtos/'
     | '/app/loja/relatorios/entregas/'
-    | '/api/public/storefront/$slug/atendimento/validar'
-    | '/api/public/storefront/$slug/carrinho/cotacao'
     | '/api/public/storefront/$slug/produtos/$productId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1016,7 +940,6 @@ export interface FileRouteTypes {
     | '/loja/$slug'
     | '/preview/cardapio'
     | '/preview/wizard'
-    | '/api/public/storefront/$slug'
     | '/app/loja/cardapio/busca'
     | '/app/loja/cardapio/categorias'
     | '/app/loja/cardapio/opcoes'
@@ -1037,19 +960,13 @@ export interface FileRouteTypes {
     | '/app/loja/configuracoes'
     | '/app/loja/entregadores'
     | '/app/loja/relatorios'
-    | '/api/public/storefront/$slug/atendimento'
-    | '/api/public/storefront/$slug/pagamentos'
-    | '/api/public/storefront/$slug/pedidos'
     | '/api/public/storefront/$slug/preco'
     | '/api/public/storefront/$slug/recomendacoes'
     | '/api/public/storefront/pedido/avaliacao'
-    | '/api/public/storefront/pedido/status'
     | '/app/loja/cardapio/produtos/$id'
     | '/app/loja/cardapio/produtos/novo'
     | '/app/loja/cardapio/produtos'
     | '/app/loja/relatorios/entregas'
-    | '/api/public/storefront/$slug/atendimento/validar'
-    | '/api/public/storefront/$slug/carrinho/cotacao'
     | '/api/public/storefront/$slug/produtos/$productId'
   id:
     | '__root__'
@@ -1110,7 +1027,6 @@ export interface FileRouteTypes {
     | '/loja/$slug/'
     | '/preview/cardapio/'
     | '/preview/wizard/'
-    | '/api/public/storefront/$slug'
     | '/app/loja/cardapio/busca'
     | '/app/loja/cardapio/categorias'
     | '/app/loja/cardapio/opcoes'
@@ -1131,19 +1047,13 @@ export interface FileRouteTypes {
     | '/app/loja/configuracoes/'
     | '/app/loja/entregadores/'
     | '/app/loja/relatorios/'
-    | '/api/public/storefront/$slug/atendimento'
-    | '/api/public/storefront/$slug/pagamentos'
-    | '/api/public/storefront/$slug/pedidos'
     | '/api/public/storefront/$slug/preco'
     | '/api/public/storefront/$slug/recomendacoes'
     | '/api/public/storefront/pedido/avaliacao'
-    | '/api/public/storefront/pedido/status'
     | '/app/loja/cardapio/produtos/$id'
     | '/app/loja/cardapio/produtos/novo'
     | '/app/loja/cardapio/produtos/'
     | '/app/loja/relatorios/entregas/'
-    | '/api/public/storefront/$slug/atendimento/validar'
-    | '/api/public/storefront/$slug/carrinho/cotacao'
     | '/api/public/storefront/$slug/produtos/$productId'
   fileRoutesById: FileRoutesById
 }
@@ -1168,9 +1078,10 @@ export interface RootRouteChildren {
   PreviewWizardThemeRoute: typeof PreviewWizardThemeRoute
   PreviewCardapioIndexRoute: typeof PreviewCardapioIndexRoute
   PreviewWizardIndexRoute: typeof PreviewWizardIndexRoute
-  ApiPublicStorefrontSlugRoute: typeof ApiPublicStorefrontSlugRouteWithChildren
+  ApiPublicStorefrontSlugPrecoRoute: typeof ApiPublicStorefrontSlugPrecoRoute
+  ApiPublicStorefrontSlugRecomendacoesRoute: typeof ApiPublicStorefrontSlugRecomendacoesRoute
   ApiPublicStorefrontPedidoAvaliacaoRoute: typeof ApiPublicStorefrontPedidoAvaliacaoRoute
-  ApiPublicStorefrontPedidoStatusRoute: typeof ApiPublicStorefrontPedidoStatusRoute
+  ApiPublicStorefrontSlugProdutosProductIdRoute: typeof ApiPublicStorefrontSlugProdutosProductIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1574,13 +1485,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PreviewWizardThemeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/storefront/$slug': {
-      id: '/api/public/storefront/$slug'
-      path: '/api/public/storefront/$slug'
-      fullPath: '/api/public/storefront/$slug'
-      preLoaderRoute: typeof ApiPublicStorefrontSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/app/loja/cardapio/': {
       id: '/app/loja/cardapio/'
       path: '/'
@@ -1721,53 +1625,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLojaRelatoriosIndexRouteImport
       parentRoute: typeof AppLojaRoute
     }
-    '/api/public/storefront/$slug/atendimento': {
-      id: '/api/public/storefront/$slug/atendimento'
-      path: '/atendimento'
-      fullPath: '/api/public/storefront/$slug/atendimento'
-      preLoaderRoute: typeof ApiPublicStorefrontSlugAtendimentoRouteImport
-      parentRoute: typeof ApiPublicStorefrontSlugRoute
-    }
-    '/api/public/storefront/$slug/pagamentos': {
-      id: '/api/public/storefront/$slug/pagamentos'
-      path: '/pagamentos'
-      fullPath: '/api/public/storefront/$slug/pagamentos'
-      preLoaderRoute: typeof ApiPublicStorefrontSlugPagamentosRouteImport
-      parentRoute: typeof ApiPublicStorefrontSlugRoute
-    }
-    '/api/public/storefront/$slug/pedidos': {
-      id: '/api/public/storefront/$slug/pedidos'
-      path: '/pedidos'
-      fullPath: '/api/public/storefront/$slug/pedidos'
-      preLoaderRoute: typeof ApiPublicStorefrontSlugPedidosRouteImport
-      parentRoute: typeof ApiPublicStorefrontSlugRoute
-    }
     '/api/public/storefront/$slug/preco': {
       id: '/api/public/storefront/$slug/preco'
-      path: '/preco'
+      path: '/api/public/storefront/$slug/preco'
       fullPath: '/api/public/storefront/$slug/preco'
       preLoaderRoute: typeof ApiPublicStorefrontSlugPrecoRouteImport
-      parentRoute: typeof ApiPublicStorefrontSlugRoute
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/storefront/$slug/recomendacoes': {
       id: '/api/public/storefront/$slug/recomendacoes'
-      path: '/recomendacoes'
+      path: '/api/public/storefront/$slug/recomendacoes'
       fullPath: '/api/public/storefront/$slug/recomendacoes'
       preLoaderRoute: typeof ApiPublicStorefrontSlugRecomendacoesRouteImport
-      parentRoute: typeof ApiPublicStorefrontSlugRoute
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/storefront/pedido/avaliacao': {
       id: '/api/public/storefront/pedido/avaliacao'
       path: '/api/public/storefront/pedido/avaliacao'
       fullPath: '/api/public/storefront/pedido/avaliacao'
       preLoaderRoute: typeof ApiPublicStorefrontPedidoAvaliacaoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/storefront/pedido/status': {
-      id: '/api/public/storefront/pedido/status'
-      path: '/api/public/storefront/pedido/status'
-      fullPath: '/api/public/storefront/pedido/status'
-      preLoaderRoute: typeof ApiPublicStorefrontPedidoStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/loja/cardapio/produtos/': {
@@ -1798,26 +1674,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLojaRelatoriosEntregasIndexRouteImport
       parentRoute: typeof AppLojaRoute
     }
-    '/api/public/storefront/$slug/atendimento/validar': {
-      id: '/api/public/storefront/$slug/atendimento/validar'
-      path: '/validar'
-      fullPath: '/api/public/storefront/$slug/atendimento/validar'
-      preLoaderRoute: typeof ApiPublicStorefrontSlugAtendimentoValidarRouteImport
-      parentRoute: typeof ApiPublicStorefrontSlugAtendimentoRoute
-    }
-    '/api/public/storefront/$slug/carrinho/cotacao': {
-      id: '/api/public/storefront/$slug/carrinho/cotacao'
-      path: '/carrinho/cotacao'
-      fullPath: '/api/public/storefront/$slug/carrinho/cotacao'
-      preLoaderRoute: typeof ApiPublicStorefrontSlugCarrinhoCotacaoRouteImport
-      parentRoute: typeof ApiPublicStorefrontSlugRoute
-    }
     '/api/public/storefront/$slug/produtos/$productId': {
       id: '/api/public/storefront/$slug/produtos/$productId'
-      path: '/produtos/$productId'
+      path: '/api/public/storefront/$slug/produtos/$productId'
       fullPath: '/api/public/storefront/$slug/produtos/$productId'
       preLoaderRoute: typeof ApiPublicStorefrontSlugProdutosProductIdRouteImport
-      parentRoute: typeof ApiPublicStorefrontSlugRoute
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -2008,52 +1870,6 @@ const AppLojaRouteChildren: AppLojaRouteChildren = {
 const AppLojaRouteWithChildren =
   AppLojaRoute._addFileChildren(AppLojaRouteChildren)
 
-interface ApiPublicStorefrontSlugAtendimentoRouteChildren {
-  ApiPublicStorefrontSlugAtendimentoValidarRoute: typeof ApiPublicStorefrontSlugAtendimentoValidarRoute
-}
-
-const ApiPublicStorefrontSlugAtendimentoRouteChildren: ApiPublicStorefrontSlugAtendimentoRouteChildren =
-  {
-    ApiPublicStorefrontSlugAtendimentoValidarRoute:
-      ApiPublicStorefrontSlugAtendimentoValidarRoute,
-  }
-
-const ApiPublicStorefrontSlugAtendimentoRouteWithChildren =
-  ApiPublicStorefrontSlugAtendimentoRoute._addFileChildren(
-    ApiPublicStorefrontSlugAtendimentoRouteChildren,
-  )
-
-interface ApiPublicStorefrontSlugRouteChildren {
-  ApiPublicStorefrontSlugAtendimentoRoute: typeof ApiPublicStorefrontSlugAtendimentoRouteWithChildren
-  ApiPublicStorefrontSlugPagamentosRoute: typeof ApiPublicStorefrontSlugPagamentosRoute
-  ApiPublicStorefrontSlugPedidosRoute: typeof ApiPublicStorefrontSlugPedidosRoute
-  ApiPublicStorefrontSlugPrecoRoute: typeof ApiPublicStorefrontSlugPrecoRoute
-  ApiPublicStorefrontSlugRecomendacoesRoute: typeof ApiPublicStorefrontSlugRecomendacoesRoute
-  ApiPublicStorefrontSlugCarrinhoCotacaoRoute: typeof ApiPublicStorefrontSlugCarrinhoCotacaoRoute
-  ApiPublicStorefrontSlugProdutosProductIdRoute: typeof ApiPublicStorefrontSlugProdutosProductIdRoute
-}
-
-const ApiPublicStorefrontSlugRouteChildren: ApiPublicStorefrontSlugRouteChildren =
-  {
-    ApiPublicStorefrontSlugAtendimentoRoute:
-      ApiPublicStorefrontSlugAtendimentoRouteWithChildren,
-    ApiPublicStorefrontSlugPagamentosRoute:
-      ApiPublicStorefrontSlugPagamentosRoute,
-    ApiPublicStorefrontSlugPedidosRoute: ApiPublicStorefrontSlugPedidosRoute,
-    ApiPublicStorefrontSlugPrecoRoute: ApiPublicStorefrontSlugPrecoRoute,
-    ApiPublicStorefrontSlugRecomendacoesRoute:
-      ApiPublicStorefrontSlugRecomendacoesRoute,
-    ApiPublicStorefrontSlugCarrinhoCotacaoRoute:
-      ApiPublicStorefrontSlugCarrinhoCotacaoRoute,
-    ApiPublicStorefrontSlugProdutosProductIdRoute:
-      ApiPublicStorefrontSlugProdutosProductIdRoute,
-  }
-
-const ApiPublicStorefrontSlugRouteWithChildren =
-  ApiPublicStorefrontSlugRoute._addFileChildren(
-    ApiPublicStorefrontSlugRouteChildren,
-  )
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
@@ -2075,10 +1891,13 @@ const rootRouteChildren: RootRouteChildren = {
   PreviewWizardThemeRoute: PreviewWizardThemeRoute,
   PreviewCardapioIndexRoute: PreviewCardapioIndexRoute,
   PreviewWizardIndexRoute: PreviewWizardIndexRoute,
-  ApiPublicStorefrontSlugRoute: ApiPublicStorefrontSlugRouteWithChildren,
+  ApiPublicStorefrontSlugPrecoRoute: ApiPublicStorefrontSlugPrecoRoute,
+  ApiPublicStorefrontSlugRecomendacoesRoute:
+    ApiPublicStorefrontSlugRecomendacoesRoute,
   ApiPublicStorefrontPedidoAvaliacaoRoute:
     ApiPublicStorefrontPedidoAvaliacaoRoute,
-  ApiPublicStorefrontPedidoStatusRoute: ApiPublicStorefrontPedidoStatusRoute,
+  ApiPublicStorefrontSlugProdutosProductIdRoute:
+    ApiPublicStorefrontSlugProdutosProductIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
