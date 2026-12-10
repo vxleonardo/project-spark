@@ -9,15 +9,23 @@ import type {
   CourierAvailabilityFilter,
   CourierCounts,
   CourierDetail,
+  CourierEarnings,
   CourierListPayload,
+  CourierPaymentModel,
   CourierPresenceFilter,
   CourierVehicle,
   DeliveryAssignment,
+  DeliveryProofEscapeReason,
+  DeliveryProofMode,
+  DeliveryProofResult,
   EligibleCourier,
   StoreDeliveryOccurrence,
+  StoreDeliveryProofSettings,
+  StoreDispatchSettings,
   CourierOperationalContext,
   CourierPresenceResult,
   DeliveryActionResult,
+  DeliveryProjection,
   DeliveryReturnReason,
 } from "./courier.types";
 
@@ -170,3 +178,68 @@ export async function completeMyDelivery(input: { deliveryId: string; expectedVe
 export async function startMyDeliveryReturn(input: { deliveryId: string; expectedVersion: number; reasonCode: DeliveryReturnReason; note?: string; idempotencyKey: string }): Promise<DeliveryActionResult> { return unwrap<DeliveryActionResult>(await rpc("start_my_delivery_return", { _delivery_id: input.deliveryId, _expected_version: input.expectedVersion, _reason_code: input.reasonCode, _note: input.note ?? null, _idempotency_key: input.idempotencyKey })); }
 export async function completeMyDeliveryReturn(input: { deliveryId: string; expectedVersion: number; idempotencyKey: string }): Promise<DeliveryActionResult> { return unwrap<DeliveryActionResult>(await rpc("complete_my_delivery_return", { _delivery_id: input.deliveryId, _expected_version: input.expectedVersion, _idempotency_key: input.idempotencyKey })); }
 export async function reportMyDeliveryOccurrence(input: { deliveryId: string; code: string; note?: string; expectedVersion: number; idempotencyKey: string }): Promise<DeliveryActionResult> { return unwrap<DeliveryActionResult>(await rpc("report_my_delivery_occurrence", { _delivery_id: input.deliveryId, _code: input.code, _note: input.note ?? null, _expected_version: input.expectedVersion, _idempotency_key: input.idempotencyKey })); }
+
+export async function fetchMyDeliveryDetail(deliveryId: string): Promise<DeliveryProjection> {
+  return unwrap<DeliveryProjection>(await rpc("get_my_delivery_detail", { _delivery_id: deliveryId }));
+}
+
+/* ------------------------------------------------------------------ */
+/* Lote F2 — prova de entrega por PIN (a loja decide)                  */
+/* ------------------------------------------------------------------ */
+
+export async function fetchStoreDeliveryProofSettings(storeId: string | null): Promise<StoreDeliveryProofSettings> {
+  return unwrap<StoreDeliveryProofSettings>(await rpc("get_my_store_delivery_proof_settings", { _store_id: storeId }));
+}
+
+export async function setStoreDeliveryProofMode(storeId: string | null, mode: DeliveryProofMode): Promise<StoreDeliveryProofSettings> {
+  return unwrap<StoreDeliveryProofSettings>(await rpc("set_my_store_delivery_proof_mode", { _store_id: storeId, _mode: mode }));
+}
+
+/**
+ * Conclusão com PIN: a RPC devolve { ok:false, error, attemptsRemaining }
+ * como DADO (não como erro PostgREST) quando o código não confere — por
+ * isso esta função não usa `unwrap` para a parte de negócio.
+ */
+export async function completeMyDeliveryWithPin(input: { deliveryId: string; expectedVersion: number; idempotencyKey: string; proofCode: string }): Promise<DeliveryProofResult> {
+  const { data, error } = await rpc("complete_my_delivery", { _delivery_id: input.deliveryId, _expected_version: input.expectedVersion, _idempotency_key: input.idempotencyKey, _proof_code: input.proofCode });
+  if (error) throw new Error(error.message);
+  return (data ?? { ok: false, error: "UNKNOWN" }) as DeliveryProofResult;
+}
+
+export async function completeMyDeliveryWithProofEscape(input: { deliveryId: string; expectedVersion: number; idempotencyKey: string; reasonCode: DeliveryProofEscapeReason; note?: string | null }): Promise<DeliveryActionResult> {
+  return unwrap<DeliveryActionResult>(await rpc("complete_my_delivery_with_proof_escape", { _delivery_id: input.deliveryId, _expected_version: input.expectedVersion, _idempotency_key: input.idempotencyKey, _reason_code: input.reasonCode, _note: input.note ?? null }));
+}
+
+/* ------------------------------------------------------------------ */
+/* Lote F3 — despacho manual × automático                              */
+/* ------------------------------------------------------------------ */
+
+export async function fetchStoreDispatchSettings(storeId: string | null): Promise<StoreDispatchSettings> {
+  return unwrap<StoreDispatchSettings>(await rpc("get_my_store_dispatch_settings", { _store_id: storeId }));
+}
+
+export async function setStoreDispatchMode(storeId: string | null, mode: "manual" | "automatico"): Promise<StoreDispatchSettings> {
+  return unwrap<StoreDispatchSettings>(await rpc("set_my_store_dispatch_mode", { _store_id: storeId, _mode: mode }));
+}
+
+/* ------------------------------------------------------------------ */
+/* Lote F4 — ganhos por modelo de pagamento                            */
+/* ------------------------------------------------------------------ */
+
+export async function setStoreCourierPaymentTerms(input: { storeId: string | null; courierId: string; expectedVersion: number; model: CourierPaymentModel; amountCents: number }): Promise<CourierDetail> {
+  return unwrap<CourierDetail>(await rpc("set_store_courier_payment_terms", {
+    _store_id: input.storeId,
+    _courier_id: input.courierId,
+    _expected_version: input.expectedVersion,
+    _model: input.model,
+    _amount_cents: input.amountCents,
+  }));
+}
+
+export async function fetchMyCourierEarnings(from: string, to: string): Promise<CourierEarnings> {
+  return unwrap<CourierEarnings>(await rpc("get_my_courier_earnings", { _from: from, _to: to }));
+}
+
+export async function fetchStoreCourierEarnings(storeId: string | null, courierId: string, from: string, to: string): Promise<CourierEarnings> {
+  return unwrap<CourierEarnings>(await rpc("get_store_courier_earnings", { _store_id: storeId, _courier_id: courierId, _from: from, _to: to }));
+}

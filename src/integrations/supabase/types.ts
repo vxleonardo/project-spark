@@ -5015,6 +5015,9 @@ export type Database = {
           _delivery_id: string
           _expected_version: number
           _idempotency_key: string
+          // Lote F2 — overload de 4 args no banco (com _proof_code);
+          // a chamada tipada de 4 args passa pelo rpc `as any` do cliente.
+          _proof_code?: string
         }
         Returns: Json
       }
@@ -5023,6 +5026,16 @@ export type Database = {
           _delivery_id: string
           _expected_version: number
           _idempotency_key: string
+        }
+        Returns: Json
+      }
+      complete_my_delivery_with_proof_escape: {
+        Args: {
+          _delivery_id: string
+          _expected_version: number
+          _idempotency_key: string
+          _reason_code: string
+          _note?: string
         }
         Returns: Json
       }
@@ -5293,7 +5306,15 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_my_courier_earnings: {
+        Args: { _from: string; _to: string }
+        Returns: Json
+      }
       get_my_delivery_detail: { Args: { _delivery_id: string }; Returns: Json }
+      get_my_delivery_proof_requirement: {
+        Args: { _delivery_id: string }
+        Returns: Json
+      }
       get_my_store_addons: { Args: { _store_id: string }; Returns: Json }
       get_my_store_billing_access: {
         Args: { _store_id: string }
@@ -5390,6 +5411,14 @@ export type Database = {
         Args: { _limit?: number; _offset?: number; _store_id: string }
         Returns: Json
       }
+      get_my_store_delivery_proof_settings: {
+        Args: { _store_id: string }
+        Returns: Json
+      }
+      get_my_store_dispatch_settings: {
+        Args: { _store_id: string }
+        Returns: Json
+      }
       get_my_store_smart_delivery_readiness: {
         Args: { _store_id: string }
         Returns: Json
@@ -5447,6 +5476,15 @@ export type Database = {
       get_store_category_profile: { Args: { _store_id: string }; Returns: Json }
       get_store_crm_segment_summary: {
         Args: { _store_id: string }
+        Returns: Json
+      }
+      get_store_courier_earnings: {
+        Args: {
+          _courier_id: string
+          _from: string
+          _store_id: string
+          _to: string
+        }
         Returns: Json
       }
       get_store_delivery_assignment: {
@@ -6110,6 +6148,14 @@ export type Database = {
         Returns: Json
       }
       set_my_courier_online: { Args: Record<PropertyKey, never>; Returns: Json }
+      set_my_store_delivery_proof_mode: {
+        Args: { _mode: string; _store_id: string }
+        Returns: Json
+      }
+      set_my_store_dispatch_mode: {
+        Args: { _mode: string; _store_id: string }
+        Returns: Json
+      }
       set_my_store_manual_open: {
         Args: {
           _expected_updated_at?: string
@@ -6245,6 +6291,20 @@ export type Database = {
       }
       storefront_fulfillment: { Args: { _slug: string }; Returns: Json }
       storefront_normalize_slug: { Args: { _slug: string }; Returns: string }
+      set_store_courier_payment_terms: {
+        Args: {
+          _amount_cents: number
+          _courier_id: string
+          _expected_version: number
+          _model: string
+          _store_id: string
+        }
+        Returns: Json
+      }
+      storefront_delivery_proof: {
+        Args: { _tracking_token: string }
+        Returns: Json
+      }
       storefront_order_tracking: {
         Args: { _known_version?: string; _token_hash: string }
         Returns: Json

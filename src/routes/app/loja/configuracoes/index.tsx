@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Building2, Clock3, CreditCard, LifeBuoy, MapPin, Palette, Settings2, Star, Truck, UserRoundCog, Wallet } from "lucide-react";
+import { Building2, Clock3, CreditCard, KeyRound, LifeBuoy, MapPin, Palette, Settings2, Star, Truck, UserRoundCog, Wallet } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useStorePermissions } from "@/store/permissions/store-permissions.queries";
@@ -31,6 +31,7 @@ const GROUPS = [
     items: [
       { to: "/app/loja/configuracoes/atendimento", label: "Modalidades", description: "Ative entrega e retirada e ajuste o tempo de preparo", icon: Settings2 },
       { to: "/app/loja/configuracoes/bairros", label: "Cobertura e taxas", description: "Taxa fixa, por distância ou por bairro", icon: Truck },
+      { to: "/app/loja/configuracoes/entregas", label: "Despacho e prova de entrega", description: "Despacho manual ou automático e código (PIN) na conclusão", icon: KeyRound },
     ],
   },
   {

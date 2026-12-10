@@ -291,9 +291,21 @@ function DeliveryAssignmentPanel({ storeId, orderId }: { storeId: string | null;
     <section className="space-y-3 rounded-xl border border-border p-4">
       <div><h3 className="font-semibold">Entregador</h3><p className="text-xs text-muted-foreground">{current ? `Atribuído a ${current.displayName} · ${COURIER_VEHICLE_LABEL[current.vehicle]}` : "Escolha quem fará esta entrega."}</p></div>
       {route ? <div className="rounded-lg bg-muted/50 p-3 text-sm"><p className="font-semibold">{formatRouteDistance(route.distanceMeters)} · {formatRouteDuration(route.durationSeconds)}</p><p className="text-xs text-muted-foreground">Estimativa de deslocamento.</p></div> : null}
+      {assignment.delivery.proof?.mode === "pin" ? (
+        <div className="rounded-lg border border-brand/20 bg-brand-soft/40 p-3 text-sm">
+          <p className="font-semibold">Prova de entrega com código (PIN)</p>
+          {assignment.delivery.proof.outcome === "pin" ? (
+            <p className="text-xs text-muted-foreground">Concluída com o código do cliente{assignment.delivery.proof.verifiedAt ? ` · ${new Date(assignment.delivery.proof.verifiedAt).toLocaleString("pt-BR")}` : ""}.</p>
+          ) : assignment.delivery.proof.outcome === "escape" ? (
+            <p className="text-xs text-muted-foreground">Concluída <strong>sem o código</strong> — motivo registrado: {PROOF_ESCAPE_REASON_LABEL[assignment.delivery.proof.escapeReason ?? ""] ?? assignment.delivery.proof.escapeReason ?? "não informado"}{assignment.delivery.proof.escapeAt ? ` · ${new Date(assignment.delivery.proof.escapeAt).toLocaleString("pt-BR")}` : ""}.</p>
+          ) : (
+            <p className="text-xs text-muted-foreground">O cliente vê o código no acompanhamento do pedido; a conclusão exige o código ou um motivo registrado.</p>
+          )}
+        </div>
+      ) : null}
       {eligibleQuery.isLoading ? <Skeleton className="h-10 w-full rounded-md" /> : (eligibleQuery.data?.length ?? 0) === 0 ? <p className="text-sm text-muted-foreground">Nenhum entregador cadastrado.</p> : (
         <div className="grid gap-2 sm:grid-cols-2">
-          {eligibleQuery.data?.map((courier) => <Button key={courier.courierId} type="button" variant={current?.courierId === courier.courierId ? "default" : "outline"} className="h-auto min-h-11 flex-col items-start gap-0.5 py-2 text-left" disabled={assign.isPending || courier.eligibility === "blocked" || Boolean(current)} onClick={() => assign.mutate({ storeId, orderId, courierId: courier.courierId, expectedDeliveryVersion: assignment.delivery?.version ?? 0 })}><span>{courier.displayName} · {COURIER_VEHICLE_LABEL[courier.vehicle]}</span><span className="text-[10px] font-normal opacity-70">{courier.blockingReason ? BLOCKING_REASON_LABEL[courier.blockingReason] ?? "Indisponível" : courier.presenceStatus === "offline" ? "Offline — confirme antes" : "Disponível"}</span></Button>)}
+          {eligibleQuery.data?.map((courier) => <Button key={courier.courierId} type="button" variant={current?.courierId === courier.courierId ? "default" : "outline"} className="h-auto min-h-11 flex-col items-start gap-0.5 py-2 text-left" disabled={assign.isPending || courier.eligibility === "blocked" || Boolean(current)} onClick={() => assign.mutate({ storeId, orderId, courierId: courier.courierId, expectedDeliveryVersion: assignment.delivery?.version ?? 0 })}><span>{courier.displayName} · {COURIER_VEHICLE_LABEL[courier.vehicle]}</span><span className="text-[10px] font-normal opacity-70">{courier.blockingReason ? BLOCKING_REASON_LABEL[courier.blockingReason] ?? "Indisponível" : courier.presenceStatus === "offline" ? "Offline — confirme antes" : "Disponível"}{(courier.activeDeliveriesCount ?? 0) > 0 ? ` · ${courier.activeDeliveriesCount} em andamento` : ""}</span></Button>)}
         </div>
       )}
       {(assignment.delivery.history?.length ?? 0) > 0 ? (
@@ -343,8 +355,19 @@ function deliveryEventLabel(entry: { kind: string; reasonCode: string | null }):
   if (entry.kind === "ocorrencia" && entry.reasonCode && entry.reasonCode in DECLINE_REASON_LABEL) {
     return DECLINE_REASON_LABEL[entry.reasonCode];
   }
+  // Lote F2 — escape da prova por PIN (a descrição do evento traz o motivo).
+  if (entry.kind === "ocorrencia" && entry.reasonCode === "proof_escape") {
+    return "Concluiu sem o código (motivo registrado)";
+  }
   return DELIVERY_EVENT_LABEL[entry.kind] ?? entry.kind;
 }
+
+const PROOF_ESCAPE_REASON_LABEL: Record<string, string> = {
+  cliente_sem_codigo: "cliente não sabia o código",
+  cliente_ausente: "cliente ausente no local",
+  sem_sinal: "sem sinal/internet no local",
+  outro: "outro motivo",
+};
 
 function DeliveryOccurrencesPanel({ storeId, orderId }: { storeId: string | null; orderId: string }) {
   const occurrencesQuery = useDeliveryOccurrences(storeId, orderId);

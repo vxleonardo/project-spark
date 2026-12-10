@@ -35,6 +35,9 @@ export interface CourierAssignmentSummary {
   route?: DeliveryRouteEstimate | null;
 }
 
+/** Lote F4 — modelo de pagamento do entregador definido pela loja. */
+export type CourierPaymentModel = "por_entrega" | "diaria" | "salario";
+
 export interface CourierListItem {
   courierId: string;
   displayName: string;
@@ -44,6 +47,11 @@ export interface CourierListItem {
   canAcceptDeliveries: boolean;
   presenceStatus: "online" | "offline";
   lastSeenAt: string | null;
+  /** Lote F1 — entregador pode acumular várias entregas simultâneas. */
+  activeDeliveriesCount?: number;
+  /** Lote F4 — modelo de pagamento vigente (configuração da loja). */
+  paymentModel?: CourierPaymentModel;
+  paymentAmountCents?: number;
   currentAssignment: CourierAssignmentSummary | null;
   createdAt: string;
   updatedAt: string;
@@ -84,6 +92,11 @@ export interface CourierDetail {
   canAcceptDeliveries: boolean;
   presenceStatus: "online" | "offline";
   lastSeenAt: string | null;
+  /** Lote F1 — quantidade de entregas ativas simultâneas. */
+  activeDeliveriesCount?: number;
+  /** Lote F4 — modelo de pagamento vigente (configuração da loja). */
+  paymentModel?: CourierPaymentModel;
+  paymentAmountCents?: number;
   currentAssignment: CourierAssignmentSummary | null;
   createdAt: string;
   updatedAt: string;
@@ -102,6 +115,8 @@ export interface EligibleCourier {
   lastSeenAt: string | null;
   canAcceptDeliveries: boolean;
   hasActiveDelivery: boolean;
+  /** Lote F1 — entregas ativas simultâneas (informação, não bloqueio). */
+  activeDeliveriesCount?: number;
   eligibility: CourierEligibility;
   blockingReason: string | null;
   version: number;
@@ -134,6 +149,14 @@ export interface DeliveryAssignment {
     returnedToStoreAt?: string | null;
     returnReasonCode?: string | null;
     returnNote?: string | null;
+    /** Lote F2 — desfecho da prova de entrega (PIN ou escape registrado). */
+    proof?: {
+      mode: DeliveryProofMode;
+      outcome: DeliveryProofOutcome | null;
+      escapeReason: string | null;
+      verifiedAt: string | null;
+      escapeAt: string | null;
+    };
     courier: {
       courierId: string;
       displayName: string;
@@ -242,11 +265,24 @@ export interface DeliveryPaymentInfo {
   instructions: string | null;
 }
 
+/** Lote F2 — prova de entrega por PIN (a loja decide se exige). */
+export type DeliveryProofMode = "none" | "pin";
+export type DeliveryProofOutcome = "pin" | "escape";
+export type DeliveryProofEscapeReason =
+  | "cliente_sem_codigo"
+  | "cliente_ausente"
+  | "sem_sinal"
+  | "outro";
+
 export interface DeliveryProjection {
   deliveryId: string;
   reduced: boolean;
   status: DeliveryStatus;
   version: number;
+  /** Lote F2 — modo de prova congelado no início da rota e desfecho. */
+  proofMode?: DeliveryProofMode;
+  proofOutcome?: DeliveryProofOutcome | null;
+  proofEscapeReason?: string | null;
   assignedAt: string | null;
   orderNumber: number;
   storeName?: string;
@@ -289,8 +325,54 @@ export interface CourierOperationalContext {
   lastSeenAt: string | null;
   pendingAssignment: DeliveryProjection | null;
   activeDelivery: DeliveryProjection | null;
+  /** Lote F1 — listas completas (os campos singulares são o 1º de cada). */
+  pendingAssignments?: DeliveryProjection[];
+  activeDeliveries?: DeliveryProjection[];
   serverNow: string;
   version: number;
+}
+
+/** Lote F2 — configurações de entrega da loja (prova por PIN). */
+export interface StoreDeliveryProofSettings {
+  storeId: string;
+  deliveryProofMode: DeliveryProofMode;
+  canManage: boolean;
+}
+
+/** Lote F3 — configurações de despacho da loja (manual × automático). */
+export interface StoreDispatchSettings {
+  storeId: string;
+  dispatchMode: "manual" | "automatico";
+  smartReady: boolean;
+  provider: string | null;
+  storeGeocoded: boolean;
+  canManage: boolean;
+}
+
+/** Lote F2 — resultado da tentativa de conclusão com PIN. */
+export interface DeliveryProofResult {
+  ok: boolean;
+  error?: string;
+  attemptsRemaining?: number;
+  retryAfterSeconds?: number;
+  deliveryId?: string;
+  status?: string;
+  version?: number;
+}
+
+/** Lote F4 — ganhos do entregador no período, conforme o modelo da loja. */
+export interface CourierEarnings {
+  storeId: string;
+  courierId: string;
+  storeName: string;
+  model: CourierPaymentModel;
+  amountCents: number;
+  period: { from: string; to: string };
+  deliveriesCompleted: number;
+  activeDays: number;
+  totalCents: number;
+  days: { date: string; deliveries: number }[];
+  months: { month: string; daysInMonth: number; coveredDays: number; amountCents: number }[];
 }
 
 export interface CourierPresenceResult {

@@ -1,5 +1,5 @@
 import { Link, Outlet, createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Bike, History, LogOut } from "lucide-react";
+import { Bike, History, LogOut, Wallet } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { BrandSymbol } from "@/components/brand/BrandLogo";
@@ -24,6 +24,7 @@ export const Route = createFileRoute("/app/entregador")({
 
 const NAV_ITEMS = [
   { to: "/app/entregador", label: "Operação", icon: Bike },
+  { to: "/app/entregador/ganhos", label: "Ganhos", icon: Wallet },
   { to: "/app/entregador/historico", label: "Histórico", icon: History },
 ] as const;
 
@@ -34,6 +35,7 @@ function activeRoute(pathname: string, to: string) {
 
 function pageLabel(pathname: string) {
   if (pathname.startsWith("/app/entregador/historico")) return "Histórico";
+  if (pathname.startsWith("/app/entregador/ganhos")) return "Ganhos";
   return "Operação";
 }
 

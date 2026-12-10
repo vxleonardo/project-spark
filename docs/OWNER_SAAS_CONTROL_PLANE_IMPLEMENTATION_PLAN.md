@@ -622,6 +622,7 @@ Usar os estados:
 | Data | Módulo | Estado | Resumo | Evidência/arquivos |
 |---|---|---|---|---|
 | 2026-08-20 | Plano Mestre do Owner | CONCLUÍDO | Plano persistente criado para orientar implementação contínua do Control Plane | `docs/OWNER_SAAS_CONTROL_PLANE_IMPLEMENTATION_PLAN.md` |
+| 2026-12-10 | Entregas — Lote F (F1–F5) | EM VALIDAÇÃO | Várias entregas simultâneas por entregador; prova de entrega por PIN opcional por loja com escape registrado (porta e corrige o PR #60); despacho manual × automático com degradação auditável sem a chave de rotas; ganhos do entregador por modelo de pagamento da loja (por entrega/diária/salário); documento único de preparação dos segredos por família. Backend nos lotes de baseline 0279–0282; smoke local 43/43 e replay integral 282/282; aplicação no comandiva + smoke ao vivo pendentes da publicação deste lote | Lotes 0279–0282; `docs/DECISION_LOG.md` D-091–D-094; relatório do Lote F na pasta de auditoria (`melhoria/lote-f/`) |
 
 ## 13. Ordem recomendada de execução técnica
 

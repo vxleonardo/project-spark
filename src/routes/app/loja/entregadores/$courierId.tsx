@@ -5,8 +5,10 @@ import {
   useActivateCourier,
   useDeactivateCourier,
   useResetCourierAccess,
+  useSetStoreCourierPaymentTerms,
+  useStoreCourierEarnings,
 } from "@/store/couriers/hooks/useCouriers";
-import type { CourierHistoryEntry } from "@/store/couriers/courier.types";
+import type { CourierHistoryEntry, CourierPaymentModel } from "@/store/couriers/courier.types";
 import { COURIER_VEHICLE_LABEL, formatRouteDistance, formatRouteDuration } from "@/store/couriers/courier.formatters";
 import { Button } from "@/components/ui/button";
 import {
@@ -72,6 +74,19 @@ function CourierDetailPage() {
   const activateCourier = useActivateCourier();
   const deactivateCourier = useDeactivateCourier();
   const resetAccess = useResetCourierAccess();
+  const setPaymentTerms = useSetStoreCourierPaymentTerms();
+
+  // Lote F4 — modelo de pagamento deste entregador nesta loja.
+  const [payModel, setPayModel] = useState<CourierPaymentModel>("por_entrega");
+  const [payAmount, setPayAmount] = useState("");
+  const monthRange = (() => {
+    const now = new Date();
+    const from = new Date(now.getFullYear(), now.getMonth(), 1);
+    const to = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return { from: iso(from), to: iso(to) };
+  })();
+  const earnings = useStoreCourierEarnings(storeId, courierId, monthRange.from, monthRange.to);
 
   const [editData, setEditData] = useState<EditData>({ fullName: "", phone: "", vehicle: "", canAcceptDeliveries: false });
   const [resetResult, setResetResult] = useState<string | null>(null);
@@ -79,12 +94,16 @@ function CourierDetailPage() {
 
   useEffect(() => {
     if (!courier) return;
-    queueMicrotask(() => setEditData({
-      fullName: courier.displayName,
-      phone: courier.phone || "",
-      vehicle: courier.vehicle === "nao_informado" ? "" : courier.vehicle,
-      canAcceptDeliveries: courier.canAcceptDeliveries,
-    }));
+    queueMicrotask(() => {
+      setEditData({
+        fullName: courier.displayName,
+        phone: courier.phone || "",
+        vehicle: courier.vehicle === "nao_informado" ? "" : courier.vehicle,
+        canAcceptDeliveries: courier.canAcceptDeliveries,
+      });
+      setPayModel(courier.paymentModel ?? "por_entrega");
+      setPayAmount(((courier.paymentAmountCents ?? 0) / 100).toFixed(2).replace(".", ","));
+    });
   }, [courier]);
 
   if (isLoading) {
@@ -194,6 +213,50 @@ function CourierDetailPage() {
           </Card>
 
           <Card>
+            <CardHeader><CardTitle className="text-lg">Pagamento do entregador</CardTitle><CardDescription>Como esta loja paga este entregador. A tela de ganhos dele reflete este modelo, e toda mudança fica registrada no histórico.</CardDescription></CardHeader>
+            <CardContent className="space-y-5">
+              <div className="space-y-2">
+                <Label>Modelo de pagamento</Label>
+                <div className="grid grid-cols-3 gap-3">
+                  {([
+                    { value: "por_entrega", label: "Por entrega", hint: "valor × entregas concluídas" },
+                    { value: "diaria", label: "Diária", hint: "valor × dias com entrega" },
+                    { value: "salario", label: "Salário", hint: "valor mensal (proporcional em mês parcial)" },
+                  ] as { value: CourierPaymentModel; label: string; hint: string }[]).map((option) => (
+                    <button key={option.value} type="button" aria-pressed={payModel === option.value} onClick={() => setPayModel(option.value)} className={cn("min-h-16 rounded-xl border p-3 text-left", payModel === option.value ? "border-brand bg-brand-soft" : "hover:bg-muted/40")}>
+                      <span className="font-semibold">{option.label}</span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground">{option.hint}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="payAmount">{payModel === "por_entrega" ? "Valor por entrega (R$)" : payModel === "diaria" ? "Valor da diária (R$)" : "Salário mensal (R$)"}</Label>
+                <Input id="payAmount" inputMode="decimal" placeholder="0,00" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} />
+              </div>
+              {earnings.data ? (
+                <div className="rounded-xl border border-border bg-muted/20 p-3 text-sm">
+                  <p className="font-semibold">Neste mês: {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(earnings.data.totalCents / 100)}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{earnings.data.deliveriesCompleted} entregas concluídas · {earnings.data.activeDays} dias com entrega · calculado pelo modelo vigente</p>
+                </div>
+              ) : null}
+            </CardContent>
+            <CardFooter className="border-t bg-muted/20 px-6 py-4">
+              <Button
+                variant="brand"
+                disabled={setPaymentTerms.isPending}
+                onClick={async () => {
+                  const cents = Math.round((Number(payAmount.replace(/\./g, "").replace(",", ".")) || 0) * 100);
+                  if (!Number.isFinite(cents) || cents < 0) { toast.error("Informe um valor válido."); return; }
+                  await setPaymentTerms.mutateAsync({ storeId, courierId, expectedVersion: courier.version, model: payModel, amountCents: cents });
+                }}
+              >
+                {setPaymentTerms.isPending ? "Salvando..." : "Salvar pagamento"}
+              </Button>
+            </CardFooter>
+          </Card>
+
+          <Card>
             <CardHeader><div className="flex items-center gap-2"><History className="h-5 w-5 text-muted-foreground" /><CardTitle className="text-lg">Histórico recente</CardTitle></div></CardHeader>
             <CardContent className="p-0">
               {courier.history.length === 0 ? <div className="p-8 text-center italic text-muted-foreground">Nenhuma atividade registrada ainda.</div> : (
@@ -218,7 +281,7 @@ function CourierDetailPage() {
               </div>
               <Separator />
               <div className="space-y-2">
-                <Label className="text-xs uppercase opacity-60">Entrega atual</Label>
+                <Label className="text-xs uppercase opacity-60">{(courier.activeDeliveriesCount ?? 0) > 1 ? `Entregas em andamento (${courier.activeDeliveriesCount})` : "Entrega atual"}</Label>
                 {courier.currentAssignment ? (
                   <div className="rounded-lg border border-brand/20 bg-brand/5 p-3">
                     <div className="mb-1 flex items-center justify-between gap-2"><span className="font-bold text-brand">Pedido #{courier.currentAssignment.orderNumber}</span><Badge variant="brand" className="text-[10px]">{humanize(courier.currentAssignment.deliveryStatus)}</Badge></div>

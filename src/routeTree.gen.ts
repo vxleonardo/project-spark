@@ -39,6 +39,7 @@ import { Route as LojaSlugRouteRouteImport } from './routes/loja/$slug/route'
 import { Route as PedidoSplatRouteImport } from './routes/pedido/$'
 import { Route as AppEntregadorIndexRouteImport } from './routes/app/entregador/index'
 import { Route as AppEntregadorEntregaRouteImport } from './routes/app/entregador/entrega'
+import { Route as AppEntregadorGanhosRouteImport } from './routes/app/entregador/ganhos'
 import { Route as AppEntregadorHistoricoRouteImport } from './routes/app/entregador/historico'
 import { Route as AppLojaIndexRouteImport } from './routes/app/loja/index'
 import { Route as AppLojaAjudaRouteImport } from './routes/app/loja/ajuda'
@@ -78,6 +79,7 @@ import { Route as AppLojaConfiguracoesAtendimentoRouteImport } from './routes/ap
 import { Route as AppLojaConfiguracoesBairrosRouteImport } from './routes/app/loja/configuracoes/bairros'
 import { Route as AppLojaConfiguracoesDadosRouteImport } from './routes/app/loja/configuracoes/dados'
 import { Route as AppLojaConfiguracoesEnderecoRouteImport } from './routes/app/loja/configuracoes/endereco'
+import { Route as AppLojaConfiguracoesEntregasRouteImport } from './routes/app/loja/configuracoes/entregas'
 import { Route as AppLojaConfiguracoesHorariosRouteImport } from './routes/app/loja/configuracoes/horarios'
 import { Route as AppLojaConfiguracoesIdentidadeRouteImport } from './routes/app/loja/configuracoes/identidade'
 import { Route as AppLojaConfiguracoesPagamentosRouteImport } from './routes/app/loja/configuracoes/pagamentos'
@@ -249,6 +251,11 @@ const AppEntregadorIndexRoute = AppEntregadorIndexRouteImport.update({
 const AppEntregadorEntregaRoute = AppEntregadorEntregaRouteImport.update({
   id: '/entrega',
   path: '/entrega',
+  getParentRoute: () => AppEntregadorRoute,
+} as any)
+const AppEntregadorGanhosRoute = AppEntregadorGanhosRouteImport.update({
+  id: '/ganhos',
+  path: '/ganhos',
   getParentRoute: () => AppEntregadorRoute,
 } as any)
 const AppEntregadorHistoricoRoute = AppEntregadorHistoricoRouteImport.update({
@@ -453,6 +460,12 @@ const AppLojaConfiguracoesEnderecoRoute =
     path: '/endereco',
     getParentRoute: () => AppLojaConfiguracoesRoute,
   } as any)
+const AppLojaConfiguracoesEntregasRoute =
+  AppLojaConfiguracoesEntregasRouteImport.update({
+    id: '/entregas',
+    path: '/entregas',
+    getParentRoute: () => AppLojaConfiguracoesRoute,
+  } as any)
 const AppLojaConfiguracoesHorariosRoute =
   AppLojaConfiguracoesHorariosRouteImport.update({
     id: '/horarios',
@@ -608,6 +621,7 @@ export interface FileRoutesByFullPath {
   '/pedido/$': typeof PedidoSplatRoute
   '/admin/': typeof AdminIndexRoute
   '/app/entregador/entrega': typeof AppEntregadorEntregaRoute
+  '/app/entregador/ganhos': typeof AppEntregadorGanhosRoute
   '/app/entregador/historico': typeof AppEntregadorHistoricoRoute
   '/app/loja/ajuda': typeof AppLojaAjudaRoute
   '/app/loja/avaliacoes': typeof AppLojaAvaliacoesRoute
@@ -646,6 +660,7 @@ export interface FileRoutesByFullPath {
   '/app/loja/configuracoes/bairros': typeof AppLojaConfiguracoesBairrosRoute
   '/app/loja/configuracoes/dados': typeof AppLojaConfiguracoesDadosRoute
   '/app/loja/configuracoes/endereco': typeof AppLojaConfiguracoesEnderecoRoute
+  '/app/loja/configuracoes/entregas': typeof AppLojaConfiguracoesEntregasRoute
   '/app/loja/configuracoes/horarios': typeof AppLojaConfiguracoesHorariosRoute
   '/app/loja/configuracoes/identidade': typeof AppLojaConfiguracoesIdentidadeRoute
   '/app/loja/configuracoes/pagamentos': typeof AppLojaConfiguracoesPagamentosRoute
@@ -696,6 +711,7 @@ export interface FileRoutesByTo {
   '/pedido/$': typeof PedidoSplatRoute
   '/admin': typeof AdminIndexRoute
   '/app/entregador/entrega': typeof AppEntregadorEntregaRoute
+  '/app/entregador/ganhos': typeof AppEntregadorGanhosRoute
   '/app/entregador/historico': typeof AppEntregadorHistoricoRoute
   '/app/loja/ajuda': typeof AppLojaAjudaRoute
   '/app/loja/avaliacoes': typeof AppLojaAvaliacoesRoute
@@ -732,6 +748,7 @@ export interface FileRoutesByTo {
   '/app/loja/configuracoes/bairros': typeof AppLojaConfiguracoesBairrosRoute
   '/app/loja/configuracoes/dados': typeof AppLojaConfiguracoesDadosRoute
   '/app/loja/configuracoes/endereco': typeof AppLojaConfiguracoesEnderecoRoute
+  '/app/loja/configuracoes/entregas': typeof AppLojaConfiguracoesEntregasRoute
   '/app/loja/configuracoes/horarios': typeof AppLojaConfiguracoesHorariosRoute
   '/app/loja/configuracoes/identidade': typeof AppLojaConfiguracoesIdentidadeRoute
   '/app/loja/configuracoes/pagamentos': typeof AppLojaConfiguracoesPagamentosRoute
@@ -787,6 +804,7 @@ export interface FileRoutesById {
   '/pedido/$': typeof PedidoSplatRoute
   '/admin/': typeof AdminIndexRoute
   '/app/entregador/entrega': typeof AppEntregadorEntregaRoute
+  '/app/entregador/ganhos': typeof AppEntregadorGanhosRoute
   '/app/entregador/historico': typeof AppEntregadorHistoricoRoute
   '/app/loja/ajuda': typeof AppLojaAjudaRoute
   '/app/loja/avaliacoes': typeof AppLojaAvaliacoesRoute
@@ -825,6 +843,7 @@ export interface FileRoutesById {
   '/app/loja/configuracoes/bairros': typeof AppLojaConfiguracoesBairrosRoute
   '/app/loja/configuracoes/dados': typeof AppLojaConfiguracoesDadosRoute
   '/app/loja/configuracoes/endereco': typeof AppLojaConfiguracoesEnderecoRoute
+  '/app/loja/configuracoes/entregas': typeof AppLojaConfiguracoesEntregasRoute
   '/app/loja/configuracoes/horarios': typeof AppLojaConfiguracoesHorariosRoute
   '/app/loja/configuracoes/identidade': typeof AppLojaConfiguracoesIdentidadeRoute
   '/app/loja/configuracoes/pagamentos': typeof AppLojaConfiguracoesPagamentosRoute
@@ -881,6 +900,7 @@ export interface FileRouteTypes {
     | '/pedido/$'
     | '/admin/'
     | '/app/entregador/entrega'
+    | '/app/entregador/ganhos'
     | '/app/entregador/historico'
     | '/app/loja/ajuda'
     | '/app/loja/avaliacoes'
@@ -919,6 +939,7 @@ export interface FileRouteTypes {
     | '/app/loja/configuracoes/bairros'
     | '/app/loja/configuracoes/dados'
     | '/app/loja/configuracoes/endereco'
+    | '/app/loja/configuracoes/entregas'
     | '/app/loja/configuracoes/horarios'
     | '/app/loja/configuracoes/identidade'
     | '/app/loja/configuracoes/pagamentos'
@@ -969,6 +990,7 @@ export interface FileRouteTypes {
     | '/pedido/$'
     | '/admin'
     | '/app/entregador/entrega'
+    | '/app/entregador/ganhos'
     | '/app/entregador/historico'
     | '/app/loja/ajuda'
     | '/app/loja/avaliacoes'
@@ -1005,6 +1027,7 @@ export interface FileRouteTypes {
     | '/app/loja/configuracoes/bairros'
     | '/app/loja/configuracoes/dados'
     | '/app/loja/configuracoes/endereco'
+    | '/app/loja/configuracoes/entregas'
     | '/app/loja/configuracoes/horarios'
     | '/app/loja/configuracoes/identidade'
     | '/app/loja/configuracoes/pagamentos'
@@ -1059,6 +1082,7 @@ export interface FileRouteTypes {
     | '/pedido/$'
     | '/admin/'
     | '/app/entregador/entrega'
+    | '/app/entregador/ganhos'
     | '/app/entregador/historico'
     | '/app/loja/ajuda'
     | '/app/loja/avaliacoes'
@@ -1097,6 +1121,7 @@ export interface FileRouteTypes {
     | '/app/loja/configuracoes/bairros'
     | '/app/loja/configuracoes/dados'
     | '/app/loja/configuracoes/endereco'
+    | '/app/loja/configuracoes/entregas'
     | '/app/loja/configuracoes/horarios'
     | '/app/loja/configuracoes/identidade'
     | '/app/loja/configuracoes/pagamentos'
@@ -1358,6 +1383,13 @@ declare module '@tanstack/react-router' {
       path: '/entrega'
       fullPath: '/app/entregador/entrega'
       preLoaderRoute: typeof AppEntregadorEntregaRouteImport
+      parentRoute: typeof AppEntregadorRoute
+    }
+    '/app/entregador/ganhos': {
+      id: '/app/entregador/ganhos'
+      path: '/ganhos'
+      fullPath: '/app/entregador/ganhos'
+      preLoaderRoute: typeof AppEntregadorGanhosRouteImport
       parentRoute: typeof AppEntregadorRoute
     }
     '/app/entregador/historico': {
@@ -1633,6 +1665,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLojaConfiguracoesEnderecoRouteImport
       parentRoute: typeof AppLojaConfiguracoesRoute
     }
+    '/app/loja/configuracoes/entregas': {
+      id: '/app/loja/configuracoes/entregas'
+      path: '/entregas'
+      fullPath: '/app/loja/configuracoes/entregas'
+      preLoaderRoute: typeof AppLojaConfiguracoesEntregasRouteImport
+      parentRoute: typeof AppLojaConfiguracoesRoute
+    }
     '/app/loja/configuracoes/horarios': {
       id: '/app/loja/configuracoes/horarios'
       path: '/horarios'
@@ -1845,12 +1884,14 @@ const LojaRouteWithChildren = LojaRoute._addFileChildren(LojaRouteChildren)
 
 interface AppEntregadorRouteChildren {
   AppEntregadorEntregaRoute: typeof AppEntregadorEntregaRoute
+  AppEntregadorGanhosRoute: typeof AppEntregadorGanhosRoute
   AppEntregadorHistoricoRoute: typeof AppEntregadorHistoricoRoute
   AppEntregadorIndexRoute: typeof AppEntregadorIndexRoute
 }
 
 const AppEntregadorRouteChildren: AppEntregadorRouteChildren = {
   AppEntregadorEntregaRoute: AppEntregadorEntregaRoute,
+  AppEntregadorGanhosRoute: AppEntregadorGanhosRoute,
   AppEntregadorHistoricoRoute: AppEntregadorHistoricoRoute,
   AppEntregadorIndexRoute: AppEntregadorIndexRoute,
 }
@@ -1894,6 +1935,7 @@ interface AppLojaConfiguracoesRouteChildren {
   AppLojaConfiguracoesBairrosRoute: typeof AppLojaConfiguracoesBairrosRoute
   AppLojaConfiguracoesDadosRoute: typeof AppLojaConfiguracoesDadosRoute
   AppLojaConfiguracoesEnderecoRoute: typeof AppLojaConfiguracoesEnderecoRoute
+  AppLojaConfiguracoesEntregasRoute: typeof AppLojaConfiguracoesEntregasRoute
   AppLojaConfiguracoesHorariosRoute: typeof AppLojaConfiguracoesHorariosRoute
   AppLojaConfiguracoesIdentidadeRoute: typeof AppLojaConfiguracoesIdentidadeRoute
   AppLojaConfiguracoesPagamentosRoute: typeof AppLojaConfiguracoesPagamentosRoute
@@ -1905,6 +1947,7 @@ const AppLojaConfiguracoesRouteChildren: AppLojaConfiguracoesRouteChildren = {
   AppLojaConfiguracoesBairrosRoute: AppLojaConfiguracoesBairrosRoute,
   AppLojaConfiguracoesDadosRoute: AppLojaConfiguracoesDadosRoute,
   AppLojaConfiguracoesEnderecoRoute: AppLojaConfiguracoesEnderecoRoute,
+  AppLojaConfiguracoesEntregasRoute: AppLojaConfiguracoesEntregasRoute,
   AppLojaConfiguracoesHorariosRoute: AppLojaConfiguracoesHorariosRoute,
   AppLojaConfiguracoesIdentidadeRoute: AppLojaConfiguracoesIdentidadeRoute,
   AppLojaConfiguracoesPagamentosRoute: AppLojaConfiguracoesPagamentosRoute,

@@ -75,8 +75,23 @@ export async function loadOrderTracking(
   const logoUrl = await signLogo(projection.store?.logoPath ?? null);
   const { logoPath: _ignored, ...store } = projection.store as Record<string, unknown>;
 
+  // Lote F2 — prova de entrega: a RPC (só service_role) devolve o PIN
+  // apenas enquanto a entrega está em rota e a loja exige o código.
+  let proof: { required: boolean; code: string | null } | undefined;
+  try {
+    const db = await admin();
+    const { data } = await db.rpc("storefront_delivery_proof", { _tracking_token: token });
+    if (data && typeof data === "object") {
+      const parsed = data as { required?: boolean; code?: string | null };
+      proof = { required: parsed.required === true, code: parsed.code ?? null };
+    }
+  } catch {
+    console.error("[tracking] delivery proof lookup failed");
+  }
+
   return {
     ...projection,
     store: { ...(store as PublicOrderTracking["store"]), logoUrl },
+    fulfillment: { ...projection.fulfillment, ...(proof ? { proof } : {}) },
   };
 }
