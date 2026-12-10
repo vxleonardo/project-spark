@@ -16,17 +16,11 @@ import merchantUiverseCss from "../merchant-uiverse-polish.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "@/auth/AuthProvider";
 import { SkipToContent } from "@/components/a11y/SkipToContent";
-import {
-  AppErrorScreen,
-  classifyAppError,
-  recoverFromStaleBuild,
-} from "@/components/feedback/AppErrorScreen";
+import { AppErrorScreen, classifyAppError, recoverFromStaleBuild } from "@/components/feedback/AppErrorScreen";
 import { NotFoundPage } from "@/components/feedback/NotFoundPage";
 import { RouteProgress } from "@/components/feedback/RouteProgress";
 import { Toaster } from "@/components/ui/sonner";
-import {
-  getPublicSupabaseBrowserConfig,
-} from "@/integrations/supabase/public-config.functions";
+import { getPublicSupabaseBrowserConfig } from "@/integrations/supabase/public-config.functions";
 import type { PublicSupabaseBrowserConfig } from "@/integrations/supabase/public-config";
 import { ThemeProvider, themeInitScript, useTheme } from "@/lib/theme";
 import {
@@ -42,7 +36,7 @@ const defaultDescription =
   "Cardápio digital, pedidos, cozinha, entregas e gestão em uma plataforma completa para restaurantes, lanchonetes, pizzarias e comércio local.";
 
 const unavailableSupabaseConfig: PublicSupabaseBrowserConfig = {
-  url: "https://ypgteuxzgqmkkkpvibhi.supabase.co",
+  url: "https://tyoaawucsqmhvyibqmik.supabase.co",
   publishableKey: null,
 };
 
