@@ -1,11 +1,9 @@
 import { Outlet, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
-  Activity,
   BarChart3,
   Boxes,
   Building2,
   CircleDollarSign,
-  Eye,
   Headphones,
   Layers3,
   LogOut,
@@ -37,11 +35,9 @@ export const Route = createFileRoute("/admin")({
 
 const NAV = [
   { href: "/admin", label: "Visão geral", icon: BarChart3 },
-  { href: "/admin/operacao", label: "Operação", icon: Activity },
   { href: "/admin/lojas", label: "Lojas", icon: Building2 },
   { href: "/admin/suporte", label: "Suporte às lojas", icon: Headphones },
   { href: "/admin/excecoes-financeiras", label: "Exceções financeiras", icon: CircleDollarSign },
-  { href: "/admin/previews", label: "Previews visuais", icon: Eye },
   { href: "/admin/modelos-solicitados", label: "Novos modelos", icon: Layers3 },
   { href: "/admin/modulos", label: "Módulos e preços", icon: Boxes },
   { href: "/admin/servicos", label: "Serviços", icon: Wrench },
