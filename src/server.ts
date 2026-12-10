@@ -26,6 +26,18 @@ function withSecurityHeaders(response: Response): Response {
     "permissions-policy",
     "camera=(), microphone=(), payment=(), geolocation=(self)",
   );
+  headers.set(
+    "strict-transport-security",
+    "max-age=31536000; includeSubDomains",
+  );
+  // CSP conservadora (Onda 2/S1): so as diretivas que nao quebram o app
+  // nem o preview do editor Lovable (frame-ancestors inclui lovable.dev).
+  // default-src restritivo fica como follow-up: exige inventario de
+  // origens (Supabase, Fonts, Stripe) para nao quebrar em silencio.
+  headers.set(
+    "content-security-policy",
+    "object-src 'none'; base-uri 'self'; frame-ancestors 'self' https://lovable.dev https://*.lovable.dev",
+  );
 
   return new Response(response.body, {
     status: response.status,
