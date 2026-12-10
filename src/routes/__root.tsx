@@ -5,6 +5,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
@@ -25,8 +26,8 @@ import { RouteProgress } from "@/components/feedback/RouteProgress";
 import { Toaster } from "@/components/ui/sonner";
 import {
   getPublicSupabaseBrowserConfig,
-  type PublicSupabaseBrowserConfig,
 } from "@/integrations/supabase/public-config.functions";
+import type { PublicSupabaseBrowserConfig } from "@/integrations/supabase/public-config";
 import { ThemeProvider, themeInitScript, useTheme } from "@/lib/theme";
 import {
   OG_IMAGE_PATH,
@@ -50,7 +51,7 @@ function serializeSupabaseBootstrap(config: PublicSupabaseBrowserConfig) {
   return `window.__COMANDIVA_SUPABASE__=${serialized};`;
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   const kind = classifyAppError(error);
@@ -66,7 +67,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <AppErrorScreen
       kind={kind}
-      detail={import.meta.env.DEV ? (error.stack ?? error.message) : undefined}
+      detail={import.meta.env.DEV && error instanceof Error ? (error.stack ?? error.message) : undefined}
       onRetry={() => {
         void router.invalidate();
         reset();

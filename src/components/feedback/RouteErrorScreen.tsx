@@ -1,4 +1,4 @@
-import { useRouter } from "@tanstack/react-router";
+import { useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { reportLovableError } from "@/lib/lovable-error-reporting";
@@ -9,7 +9,7 @@ import { AppErrorScreen, classifyAppError, recoverFromStaleBuild } from "./AppEr
  * Fallback padrão de qualquer rota que lance sem boundary próprio.
  * Sempre em português, com a causa classificada e a ação que resolve.
  */
-export function RouteErrorScreen({ error, reset }: { error: Error; reset: () => void }) {
+export function RouteErrorScreen({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   const kind = classifyAppError(error);
 
@@ -25,7 +25,7 @@ export function RouteErrorScreen({ error, reset }: { error: Error; reset: () => 
   return (
     <AppErrorScreen
       kind={kind}
-      detail={import.meta.env.DEV ? (error.stack ?? error.message) : undefined}
+      detail={import.meta.env.DEV && error instanceof Error ? (error.stack ?? error.message) : undefined}
       onRetry={() => {
         void router.invalidate();
         reset();

@@ -15,9 +15,7 @@ const EDGE_RPC_ALLOWLIST = new Set([
 ]);
 
 function publishableKey(): string {
-  return process.env.SUPABASE_PUBLISHABLE_KEY?.trim()
-    || process.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
-    || EXTERNAL_SUPABASE_PUBLISHABLE_KEY;
+  return requirePublicSupabaseKey();
 }
 
 export class PediuBackendApiError extends Error {

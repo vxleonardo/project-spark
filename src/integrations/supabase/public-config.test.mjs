@@ -7,7 +7,7 @@ import {
   isExpectedSupabaseUrl,
   parsePublishableKeys,
 } from "./public-config.ts";
-import { getPublicSupabaseBrowserConfig } from "./public-config.functions.ts";
+import { requirePublicSupabaseKey } from "./server-public-key.server.ts";
 
 const ENV_NAMES = [
   "CI",
@@ -18,6 +18,10 @@ const ENV_NAMES = [
   "SUPABASE_ANON_KEY",
 ];
 const originalEnv = Object.fromEntries(ENV_NAMES.map((name) => [name, process.env[name]]));
+
+function clearKeyCandidates() {
+  for (const name of ENV_NAMES) delete process.env[name];
+}
 
 function jwt(role, ref = EXPECTED_SUPABASE_PROJECT_REF) {
   const encode = (value) =>
@@ -58,22 +62,16 @@ describe("Supabase browser public configuration", () => {
     expect(parsePublishableKeys("not-json")).toEqual([]);
   });
 
-  it("returns the current server-runtime publishable key to the browser", async () => {
-    process.env.CI = "true";
+  it("selects the current browser-safe key from the server runtime", () => {
+    clearKeyCandidates();
     process.env.COMANDIVA_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_current";
-    await expect(getPublicSupabaseBrowserConfig()).resolves.toEqual({
-      url: EXPECTED_SUPABASE_URL,
-      publishableKey: "sb_publishable_current",
-    });
+    expect(requirePublicSupabaseKey()).toBe("sb_publishable_current");
   });
 
-  it("never serializes secret or service-role candidates", async () => {
-    process.env.CI = "true";
+  it("never selects secret or service-role candidates", () => {
+    clearKeyCandidates();
     process.env.COMANDIVA_SUPABASE_PUBLISHABLE_KEY = "sb_secret_current";
     process.env.SUPABASE_PUBLISHABLE_KEY = jwt("service_role");
-    await expect(getPublicSupabaseBrowserConfig()).resolves.toEqual({
-      url: EXPECTED_SUPABASE_URL,
-      publishableKey: null,
-    });
+    expect(() => requirePublicSupabaseKey()).toThrow("browser-safe");
   });
 });

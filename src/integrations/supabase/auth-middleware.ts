@@ -48,7 +48,7 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
       throw new Error('Unauthorized: Invalid token')
     }
 
-    const key = publishableKey()
+    const key = requirePublicSupabaseKey()
     const supabase = createClient<Database>(SUPABASE_URL, key, {
       global: {
         fetch: createSupabaseFetch(key),
