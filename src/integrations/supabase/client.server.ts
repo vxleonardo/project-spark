@@ -2,9 +2,9 @@
 // Privilege elevation stays inside narrowly scoped Edge Functions.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './types';
-import { requirePublicSupabaseKey } from './server-public-key.server';
 
-const EXTERNAL_SUPABASE_URL = 'https://ypgteuxzgqmkkkpvibhi.supabase.co';
+const EXTERNAL_SUPABASE_URL = 'https://tyoaawucsqmhvyibqmik.supabase.co';
+const EXTERNAL_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_9JBfnltWMYOI2y2u4qFb5w_uK-udSb4';
 const BACKEND_EDGE_URL = `${EXTERNAL_SUPABASE_URL}/functions/v1/pediu-backend-api`;
 const STORE_SIGNUP_EDGE_URL = `${EXTERNAL_SUPABASE_URL}/functions/v1/comandiva-store-signup`;
 const EDGE_REQUEST_TIMEOUT_MS = 15_000;
@@ -15,7 +15,9 @@ const EDGE_RPC_ALLOWLIST = new Set([
 ]);
 
 function publishableKey(): string {
-  return requirePublicSupabaseKey();
+  return process.env.SUPABASE_PUBLISHABLE_KEY?.trim()
+    || process.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
+    || EXTERNAL_SUPABASE_PUBLISHABLE_KEY;
 }
 
 export class PediuBackendApiError extends Error {
