@@ -1,3 +1,5 @@
+import { requirePublicSupabaseKey } from './server-public-key.server';
+
 const EXTERNAL_SUPABASE_URL = 'https://ypgteuxzgqmkkkpvibhi.supabase.co';
 const SUPPORT_EDGE_URL = `${EXTERNAL_SUPABASE_URL}/functions/v1/pediu-public-support`;
 
