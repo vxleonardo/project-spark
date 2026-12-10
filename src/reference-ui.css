@@ -1,4 +1,4 @@
-/* Visual rollout based on the approved Pediu Aqui reference. Pure presentation layer. */
+/* Visual rollout based on the approved Comandiva reference. Pure presentation layer. */
 
 /* Onboarding / create store */
 body:has(#storeName) main {

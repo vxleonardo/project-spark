@@ -2,13 +2,13 @@ import { Bike, ChefHat, Clock3, ShoppingBag } from "lucide-react";
 
 /**
  * Composição de produto do hero. Não é imagem: é uma reconstrução em CSS
- * da linguagem real das telas do Pediu Aqui (painel de pedidos + cardápio
+ * da linguagem real das telas do Comandiva (painel de pedidos + cardápio
  * no celular), usando os mesmos tokens do design system.
  */
 export function ProductMock() {
   return (
     <div className="relative select-none" aria-hidden="true">
-      {/* halo teal atrás da composição */}
+      {/* halo da marca atrás da composição */}
       <div className="pointer-events-none absolute -inset-10 rounded-[3rem] bg-brand/20 blur-3xl" />
 
       {/* painel do lojista */}
