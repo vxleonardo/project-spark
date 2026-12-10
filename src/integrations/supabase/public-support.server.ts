@@ -1,4 +1,4 @@
-const EXTERNAL_SUPABASE_URL = 'https://ypgteuxzgqmkkkpvibhi.supabase.co';
+const EXTERNAL_SUPABASE_URL = 'https://tyoaawucsqmhvyibqmik.supabase.co';
 const SUPPORT_EDGE_URL = `${EXTERNAL_SUPABASE_URL}/functions/v1/pediu-public-support`;
 
 type SupportEnvelope<T> = { ok: true; data: T } | { ok: false; error?: string };

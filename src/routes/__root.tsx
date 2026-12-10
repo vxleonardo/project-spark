@@ -41,7 +41,7 @@ const defaultDescription =
   "Cardápio digital, pedidos, cozinha, entregas e gestão em uma plataforma completa para restaurantes, lanchonetes, pizzarias e comércio local.";
 
 const unavailableSupabaseConfig: PublicSupabaseBrowserConfig = {
-  url: "https://ypgteuxzgqmkkkpvibhi.supabase.co",
+  url: "https://tyoaawucsqmhvyibqmik.supabase.co",
   publishableKey: null,
 };
 

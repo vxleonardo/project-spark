@@ -6,14 +6,9 @@ import { createMiddleware } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from './types'
+import { requirePublicSupabaseKey } from './server-public-key.server'
 
-const SUPABASE_URL = 'https://ypgteuxzgqmkkkpvibhi.supabase.co'
-
-function publishableKey(): string {
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY?.trim() || process.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
-  if (!key) throw new Error('SUPABASE_PUBLISHABLE_KEY is not configured')
-  return key
-}
+const SUPABASE_URL = 'https://tyoaawucsqmhvyibqmik.supabase.co'
 
 function createSupabaseFetch(supabaseKey: string): typeof fetch {
   return (input, init) => {
@@ -53,7 +48,7 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
       throw new Error('Unauthorized: Invalid token')
     }
 
-    const key = publishableKey()
+    const key = requirePublicSupabaseKey()
     const supabase = createClient<Database>(SUPABASE_URL, key, {
       global: {
         fetch: createSupabaseFetch(key),
