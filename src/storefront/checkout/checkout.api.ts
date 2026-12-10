@@ -4,16 +4,13 @@
  * o Stripe já possui Edge próprio no mesmo projeto.
  */
 import { clearCart } from "@/storefront/cart/cart.storage";
-import {
-  paymentMethodsForBrowser,
-  submitOrderForBrowser,
-} from "@/storefront/public-commerce";
+import { paymentMethodsForBrowser, submitOrderForBrowser } from "@/storefront/public-commerce";
 import { rotateIdempotencyKey, saveReceipt } from "./checkout.storage";
 import type { CheckoutSubmitResult, PublicPaymentMethod } from "./checkout.types";
 
 const TIMEOUT_MS = 20_000;
 const STRIPE_ORDER_CHECKOUT_URL =
-  "https://ypgteuxzgqmkkkpvibhi.supabase.co/functions/v1/comandiva-stripe-order-checkout";
+  "https://tyoaawucsqmhvyibqmik.supabase.co/functions/v1/comandiva-stripe-order-checkout";
 
 export class CheckoutError extends Error {
   constructor(public readonly code: string) {
@@ -92,10 +89,7 @@ export type SubmitOrderBody = {
   }[];
 };
 
-export async function postOrder(
-  slug: string,
-  body: SubmitOrderBody,
-): Promise<CheckoutSubmitResult> {
+export async function postOrder(slug: string, body: SubmitOrderBody): Promise<CheckoutSubmitResult> {
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     throw new CheckoutError("offline");
   }
@@ -160,9 +154,11 @@ export async function createStripeOrderCheckout(input: {
       body: JSON.stringify({ action: "create_checkout", ...input }),
       signal,
     });
-    const payload = (await response.json().catch(() => null)) as
-      | { ok?: boolean; checkoutUrl?: string; error?: string }
-      | null;
+    const payload = (await response.json().catch(() => null)) as {
+      ok?: boolean;
+      checkoutUrl?: string;
+      error?: string;
+    } | null;
     if (!response.ok || !payload?.ok || !payload.checkoutUrl) {
       throw new CheckoutError(payload?.error ?? "stripe_checkout_failed");
     }
@@ -189,9 +185,11 @@ export async function fetchStripeOrderPaymentStatus(input: {
       body: JSON.stringify({ action: "status", ...input }),
       signal,
     });
-    const payload = (await response.json().catch(() => null)) as
-      | { ok?: boolean; payment?: StripeOrderPaymentStatus; error?: string }
-      | null;
+    const payload = (await response.json().catch(() => null)) as {
+      ok?: boolean;
+      payment?: StripeOrderPaymentStatus;
+      error?: string;
+    } | null;
     if (!response.ok || !payload?.ok || !payload.payment) {
       throw new CheckoutError(payload?.error ?? "stripe_status_failed");
     }
