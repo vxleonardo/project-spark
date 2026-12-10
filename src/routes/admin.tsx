@@ -10,6 +10,7 @@ import {
   Layers3,
   LogOut,
   Menu,
+  ScrollText,
   ShieldCheck,
   Wrench,
   X,
@@ -45,6 +46,7 @@ const NAV = [
   { href: "/admin/modulos", label: "Módulos e preços", icon: Boxes },
   { href: "/admin/servicos", label: "Serviços", icon: Wrench },
   { href: "/admin/observabilidade", label: "Observabilidade", icon: ShieldCheck },
+  { href: "/admin/auditoria", label: "Auditoria", icon: ScrollText },
 ] as const;
 
 function AdminNav({ mobile = false, onNavigate }: { mobile?: boolean; onNavigate: () => void }) {

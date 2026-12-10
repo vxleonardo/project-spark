@@ -24,6 +24,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { useOrderCounts, useOrderQueue, useOrderTransition } from "@/store-orders/useStoreOrders";
 import { ACTION_LABEL, ORDER_QUEUES, STATUS_LABEL, type StoreOrderAction, type StoreOrderListItem, type StoreOrderStatus } from "@/store-orders/types";
 import { orderStatusBadgeVariant } from "@/components/store/order-status";
+import { StoreOperationalAlerts } from "@/notifications/store/StoreOperationalAlerts";
 import { useStoreBusinessReportSummary } from "@/store/reports/deliveries/delivery-report.queries";
 import { useStoreScope } from "@/store-scope/StoreScopeProvider";
 
@@ -121,6 +122,10 @@ function StoreHome() {
           <Link to="/app/loja/pedidos">Abrir pedidos <ArrowRight className="size-4" /></Link>
         </Button>
       </header>
+
+      <div className="mt-6">
+        <StoreOperationalAlerts />
+      </div>
 
       <section
         className={`mt-6 flex flex-col gap-4 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 ${

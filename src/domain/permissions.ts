@@ -66,6 +66,58 @@ export const APP_PERMISSIONS = [
 
 export type AppPermission = (typeof APP_PERMISSIONS)[number];
 
+export const APP_ROLES = [
+  "admin_plataforma",
+  "proprietario",
+  "gerente",
+  "atendente",
+  "cozinha",
+  "entregador",
+] as const;
+
+export type AppRole = (typeof APP_ROLES)[number];
+
+/**
+ * Espelho de `private.permission_roles` (lotes 0008/0031) restrito às
+ * permissões que orientam a interface da loja. A fonte de verdade em
+ * tempo de execução é a RPC `get_my_store_permissions` (lote 0276);
+ * este mapa é apenas o fallback de primeiro paint, derivado dos papéis
+ * globais do contexto de autenticação, e é conferido contra o banco
+ * pelo smoke do Lote D (melhoria/lote-d/smoke_lote_d.py).
+ */
+export const PERMISSION_ROLES: Partial<Record<AppPermission, readonly AppRole[]>> = {
+  "store.view_basic": ["proprietario", "gerente", "atendente", "cozinha"],
+  "store.update_profile": ["proprietario"],
+  "store.manage_settings": ["proprietario", "gerente"],
+  "store.manage_hours": ["proprietario", "gerente"],
+  "store.manage_neighborhoods": ["proprietario", "gerente"],
+  "store.manage_payment_methods": ["proprietario", "gerente"],
+  "catalog.view": ["proprietario", "gerente", "atendente", "cozinha"],
+  "orders.view_queue": ["proprietario", "gerente", "atendente"],
+  "kitchen.view": ["proprietario", "gerente", "cozinha"],
+  "couriers.view": ["proprietario", "gerente", "atendente"],
+  "reports.view_operational": ["proprietario", "gerente"],
+  "team.view": ["proprietario", "gerente"],
+  "team.invite": ["proprietario"],
+  "team.change_role": ["proprietario"],
+  "team.disable": ["proprietario"],
+  "subscription.view": ["proprietario"],
+};
+
+/** Permissões de loja derivadas de uma lista de papéis (fallback). */
+export function permissionsForRoles(roles: readonly string[] | null | undefined): AppPermission[] {
+  if (!roles?.length) return [];
+  const roleSet = new Set(roles);
+  return APP_PERMISSIONS.filter((permission) =>
+    PERMISSION_ROLES[permission]?.some((role) => roleSet.has(role)),
+  );
+}
+
+/** Gestor da loja = proprietario ou gerente (espelho de private.is_store_manager_user). */
+export function isStoreManagerRole(roles: readonly string[] | null | undefined): boolean {
+  return Boolean(roles?.some((role) => role === "proprietario" || role === "gerente"));
+}
+
 /** Uma permissão concedida ao próprio usuário. `store_id` nulo = ação global da plataforma. */
 export interface GrantedPermission {
   permission: AppPermission;

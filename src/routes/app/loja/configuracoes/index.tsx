@@ -1,7 +1,9 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Building2, Clock3, CreditCard, MapPin, Palette, Settings2, Truck, UserRoundCog } from "lucide-react";
+import { Building2, Clock3, CreditCard, LifeBuoy, MapPin, Palette, Settings2, Star, Truck, UserRoundCog, Wallet } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useStorePermissions } from "@/store/permissions/store-permissions.queries";
+import { useStoreScope } from "@/store-scope/StoreScopeProvider";
 
 export const Route = createFileRoute("/app/loja/configuracoes/")({ component: SettingsHome });
 
@@ -47,10 +49,29 @@ const GROUPS = [
   },
 ] as const;
 
+/**
+ * Centros do gestor (avaliações, financeiro e suporte) — as telas existem
+ * e o servidor só autoriza proprietario/gerente; o hub é o ponto de
+ * entrada delas (a navegação principal da loja é enxuta por decisão de
+ * UX registrada no guardião check-merchant-ux).
+ */
+const MANAGER_GROUP = {
+  title: "Relacionamento e suporte",
+  description: "Avaliações dos clientes, dinheiro da loja e ajuda da plataforma.",
+  items: [
+    { to: "/app/loja/avaliacoes", label: "Avaliações", description: "Notas e comentários de quem comprou", icon: Star },
+    { to: "/app/loja/financeiro", label: "Financeiro", description: "Recebíveis, taxas e repasses da loja", icon: Wallet },
+    { to: "/app/loja/ajuda", label: "Ajuda e suporte", description: "Chamados e conversa com a plataforma", icon: LifeBuoy },
+  ],
+} as const;
+
 function SettingsHome() {
+  const { storeId } = useStoreScope();
+  const permissions = useStorePermissions(storeId);
+  const groups = permissions.data.isStoreManager ? [...GROUPS, MANAGER_GROUP] : GROUPS;
   return (
     <div className="space-y-7">
-      {GROUPS.map((group) => (
+      {groups.map((group) => (
         <section key={group.title} className="space-y-3">
           <div>
             <h2 className="font-display text-xl font-black">{group.title}</h2>

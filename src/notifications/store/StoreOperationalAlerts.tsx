@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { AlertCircle, Bell, RotateCcw, Volume2 } from "lucide-react";
+import { AlertCircle, AlertTriangle, Bell, RotateCcw, Volume2 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { OCCURRENCE_LABEL } from "@/store/couriers/courier.formatters";
 import { useMyStores } from "@/store-orders/useStoreOrders";
 import { audioManager } from "../audio/audio-manager";
 import { tabCoordinator } from "../cross-tab/tab-coordinator";
@@ -12,8 +13,25 @@ import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 
-type AlertRow = { entity_id: string; order_number?: number; store_id?: string; returned_at?: string; reason_code?: string };
-type StoreAlerts = { unanswered_orders?: AlertRow[]; no_courier_alerts?: AlertRow[]; returned_delivery_alerts?: AlertRow[] };
+type AlertRow = {
+  entity_id: string;
+  order_number?: number;
+  store_id?: string;
+  returned_at?: string;
+  reason_code?: string;
+  occurrence_id?: string;
+  order_id?: string;
+  code?: string;
+  note?: string | null;
+  courier_name?: string | null;
+  created_at?: string;
+};
+type StoreAlerts = {
+  unanswered_orders?: AlertRow[];
+  no_courier_alerts?: AlertRow[];
+  returned_delivery_alerts?: AlertRow[];
+  attention_occurrences?: AlertRow[];
+};
 
 /** Alertas operacionais por loja, incluindo devoluções que exigem decisão humana. */
 export function StoreOperationalAlerts() {
@@ -34,6 +52,7 @@ export function StoreOperationalAlerts() {
         unanswered_orders: [...(acc.unanswered_orders ?? []), ...(item.unanswered_orders ?? [])],
         no_courier_alerts: [...(acc.no_courier_alerts ?? []), ...(item.no_courier_alerts ?? [])],
         returned_delivery_alerts: [...(acc.returned_delivery_alerts ?? []), ...(item.returned_delivery_alerts ?? [])],
+        attention_occurrences: [...(acc.attention_occurrences ?? []), ...(item.attention_occurrences ?? [])],
       }), {});
     },
     refetchInterval: 30000,
@@ -44,7 +63,8 @@ export function StoreOperationalAlerts() {
   const unansweredCount = alerts?.unanswered_orders?.length ?? 0;
   const noCourierCount = alerts?.no_courier_alerts?.length ?? 0;
   const returnedCount = alerts?.returned_delivery_alerts?.length ?? 0;
-  const totalAlerts = unansweredCount + noCourierCount + returnedCount;
+  const occurrenceCount = alerts?.attention_occurrences?.length ?? 0;
+  const totalAlerts = unansweredCount + noCourierCount + returnedCount + occurrenceCount;
 
   useEffect(() => {
     if (totalAlerts > 0 && tabCoordinator.getIsLeader()) {
@@ -81,6 +101,28 @@ export function StoreOperationalAlerts() {
           <AlertDescription className="mt-1 flex flex-wrap items-center justify-between gap-3">
             <span>O entregador devolveu fisicamente o pedido. Cancele ou libere uma nova tentativa.</span>
             <Button size="sm" variant="outline" asChild><Link to="/app/loja/devolucoes">Resolver devolução</Link></Button>
+          </AlertDescription>
+        </Alert>
+      ))}
+
+      {alerts?.attention_occurrences?.map((alert) => (
+        <Alert key={`occurrence-${alert.occurrence_id ?? alert.entity_id}`} className="border-2 border-warning/70 bg-warning/10">
+          <AlertTriangle className="h-4 w-4 text-warning" />
+          <AlertTitle className="flex flex-wrap items-center justify-between gap-3">
+            Ocorrência na entrega do pedido #{alert.order_number ?? ""}
+            <Badge variant="outline" className="border-warning/40">Requer atenção</Badge>
+          </AlertTitle>
+          <AlertDescription className="mt-1 flex flex-wrap items-center justify-between gap-3">
+            <span>
+              {OCCURRENCE_LABEL[alert.code ?? ""] ?? "Ocorrência registrada pelo entregador"}
+              {alert.note ? ` — ${alert.note}` : ""}
+              {alert.courier_name ? ` · ${alert.courier_name}` : ""}
+            </span>
+            {alert.order_id ? (
+              <Button size="sm" variant="outline" asChild>
+                <Link to="/app/loja/pedidos" search={{ open: alert.order_id }}>Ver pedido</Link>
+              </Button>
+            ) : null}
           </AlertDescription>
         </Alert>
       ))}
