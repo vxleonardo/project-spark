@@ -8,7 +8,7 @@ import { createClient } from '@supabase/supabase-js'
 import type { Database } from './types'
 import { requirePublicSupabaseKey } from './server-public-key.server'
 
-const SUPABASE_URL = 'https://tyoaawucsqmhvyibqmik.supabase.co'
+const SUPABASE_URL = 'https://ypgteuxzgqmkkkpvibhi.supabase.co'
 
 function createSupabaseFetch(supabaseKey: string): typeof fetch {
   return (input, init) => {

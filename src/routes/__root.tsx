@@ -26,8 +26,8 @@ import { RouteProgress } from "@/components/feedback/RouteProgress";
 import { Toaster } from "@/components/ui/sonner";
 import {
   getPublicSupabaseBrowserConfig,
-  type PublicSupabaseBrowserConfig,
 } from "@/integrations/supabase/public-config.functions";
+import type { PublicSupabaseBrowserConfig } from "@/integrations/supabase/public-config";
 import { ThemeProvider, themeInitScript, useTheme } from "@/lib/theme";
 import {
   OG_IMAGE_PATH,
@@ -42,7 +42,7 @@ const defaultDescription =
   "Cardápio digital, pedidos, cozinha, entregas e gestão em uma plataforma completa para restaurantes, lanchonetes, pizzarias e comércio local.";
 
 const unavailableSupabaseConfig: PublicSupabaseBrowserConfig = {
-  url: "https://tyoaawucsqmhvyibqmik.supabase.co",
+  url: "https://ypgteuxzgqmkkkpvibhi.supabase.co",
   publishableKey: null,
 };
 

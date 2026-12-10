@@ -1,4 +1,4 @@
-export const EXPECTED_SUPABASE_PROJECT_REF = "tyoaawucsqmhvyibqmik";
+export const EXPECTED_SUPABASE_PROJECT_REF = "ypgteuxzgqmkkkpvibhi";
 export const EXPECTED_SUPABASE_URL = `https://${EXPECTED_SUPABASE_PROJECT_REF}.supabase.co`;
 
 export type PublicSupabaseBrowserConfig = {

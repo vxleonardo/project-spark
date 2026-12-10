@@ -45,8 +45,8 @@ jobs:
         run: npm run typecheck
       - name: External Supabase Edge contract smoke
         env:
-          EDGE_URL: https://tyoaawucsqmhvyibqmik.supabase.co/functions/v1/pediu-backend-api
-          SUPPORT_URL: https://tyoaawucsqmhvyibqmik.supabase.co/functions/v1/pediu-public-support
+          EDGE_URL: https://ypgteuxzgqmkkkpvibhi.supabase.co/functions/v1/pediu-backend-api
+          SUPPORT_URL: https://ypgteuxzgqmkkkpvibhi.supabase.co/functions/v1/pediu-public-support
           EDGE_PUBLISHABLE_KEY: ${{ secrets.EDGE_PUBLISHABLE_KEY }}
         run: |
           set -euo pipefail

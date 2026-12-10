@@ -13,7 +13,7 @@ import type { CheckoutSubmitResult, PublicPaymentMethod } from "./checkout.types
 
 const TIMEOUT_MS = 20_000;
 const STRIPE_ORDER_CHECKOUT_URL =
-  "https://tyoaawucsqmhvyibqmik.supabase.co/functions/v1/comandiva-stripe-order-checkout";
+  "https://ypgteuxzgqmkkkpvibhi.supabase.co/functions/v1/comandiva-stripe-order-checkout";
 
 export class CheckoutError extends Error {
   constructor(public readonly code: string) {
