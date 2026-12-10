@@ -14,7 +14,9 @@ import { createClient } from "npm:@supabase/supabase-js@2.111.0";
  * Sem IFOOD_CLIENT_ID/IFOOD_CLIENT_SECRET no ambiente, responde 503
  * estruturado (padrao de prontidao do produto) — a integracao so existe
  * depois do cadastro do app no portal do iFood (ver ativacao-ifood.md).
- * Se IFOOD_WEBHOOK_SECRET estiver configurado, o header
+ * Fail-closed (Onda 2/S1, espelho dos webhooks Stripe/Resend): sem
+ * IFOOD_WEBHOOK_SECRET configurado, o POST responde 503
+ * webhook_not_configured e NADA e processado; com o segredo, o header
  * x-ifood-webhook-secret precisa conferir.
  */
 
@@ -227,11 +229,10 @@ Deno.serve(async (req: Request) => {
   if (!ifoodConfigured()) return json(503, { ok: false, error: "ifood_not_configured" });
 
   const webhookSecret = Deno.env.get("IFOOD_WEBHOOK_SECRET")?.trim() ?? "";
-  if (webhookSecret) {
-    const supplied = req.headers.get("x-ifood-webhook-secret") ?? "";
-    if (!constantTimeEquals(supplied, webhookSecret)) {
-      return json(401, { ok: false, error: "invalid_webhook_secret" });
-    }
+  if (!webhookSecret) return json(503, { ok: false, error: "webhook_not_configured" });
+  const supplied = req.headers.get("x-ifood-webhook-secret") ?? "";
+  if (!constantTimeEquals(supplied, webhookSecret)) {
+    return json(401, { ok: false, error: "invalid_webhook_secret" });
   }
 
   const length = Number(req.headers.get("content-length") ?? 0);
