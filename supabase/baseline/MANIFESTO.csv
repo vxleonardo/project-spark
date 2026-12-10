@@ -1,0 +1,290 @@
+ordem,arquivo,tamanho_kb,tipo
+0001,20260731014129_3d438f34-ea7f-4fda-adc1-69b7f6ceeddc.sql,23.0,original intacta
+0002,20260731014328_a1628466-bc1a-4d47-91d4-7c0b88ee6b57.sql,21.1,original intacta
+0003,20260731014502_2f37f022-842c-4223-b232-fa7783c52d75.sql,14.6,original intacta
+0004,20260731015110_bce39429-5d8a-49c3-a020-d6a8acc4c63e.sql,1.1,original intacta
+0005,20260731020250_5343183d-7e9e-4942-aa1b-8695bee87c02.sql,7.5,original intacta
+0006,20260731021956_98fce892-6138-4750-84b4-0ed9e31b555b.sql,12.9,original intacta
+0007,20260731022920_53d2fcd5-b683-4546-a926-a02da56afcec.sql,10.8,original intacta
+0008,20260731023055_f7ba888e-f1ec-4f42-877d-0fa105a827fc.sql,16.9,original intacta
+0009,20260731030137_8ef25821-178f-4deb-be21-7cb0e02b4379.sql,2.5,original intacta
+0010,20260731030426_20e709d5-2ea4-4ca0-ad13-1b16e93eed7f.sql,33.0,original intacta
+0011,20260731030507_9b0daa5a-3629-4aa1-a826-71ccfaa4a229.sql,1.4,original intacta
+0012,20260731031738_d2773bc0-666a-45f6-bc8b-434d7dd225d5.sql,3.5,original intacta
+0013,20260731032001_8a39e1bc-aa24-493c-8a0c-6f9316e01cdd.sql,29.2,original intacta
+0014,20260731032052_4b6e5b01-f6f3-49ea-893f-6979f2932b3d.sql,4.8,original intacta
+0015,20260731034154_5b91f5db-c8c0-45bf-a46c-e95df35f84e2.sql,1.1,original intacta
+0016,20260731034248_7e3131ae-c29e-4205-9b2c-4ac5806fbc8f.sql,8.8,original intacta
+0017,20260731034454_8ac5d900-70c6-42b6-bcea-47ddf424abc5.sql,18.6,original intacta
+0018,20260731034806_9e6084b6-6239-4dd9-bd09-2197066b07e6.sql,45.8,original intacta
+0019,20260731042300_bc7ba283-fa4f-49b0-b7e4-3091f7f874a3.sql,1.3,original intacta
+0020,20260731042558_1e45f548-2112-43a3-81f8-be01910e2220.sql,14.4,original intacta
+0021,20260731043229_b5e08d29-392e-4754-9612-e3edcc8a9f1e.sql,3.5,original intacta
+0022,20260731045345_a9efa05a-64d7-4b94-bb39-4ee2b7a3df65.sql,4.9,original intacta
+0023,20260731053302_18d7ae3d-b040-4b21-ad9a-0524f7968a36.sql,5.0,original intacta
+0024,20260731053451_0029331e-5661-4931-87f0-ce5d48c24777.sql,14.3,original intacta
+0025,20260731054004_a5728d34-f829-4975-b4b0-68ce990e3480.sql,0.2,original intacta
+0026,20260731054209_8d2c17c7-7320-4be4-a6f8-8fec15a821d2.sql,13.9,original intacta
+0027,20260731054239_a4ade9c0-ec2c-405f-a119-9cad3c2b7502.sql,0.5,original intacta
+0028,20260731055850_501d790a-4720-4057-83cf-f17b9ab5a498.sql,7.4,original intacta
+0029,20260731055929_f288c236-b17e-4d73-930f-973e350d79da.sql,0.6,original intacta
+0030,20260731070138_34d987bd-d49a-499a-99f1-706db389936a.sql,0.2,original intacta
+0031,20260731070453_8a9d9dd6-f88d-454a-b975-166df32882b6.sql,36.7,original intacta
+0032,20260731112304_0b5f9a49-3dad-4ed5-96c5-2caa0e19aa56.sql,6.8,original intacta
+0033,20260802183724_6762713c-1cd7-425d-99d0-b4f53fa8228e.sql,7.6,original intacta
+0034,20260802183933_d16e989c-5140-491b-bd2a-447b71254d8f.sql,24.3,original intacta
+0035,20260802184111_8b66408a-944c-49da-9b37-1d91652904c0.sql,13.9,original intacta
+0036,20260802184140_7650c069-161f-45cb-b8da-89904cef7881.sql,0.1,original intacta
+0037,20260803114999_baseline_patch01.sql,1.0,PATCH baseline
+0038,20260803115043_702b64ca-87cc-4aa3-87a8-ba9bacc9e34b.sql,0.1,CORRIGIDA (ver defeito)
+0039,20260803115434_f7fcbebc-f5c0-4daf-893d-61ad31bf81ab.sql,28.7,original intacta
+0040,20260803115619_59a30c7d-360c-4142-b80e-c4077ff83bda.sql,1.8,original intacta
+0041,20260803130000_phase_20_delivery_reports.sql,13.9,CORRIGIDA (ver defeito)
+0042,20260803140000_phase_21_platform_admin.sql,0.0,original intacta
+0043,20260803150000_phase_22_billing_foundation.sql,0.1,CORRIGIDA (ver defeito)
+0044,20260803160000_phase_23_notifications.sql,2.7,original intacta
+0045,20260803205433_2f4e92a0-3234-4cc4-b651-c4dc1a7bbebe.sql,7.6,original intacta
+0046,20260803205528_db9b6707-6678-4d51-8541-19bced460222.sql,4.8,original intacta
+0047,20260803210324_6ab2c6e4-5554-4081-ba18-4528a1d066e6.sql,0.3,original intacta
+0048,20260803210351_b3214de0-5e44-4790-9b8d-6ad92ab229b6.sql,0.2,original intacta
+0049,20260804111717_255003c1-3b02-4f70-af07-4df7de068df2.sql,0.7,original intacta
+0050,20260805002216_6d8774c0-0cdf-41a8-81de-f3abd3ad2a19.sql,0.5,original intacta
+0051,20260806012316_35dd156a-565a-4b6c-99b3-d21e0f99c81a.sql,4.7,original intacta
+0052,20260810210000_phase_27_security_hardening.sql,1.8,original intacta
+0053,20260810213000_phase_23_admin_dashboard.sql,7.4,original intacta
+0054,20260810214500_decouple_store_and_subscription_suspension.sql,2.2,original intacta
+0055,20260810222500_app_error_observability_index.sql,0.4,original intacta
+0056,20260811032000_store_growth_center.sql,7.5,original intacta
+0057,20260811032100_store_growth_actions.sql,4.3,original intacta
+0058,20260818154824_baseline_patch00.sql,2.5,PATCH baseline
+0059,20260818154825_restore_hardened_access_controls.sql,13.0,original intacta
+0060,20260818160442_harden_public_default_privileges.sql,0.6,original intacta
+0061,20260818160536_reharden_after_clone_completion.sql,1.2,original intacta
+0062,20260818164501_restore_storage_and_realtime_contract.sql,4.2,original intacta
+0063,20260818171200_remove_migration_only_postgres_fdw.sql,0.3,original intacta
+0064,20260818172016_harden_private_courier_presence_search_path.sql,0.3,original intacta
+0065,20260818172300_seed_production_foundation_catalog_and_order_reasons.sql,7.7,original intacta
+0066,20260818175623_add_edge_gateway_rate_limits.sql,2.2,original intacta
+0067,20260818185549_restore_public_domain_triggers.sql,7.2,CORRIGIDA (ver defeito)
+0068,20260818202639_add_gateway_agnostic_billing_foundation.sql,6.0,original intacta
+0069,20260818202956_index_gateway_billing_foreign_keys.sql,0.4,original intacta
+0070,20260818205750_add_secure_mercado_pago_webhook_recorder.sql,1.6,original intacta
+0071,20260818224349_seed_comandiva_commercial_plans_and_trial_policy.sql,11.6,original intacta
+0072,20260818224603_noop_verify_plan_catalog_readiness.sql,0.1,original intacta
+0073,20260818224619_noop_verify_plan_catalog_readiness_2.sql,0.1,original intacta
+0074,20260818224628_noop_verify_plan_catalog_readiness_3.sql,0.1,original intacta
+0075,20260818224637_noop_verify_plan_catalog_readiness_4.sql,0.1,original intacta
+0076,20260818224649_noop_verify_plan_catalog_readiness_5.sql,0.1,original intacta
+0077,20260818225139_enforce_gradual_billing_access_and_trial_fallback.sql,10.2,original intacta
+0078,20260818225424_harden_billing_trigger_function_acl.sql,0.2,original intacta
+0079,20260818225620_enforce_billing_capabilities_on_manager_mutations.sql,4.2,original intacta
+0080,20260818225822_add_member_safe_billing_access_rpc.sql,0.6,original intacta
+0081,20260818233200_finalize_mercado_pago_webhook_events.sql,4.9,original intacta
+0082,20260818235000_restrict_public_slug_rpc.sql,0.7,original intacta
+0083,20260818235300_noop_security_boundary_verification_marker.sql,0.3,original intacta
+0084,20260818235500_make_active_category_profiles_invoker.sql,0.5,original intacta
+0085,20260819000910_make_admin_category_rpcs_rls_bound.sql,2.8,original intacta
+0086,20260819001911_enforce_explicit_platform_permissions.sql,8.4,original intacta
+0087,20260819003246_harden_inactive_user_tenant_access.sql,6.3,original intacta
+0088,20260819004147_enforce_growth_permission_and_billing_access.sql,6.4,original intacta
+0089,20260819005612_harden_inactive_courier_access.sql,1.3,original intacta
+0090,20260819010413_restore_current_delivery_report_rpcs.sql,15.5,original intacta
+0091,20260819012251_add_addon_entitlement_usage_foundation.sql,34.2,original intacta
+0092,20260819012423_fix_usage_limit_period_timezone.sql,1.9,original intacta
+0093,20260819013359_add_addon_billing_provider_ledger.sql,12.9,original intacta
+0094,20260819013552_add_explicit_store_delivery_report_scope.sql,8.4,original intacta
+0095,20260819014000_add_structured_store_address_and_update_rpc.sql,7.0,original intacta
+0096,20260819015311_harden_addon_billing_integrity.sql,9.9,original intacta
+0097,20260819021500_add_whatsapp_provider_ready_messaging_core.sql,21.7,original intacta
+0098,20260819022000_whatsapp_worker_and_meta_webhook.sql,21.1,original intacta
+0099,20260819022500_harden_whatsapp_template_approval_and_event_capture.sql,12.2,original intacta
+0100,20260819023000_allow_whatsapp_template_automation_action.sql,0.3,original intacta
+0101,20260819023000_whatsapp_early_status_reconciliation.sql,7.1,original intacta
+0102,20260819023437_meta_whatsapp_store_onboarding.sql,13.2,original intacta
+0103,20260819023706_meta_whatsapp_onboarding_hardening.sql,1.4,original intacta
+0104,20260819023722_meta_whatsapp_connection_status_cast_safety.sql,2.8,original intacta
+0105,20260819024000_harden_private_whatsapp_worker_tables.sql,0.3,original intacta
+0106,20260819030000_whatsapp_center_reporting_and_template_hardening.sql,8.5,original intacta
+0107,20260819043852_meta_whatsapp_template_management.sql,17.3,original intacta
+0108,20260819045535_whatsapp_automation_variable_engine.sql,24.4,original intacta
+0109,20260819045810_whatsapp_automation_variable_engine_jsonb_compat.sql,0.3,original intacta
+0110,20260819050308_whatsapp_automation_pickup_waiting_event.sql,10.7,original intacta
+0111,20260819050806_whatsapp_automation_expand_event_constraint.sql,0.7,original intacta
+0112,20260819050934_whatsapp_automation_hot_path_indexes.sql,0.9,original intacta
+0113,20260819051614_add_automatic_crm_segment_engine.sql,27.3,original intacta
+0114,20260819051744_enable_pg_cron_for_crm_automation.sql,0.1,original intacta
+0115,20260819051802_schedule_automatic_crm_segment_scan.sql,0.1,original intacta
+0116,20260819052325_harden_crm_segment_timing_and_store_state.sql,13.7,original intacta
+0117,20260819100959_add_addon_pricing_admin_and_purchase_preflight.sql,14.5,original intacta
+0118,20260819103454_add_testmode_addon_checkout_ledger.sql,30.2,original intacta
+0119,20260819103637_add_addon_provider_price_stale_guard.sql,1.1,original intacta
+0120,20260819113938_add_billing_provider_runtime_readiness_gate.sql,17.0,original intacta
+0121,20260819114037_derive_billing_webhook_readiness_from_processed_events.sql,2.2,original intacta
+0122,20260819120216_enable_pg_net_for_mercadopago_webhook_probe.sql,0.1,original intacta
+0123,20260819121044_remove_pg_net_after_mercadopago_webhook_probe.sql,0.0,original intacta
+0124,20260819121601_add_provider_ready_transactional_email_core.sql,16.2,original intacta
+0125,20260819122235_harden_email_provider_runtime_readiness.sql,7.3,original intacta
+0126,20260819122428_add_resend_backend_runtime_webhook_rpcs.sql,7.2,original intacta
+0127,20260819132134_add_provider_ready_fcm_push_core.sql,27.8,original intacta
+0128,20260819133427_schedule_secure_fcm_push_worker.sql,2.3,original intacta
+0129,20260819134001_harden_fcm_push_network_boundary.sql,2.3,original intacta
+0130,20260819134148_enforce_pg_net_client_acl_lockdown.sql,0.5,original intacta
+0131,20260819135906_add_provider_ready_smart_delivery_core.sql,35.1,original intacta
+0132,20260819140411_expose_store_location_metadata_in_configuration.sql,3.6,original intacta
+0133,20260819141346_add_smart_delivery_provider_usage_boundary.sql,3.1,original intacta
+0134,20260819141741_prevent_google_maps_content_cache.sql,3.8,original intacta
+0135,20260819144902_connect_checkout_to_smart_delivery_jobs.sql,30.5,original intacta
+0136,20260819145340_add_smart_delivery_worker_secret_verifier.sql,0.6,original intacta
+0137,20260819151006_avoid_preassignment_google_route_cost.sql,4.5,original intacta
+0138,20260819152355_standardize_courier_vehicle_and_route_projections.sql,42.1,CORRIGIDA (ver defeito)
+0139,20260819152723_fix_courier_profile_audit_field_array.sql,2.8,original intacta
+0140,20260819160812_add_smart_delivery_control_center.sql,21.0,original intacta
+0141,20260819162846_seed_google_maps_fail_closed_runtime.sql,0.6,original intacta
+0142,20260819163127_fail_closed_google_maps_without_explicit_quota.sql,2.1,original intacta
+0143,20260819165428_switch_smart_delivery_to_openrouteservice.sql,28.1,original intacta
+0144,20260819174927_add_evolution_whatsapp_provider_adapter.sql,13.3,original intacta
+0145,20260819175614_harden_and_schedule_whatsapp_worker.sql,2.3,original intacta
+0146,20260819180217_adapt_whatsapp_automation_builder_for_evolution.sql,8.4,original intacta
+0147,20260819191000_whatsapp_partner_provisioning_foundation.sql,6.4,original intacta
+0148,20260819193622_harden_whatsapp_addon_rpc_execute_grants.sql,0.5,original intacta
+0149,20260819194500_require_paid_whatsapp_subscription_for_provisioning.sql,2.5,original intacta
+0150,20260819203000_sync_whatsapp_provisioning_from_billing.sql,3.8,original intacta
+0151,20260819204500_gate_meta_onboarding_by_paid_provisioning.sql,4.2,original intacta
+0152,20260819215200_add_catalog_starter_template_provisioning.sql,8.5,original intacta
+0153,20260819220499_baseline_patch02.sql,6.4,PATCH baseline
+0154,20260819220500_remove_mercado_pago_runtime_and_make_stripe_only.sql,20.3,original intacta
+0155,20260819222500_financial_core_architecture.sql,9.7,original intacta
+0156,20260819225500_enable_stripe_online_payment_method_for_connected_stores.sql,2.9,original intacta
+0157,20260819225500_stripe_primary_plan_billing.sql,22.7,original intacta
+0158,20260819225745_stripe_financial_projection_columns_and_private_rls.sql,6.2,original intacta
+0159,20260819225805_stripe_order_payment_projection_and_ledger.sql,5.1,original intacta
+0160,20260819225827_stripe_plan_lifecycle_context_helpers.sql,5.9,original intacta
+0161,20260819225857_stripe_plan_subscription_reconciliation_v2.sql,9.1,original intacta
+0162,20260819225915_stripe_saas_invoice_ledger_posting.sql,4.2,original intacta
+0163,20260819230200_gate_stripe_order_checkout_to_stripe_payment_method.sql,1.7,original intacta
+0164,20260819232500_reconcile_stripe_order_refunds_and_disputes.sql,6.4,original intacta
+0165,20260819233000_fix_store_signup_financial_activation.sql,5.7,original intacta
+0166,20260819233500_harden_public_stripe_order_status_rpc.sql,0.7,CORRIGIDA (ver defeito)
+0167,20260819234500_centralize_order_application_fee.sql,2.4,original intacta
+0168,20260820002399_baseline_patch03.sql,1.0,PATCH baseline
+0169,20260820002400_fix_measured_pricing_and_pizza_configuration.sql,5.7,original intacta
+0170,20260820004000_add_delivery_return_status_values.sql,0.4,original intacta
+0171,20260820004100_implement_courier_return_to_store_flow.sql,12.2,original intacta
+0172,20260820004200_expand_delivery_occurrence_return_reasons.sql,0.4,original intacta
+0173,20260820004500_harden_measured_price_reference_quantity.sql,5.0,original intacta
+0174,20260820004600_preserve_engine_pricing_rules_when_applying_templates.sql,1.7,original intacta
+0175,20260820005500_add_store_post_return_resolution.sql,12.8,original intacta
+0176,20260820005600_add_returned_delivery_store_queue.sql,1.7,original intacta
+0177,20260820005700_restore_store_operational_alerts_with_returns.sql,1.8,original intacta
+0178,20260820010000_extend_platform_owner_dashboard_metrics.sql,3.8,original intacta
+0179,20260820012000_add_professional_menu_implementation_service.sql,7.0,original intacta
+0180,20260820014500_add_store_business_report_summary.sql,3.4,original intacta
+0181,20260820014500_professional_service_checkout_and_admin_workflow.sql,7.0,original intacta
+0182,20260820015500_classify_billing_source_and_expose_summary.sql,9.4,original intacta
+0183,20260820020000_keep_manual_billing_access_in_full_stage.sql,5.5,original intacta
+0184,20260820021000_fix_platform_billing_summary_verified_revenue.sql,2.3,original intacta
+0185,20260820091500_atomic_product_template_creation.sql,3.4,original intacta
+0186,20260820093000_delivery_neighborhood_distance_candidates_and_admin_store_billing.sql,6.3,original intacta
+0187,20260820094500_flexible_delivery_pricing_modes.sql,10.5,original intacta
+0188,20260820095000_fix_delivery_pricing_config_reader.sql,1.1,original intacta
+0189,20260820121799_baseline_patch04.sql,2.0,PATCH baseline
+0190,20260820121800_standardize_default_store_banners_by_profile.sql,6.0,original intacta
+0191,20260820121900_expose_default_banner_in_category_profiles.sql,1.5,original intacta
+0192,20260820124500_add_other_store_profile_and_demand_backlog.sql,7.6,original intacta
+0193,20260820124600_make_other_profile_capture_automatic.sql,6.0,original intacta
+0194,20260820131500_make_customer_phone_optional_in_public_checkout.sql,2.1,CORRIGIDA (ver defeito)
+0195,20260821193711_harden_recent_admin_rpc_execute_grants.sql,1.3,original intacta
+0196,20260821193724_gate_whatsapp_worker_cron_on_pending_work.sql,1.5,original intacta
+0197,20260821194059_restrict_authenticated_operational_rpcs.sql,1.4,original intacta
+0198,20260821194140_optimize_auth_rls_initplans.sql,0.7,original intacta
+0199,20260821194658_drop_proven_duplicate_indexes.sql,0.2,original intacta
+0200,20260821194836_recover_email_worker_leases_and_gate_cron.sql,3.4,original intacta
+0201,20260821194853_recover_payout_worker_leases_and_gate_cron.sql,2.7,original intacta
+0202,20260821194937_gate_smart_delivery_worker_on_pending_work.sql,1.9,original intacta
+0203,20260821202413_evolution_self_service_onboarding.sql,8.0,original intacta
+0204,20260821203825_fix_evolution_manual_usage_ledger.sql,2.0,original intacta
+0205,20260821213308_grant_temporary_evolution_qa_to_test_store.sql,0.1,CORRIGIDA (ver defeito)
+0206,20260821224208_grant_temporary_evolution_qa_to_burger_lab.sql,0.1,CORRIGIDA (ver defeito)
+0207,20260821230250_seed_default_order_whatsapp_templates.sql,2.9,original intacta
+0208,20260821231155_split_whatsapp_manual_automatic_and_enable_burger_lab_automation.sql,10.6,original intacta
+0209,20260821231930_publish_whatsapp_stripe_prices.sql,1.2,original intacta
+0210,20260822121500_extend_burger_lab_evolution_qa.sql,0.6,original intacta
+0211,20260822174500_whatsapp_live_controls_rich_templates_fast_dispatch.sql,28.9,original intacta
+0212,20260822175000_whatsapp_message_history_observability.sql,2.4,original intacta
+0213,20260822184107_gate_store_operations_on_paid_stripe_orders.sql,12.8,original intacta
+0214,20260822184923_enforce_product_runtime_orderability.sql,16.7,original intacta
+0215,20260822190245_unify_store_overnight_open_logic.sql,3.6,original intacta
+0216,20260822190553_reject_cross_day_store_hour_overlaps.sql,2.9,original intacta
+0217,20260822190827_exclude_unpaid_stripe_attempts_from_business_metrics.sql,6.6,original intacta
+0218,20260822191301_harden_stripe_order_payment_lifecycle.sql,5.5,original intacta
+0219,20260822191620_expire_unpaid_stripe_checkout_orders.sql,3.5,original intacta
+0220,20260822192234_harden_stripe_payment_intent_integrity.sql,7.9,original intacta
+0221,20260822192335_fix_stripe_order_ledger_component_types.sql,7.5,original intacta
+0222,20260822193259_compensate_late_stripe_payments_and_fix_refund_ledger.sql,13.4,original intacta
+0223,20260822193854_harden_financial_ledger_and_payout_availability.sql,8.4,original intacta
+0224,20260822194206_add_store_financial_center_read_model.sql,5.4,original intacta
+0225,20260822195009_add_verified_order_reviews_and_merchant_replies.sql,9.9,original intacta
+0226,20260822195102_fix_customer_review_audit_actor.sql,3.1,original intacta
+0227,20260822195847_harden_verified_review_rpc_surface.sql,0.8,original intacta
+0228,20260822200527_add_tenant_safe_store_support_center.sql,13.7,original intacta
+0229,20260822201357_index_reviews_and_support_foreign_keys.sql,0.6,original intacta
+0230,20260822202259_add_public_store_review_summary.sql,0.9,original intacta
+0231,20260822203058_add_late_payment_exception_queue.sql,6.9,original intacta
+0232,20260822204502_catalog_availability_bestsellers.sql,9.3,CORRIGIDA (ver defeito)
+0233,20260822210011_harden_storefront_rpc_and_core_fk_indexes.sql,4.1,CORRIGIDA (ver defeito)
+0234,20260822210939_storefront_cart_copurchase_recommendations.sql,3.8,original intacta
+0235,20260822211513_add_manual_store_open_control.sql,13.7,original intacta
+0236,20260822214336_index_financial_reconciliation_foreign_keys.sql,0.5,original intacta
+0237,20260822220546_separate_manual_and_online_checkout_payments.sql,21.7,original intacta
+0238,20260822220651_disable_unconfigured_manual_pix_methods.sql,0.5,original intacta
+0239,20260822222051_restrict_manual_pix_key_to_payment_managers.sql,5.4,original intacta
+0240,20260823104500_preserve_storefront_slug_redirects.sql,3.6,original intacta
+0241,20260823105500_retire_redundant_whatsapp_manual_addon.sql,0.5,original intacta
+0242,20260823110500_retire_legacy_direct_order_charge_context.sql,3.9,original intacta
+0243,20260823112000_lock_down_storefront_slug_resolver.sql,0.2,original intacta
+0244,20260823132230_add_storefront_submit_order_v2_promotional_receipt.sql,1.6,original intacta
+0245,20260823133800_guard_negative_margin_promotion_activation.sql,4.6,original intacta
+0246,20260823134500_revoke_legacy_promotion_write_rpcs.sql,0.1,CORRIGIDA (ver defeito)
+0247,20260823152600_catalog_intelligence_v1.sql,8.6,CORRIGIDA (ver defeito)
+0248,20260823153500_catalog_bulk_operations_v1.sql,2.1,original intacta
+0249,20260823154500_catalog_cost_access_hardening.sql,4.0,CORRIGIDA (ver defeito)
+0250,20260823161000_catalog_promotions_v1.sql,25.1,original intacta
+0251,20260823161001_baseline_patch06.sql,1.0,PATCH baseline
+0252,20260823161500_catalog_promotions_v1_hardening.sql,0.8,original intacta
+0253,20260823191500_product_category_placements.sql,10.1,original intacta
+0254,20260823192500_catalog_placements_enrichment.sql,3.4,original intacta
+0255,20260823194000_product_search_aliases.sql,6.1,original intacta
+0256,20260823195000_product_search_aliases_admin_search.sql,2.1,original intacta
+0257,20260823195500_retire_full_search_alias_listing.sql,0.1,original intacta
+0258,20261210103000_revoke_anon_broad_grants_lote1.sql,2.0,original intacta
+0259,20261210113000_reconstruct_private_storefront_submit_order_d7.sql,17.3,PATCH baseline (D7 — reconstrucao private.storefront_submit_order)
+0260,20261210114500_reconstruct_price_engine_v2_and_normalize_d7.sql,14.6,PATCH baseline (D7 — dependencias: motor _v2 + normalize_configured_selections)
+0261,20261210140000_revoke_public_execute_definer_lote1.sql,8.8,Correcao pos-aplicacao (achado 4/4b — revoga EXECUTE de PUBLIC/anon em 29 funcoes DEFINER e repoe por papel pretendido)
+262,20261210173000_lotea_schema_catalog_engine_gaps.sql,4.3,PATCH Lote A (schema catalogo: included_selections, linked_* em option_items, product_variant_group_rules, helpers JSON)
+263,20261210173100_lotea_catalog_simple_engine_rpcs.sql,18.0,PATCH Lote A (7 RPCs do motor de catalogo simples)
+264,20261210173200_lotea_fix_admin_professional_services_guard.sql,4.6,PATCH Lote A (AD-1: guarda private.is_platform_admin nas 4 RPCs de servicos)
+265,20261210173300_lotea_stripe_backend_rpcs.sql,18.5,PATCH Lote A (10 RPCs backend_* da familia Stripe/readiness)
+266,20261210173400_lotea_billing_readiness_storefront_rpcs.sql,16.1,PATCH Lote A (billing add-on session/reconcile, readiness, status publico, fulfillment v2)
+267,20261210174000_lotea_fixes_pos_smoke.sql,6.8,PATCH Lote A (fixes pos-smoke: claim usa received+processing_started_at; fulfillment v2 usa array_append)
+268,20261210174500_lotea_variant_json_flavor_fields.sql,1.0,PATCH Lote A (catalog_variant_json expoe max_flavors/flavor_parts)
+269,20261210180000_loteb_courier_alerts_offer_discovery.sql,1.9,PATCH Lote B (EN-1: private.get_my_courier_alerts filtra atribuida + entity_id; wrapper public.get_my_courier_alerts)
+270,20261210180500_loteb_decline_reason_note.sql,14.3,PATCH Lote B (EN-4: nota da recusa persistida em delivery_events.description + audit reasonNote; wrapper decline ganha _reason_note; assignment expoe note no historico)
+271,20261210181000_loteb_fix_fulfillment_v1_array_append.sql,2.9,PATCH Lote B (storefront_validate_fulfillment v1: array_append nos 6 pontos de erro — defeito latente do Lote A)
+272,20261210181500_loteb_backend_find_auth_user_by_email.sql,0.9,PATCH Lote B (issue #2: RPC service_role p/ localizar Auth orfao por e-mail na recuperacao do provisionamento)
+273,20261210190000_lotec_refund_intent_cancel_after_return.sql,11.1,PATCH Lote C (LJ-6: private.order_refund_intents + private.register_order_refund_intent idempotente; cancel_returned_delivery registra intencao de estorno de pedido pago online na mesma transacao, com auditoria payment.refund_intent_created; execucao Stripe depende de segredo)
+274,20261210190500_lotec_store_suspension_billing_transitions.sql,8.1,PATCH Lote C (AD-10/AD-11: transicoes de loja validadas no servidor — suspender so de ativa/em_implantacao, reativar so de suspensa, INVALID_TRANSITION estruturado; suspensao da loja suspende a assinatura gravando suspended_from_status/suspension_origin e reativacao restaura so o que a suspensao causou; auditoria dos dois lados; admin_reactivate_store ganha _reason opcional)
+275,20261210191000_lotec_professional_services_audit.sql,4.6,PATCH Lote C (AD-3: admin_update_professional_service e admin_update_professional_service_order_status gravam em public.audit_logs com actor admin e before/after — platform.professional_service_updated e platform.professional_service_order_status_changed; log_config_audit existente mantido)
+276,20261210210000_loted_store_permissions_and_team.sql,12.8,PATCH Lote D (issue #45 + LJ-8: get_my_store_permissions — papeis/permissoes efetivas por loja p/ nav e Equipe; list_store_team_members (team.view); set_store_team_member_role (team.change_role, LAST_OWNER); set_store_team_member_active (team.disable); backend_link_store_team_member service_role confere team.invite do ator e audita store.team_member_invited)
+277,20261210210500_loted_admin_audit_log.sql,3.3,PATCH Lote D (roadmap P0.2: admin_list_audit_logs com guarda platform.audit.view e filtros acao/ator/loja/busca/periodo — visualizador /admin/auditoria enxerga refund intents, servicos profissionais e suspensao/reativacao dos Lotes A/C)
+278,20261210211000_loted_operational_alerts_occurrences.sql,3.6,PATCH Lote D (pendencia do Lote B: get_my_store_operational_alerts ganha a chave attention_occurrences — delivery_occurrences requires_store_attention e nao resolvidas na superficie proativa da loja; demais chaves e guarda intactas)
+0279,0279__20261210230000_lotef_multiplas_entregas.sql,15.2,PATCH Lote F (F1 varias entregas: drop do indice deliveries_one_active_per_courier; set_delivery_courier sem a guarda COURIER_HAS_ACTIVE_DELIVERY; elegibilidade com activeDeliveriesCount sem bloquear; contexto operacional com pendingAssignments[]/activeDeliveries[] + espelhos singulares; lista/detalhe de entregadores sem multiplicar linha e com contagem de ativas)
+0280,0280__20261210230500_lotef_pin_prova_entrega.sql,22.7,PATCH Lote F (F2 PIN opcional por loja — porto do PR #60 + escape: stores.delivery_proof_mode default none; snapshot deliveries.proof_mode no start; PIN 6 digitos derivado de tracking_token_hash (helper sem EXECUTE p/ papeis do app); complete_my_delivery 4 args com janela 5 tent/10min; complete_my_delivery_with_proof_escape com motivo registrado; storefront_delivery_proof so service_role e so em_rota; settings get/set auditadas; proof/outcome no projetor do entregador e no detalhe da loja)
+0281,0281__20261210231000_lotef_despacho_automatico.sql,11.2,PATCH Lote F (F3 despacho manual x automatico: stores.delivery_dispatch_mode default manual; private.auto_dispatch_delivery exception-safe com ranking (menos ativas, ocioso ha mais tempo, presenca online, exclui quem recusou) e degradacao registrada sem chave de rotas (smart_delivery_routes_ready); settings get/set com readiness e varredura ao ligar)
+0282,0282__20261210231500_lotef_ganhos_entregador.sql,13.9,PATCH Lote F (F4 ganhos por modelo: couriers.payment_model por_entrega|diaria|salario + payment_amount_cents; private.courier_earnings com regras por modelo no fuso da loja; get_my_courier_earnings e get_store_courier_earnings; set_store_courier_payment_terms com couriers.update, versao otimista e auditoria antes/depois; modelo/valor expostos na lista e no detalhe do entregador)
+0283,20261210233000_loteh_ifood_core.sql,32.6,PATCH Lote H (integracao iFood — nucleo: store_channel_links + private.channel_link_secrets; external_orders com UNIQUE (channel, external_order_id); external_order_events caixa de entrada unica por evento; orders.source ganha 'ifood'; ensure_delivery_for_order nao cria entrega interna quando delivery_by='IFOOD'; private.ingest_external_order importa o snapshot pro modelo da loja com precos do canal; private.apply_external_order_event aplica eventos de status sem ressuscitar estado final e marca comandiva.external_origin; wrappers public.ifood_* somente service_role)
+0284,20261210233500_loteh_ifood_sync_vinculo.sql,21.2,PATCH Lote H (integracao iFood — saida e superficies: external_order_status_sync com trigger em orders traduzindo transicao interna para confirm/start_preparation/ready_to_pickup/dispatch/request_cancellation sem eco de evento externo; claim/finish com backoff service_role; vinculo pela loja get/request/cancel com auditoria; projecoes list_my_store_orders/get_my_store_order_detail com channel/externalDisplayId/external; admin_list_store_integrations somente leitura com guarda platform.stores.view)
+0285,20261210234000_loteh_ifood_worker_secret.sql,1.0,PATCH Lote H (backend_verify_ifood_worker_secret: verifica o segredo do trabalhador iFood contra o segredo comandiva_ifood_worker_secret do Vault, comparacao por digest sha256, padrao do lote 0136)
+0286,0286__20261210234500_lotej_usage_billing_permission.sql,0.6,PATCH Lote J (billing por uso, passo 1: ALTER TYPE app_permission ADD VALUE 'platform.billing.manage' — escrita do modelo separada da leitura platform.billing.view)
+0287,0287__20261210235000_lotej_usage_billing_config.sql,10.5,PATCH Lote J (billing por uso, passo 2: matriz permission_roles + platform.billing.manage; private.usage_billing_config singleton configuravel (default ligado, franquia 50 pedidos/mes, R$ 1,29/excedente); admin_get/admin_update_usage_billing_config com auditoria antes/depois)
+0288,0288__20261210235500_lotej_usage_billing_medicao.sql,12.4,PATCH Lote J (billing por uso, passo 3: medicao por ledger append-only private.usage_billing_events com gatilho na transicao p/ entregue/retirado — mesmo predicado de pedido_concluido do lote 0097 — e estorno -1 na competencia do mes do estorno; tabela de fechamento private.usage_billing_charges; private.usage_billing_summary; get_my_store_usage_billing (subscription.view) e admin_list_usage_billing (platform.billing.view))
+0289,0289__20261211000000_lotej_usage_billing_fechamento.sql,8.4,PATCH Lote J (billing por uso, passo 4: fechamento do ciclo mensal — private.usage_billing_close_cycle congela snapshot e gera a intencao de cobranca (pendente/pending_provider_secret ou sem_cobranca), idempotente por loja/mes, com auditoria; admin_close_usage_billing_cycle (platform.billing.manage, so mes encerrado) e backend_close_usage_billing_cycles service_role p/ job futuro)

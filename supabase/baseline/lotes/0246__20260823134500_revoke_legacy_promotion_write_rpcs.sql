@@ -1,0 +1,2 @@
+-- BASELINE: revokes movidos para o PATCH-06 (pos-criacao, defeito D10).
+-- As funcoes alvo sao criadas em 20260823161000, DEPOIS deste arquivo na fila.

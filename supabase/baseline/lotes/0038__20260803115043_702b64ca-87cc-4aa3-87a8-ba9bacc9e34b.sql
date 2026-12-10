@@ -1,0 +1,1 @@
+-- BASELINE: fixture de QA removida do replay (vira seed pos-migration, condicional a Auth). Ver defeito D2.
