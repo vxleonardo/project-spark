@@ -57,6 +57,71 @@ for (const name of entries) {
   }
 }
 
+// Guardião de referências do baseline (Ciclo 3, lote 0299/0300):
+// toda função private.*/public.* CHAMADA por algum lote precisa estar
+// DEFINIDA em algum lote. plpgsql só resolve chamadas em runtime, então
+// o replay integral NÃO acusa função fantasma — foi assim que
+// require_platform_permission (0294), assert_shark_capabilities (0295),
+// reserve_product_inventory, backend_quote_store_payout e
+// compute_payout_target_release_at (0299/0300) quebraram fluxos vivos
+// com 42883 mesmo com CI verde. Referências a TABELAS (insert into /
+// from / join / references / on ...) não são chamadas e são ignoradas.
+{
+  const { readdir: rd, readFile: rf } = await import("node:fs/promises");
+  const lotesDir = join(process.cwd(), "supabase", "baseline", "lotes");
+  const loteFiles = (await rd(lotesDir)).filter((n) => n.endsWith(".sql")).sort();
+  const defined = new Set();
+  const tables = new Set();
+  const called = new Map();
+  // Só vale o estado FINAL: um lote novo pode substituir o corpo de uma
+  // função e remover a chamada fantasma (foi o caso do lote 0299).
+  // Analisamos o último corpo de cada função + todo o SQL fora de
+  // definições (DO blocks e comandos de topo executam no replay).
+  const lastBody = new Map();
+  const remainders = [];
+  const fnBlock =
+    /create\s+(?:or\s+replace\s+)?function\s+(?:private|public)\.(\w+)\s*\([\s\S]*?\$(?:function|wrapper)?\$[\s\S]*?\$(?:function|wrapper)?\$\s*;/gi;
+  for (const name of loteFiles) {
+    const clean = (await rf(join(lotesDir, name), "utf8")).replace(/--[^\n]*/g, "");
+    for (const m of clean.matchAll(/create\s+(?:or\s+replace\s+)?function\s+(?:private|public)\.(\w+)\s*\(/gi))
+      defined.add(m[1].toLowerCase());
+    for (const m of clean.matchAll(/create\s+table\s+(?:if\s+not\s+exists\s+)?(?:private|public)\.(\w+)/gi))
+      tables.add(m[1].toLowerCase());
+    remainders.push([name, clean
+      .replace(fnBlock, (block, fn) => {
+        lastBody.set(fn.toLowerCase(), [name, block]);
+        return " ";
+      })
+      // Literais de texto fora de corpos (ex.: COMMENT ON) podem citar
+      // nomes de funções sem chamá-las.
+      .replace(/'(?:[^']|'')*'/g, "''")]);
+  }
+  const scan = (file, text) => {
+    for (const m of text.matchAll(/\b(?:private|public)\.(\w+)\s*\(/g)) {
+      const fn = m[1].toLowerCase();
+      if (tables.has(fn)) continue;
+      const before = text.slice(Math.max(0, (m.index ?? 0) - 30), m.index ?? 0).toLowerCase();
+      if (/(insert\s+into|update|from|join|references|alter\s+table|create\s+table|delete\s+from|on|truncate)\s*$/.test(before)) continue;
+      if (/create\s+(?:or\s+replace\s+)?function\s+$/.test(before)) continue;
+      if (/comment\s+on\s+\w+\s+[\w.]*$/.test(before)) continue;
+      if (!called.has(fn)) called.set(fn, file);
+    }
+  };
+  for (const [file, text] of remainders) scan(file, text);
+  for (const [file, block] of lastBody.values()) scan(file, block);
+  for (const [fn, file] of called) {
+    if (!defined.has(fn)) {
+      findings.push({
+        file: `supabase/baseline/lotes/${file}`,
+        line: 0,
+        check: `Função chamada e nunca definida no baseline: ${fn}`,
+        advice:
+          "plpgsql resolve em runtime: a chamada passa no replay e quebra o fluxo vivo com 42883. Defina a função num lote novo do baseline (semântica a partir do uso/config existente) ou remova a chamada.",
+      });
+    }
+  }
+}
+
 if (findings.length > 0) {
   console.error("Database migration safety checks failed:\n");
   for (const finding of findings) {
