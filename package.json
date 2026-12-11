@@ -21,7 +21,8 @@
     "test:webhook-ifood": "node tools/test-ifood-webhook.mjs",
     "check": "npm run test:hygiene && npm run test:db-static && npm run test:merchant-ux && npm run test:user-brand && npm run test:storefront-ux && npm run test:webhook-ifood && npm run lint:ci && npm run build && npm run typecheck && npm run test:smoke",
     "format": "prettier --write .",
-    "brand:generate": "node tools/generate-comandiva-brand.mjs"
+    "brand:generate": "node tools/generate-comandiva-brand.mjs",
+    "brand:webp": "node tools/generate-storefront-webp.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

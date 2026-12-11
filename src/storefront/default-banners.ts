@@ -26,43 +26,78 @@ export const DEFAULT_STORE_BANNERS: Record<StorefrontThemeProfile, string> = {
   outros: "/storefront/banners/outros.png",
 };
 
+// Variantes WebP responsivas da capa padrao (geradas por
+// tools/generate-storefront-webp.mjs a partir dos PNGs 2172x724).
+// O PNG continua sendo o valor de DEFAULT_STORE_BANNERS porque ele tambem
+// alimenta o og:image da vitrine; apenas a exibicao web usa o srcSet WebP.
+export const DEFAULT_BANNER_WIDTH = 2172;
+export const DEFAULT_BANNER_HEIGHT = 724;
+export const DEFAULT_BANNER_VARIANT_WIDTHS = [480, 768, 1200] as const;
+
+export type ResponsiveDefaultBanner = {
+  src: string;
+  srcSet: string;
+  width: number;
+  height: number;
+};
+
+const DEFAULT_BANNER_URLS = new Set<string>(Object.values(DEFAULT_STORE_BANNERS));
+
+export function resolveResponsiveDefaultBanner(
+  coverUrl: string | null | undefined,
+): ResponsiveDefaultBanner | null {
+  if (!coverUrl || !DEFAULT_BANNER_URLS.has(coverUrl)) return null;
+  const stem = coverUrl.slice(0, -".png".length);
+  const variant = (width: number) => `${stem}-${width}.webp`;
+  return {
+    src: variant(1200),
+    srcSet: DEFAULT_BANNER_VARIANT_WIDTHS.map((width) => `${variant(width)} ${width}w`).join(", "),
+    width: DEFAULT_BANNER_WIDTH,
+    height: DEFAULT_BANNER_HEIGHT,
+  };
+}
+
+// Fundos do wizard e logos de tema sao exibidos apenas na web; os getters
+// apontam para as variantes WebP geradas por
+// tools/generate-storefront-webp.mjs (os PNGs originais permanecem como
+// fonte em tools/storefront-theme-assets/ e em public/).
 export const DEFAULT_WIZARD_MOBILE_BACKGROUNDS: Record<StorefrontThemeProfile, string> = {
-  pizzaria: "/storefront/wizard/mobile/pizzaria.png",
-  hamburgueria: "/storefront/wizard/mobile/hamburgueria.png",
-  acai: "/storefront/wizard/mobile/acai.png",
-  sorveteria: "/storefront/wizard/mobile/sorveteria.png",
-  restaurante: "/storefront/wizard/mobile/restaurante.png",
-  lanchonete: "/storefront/wizard/mobile/lanchonete.png",
-  pastelaria: "/storefront/wizard/mobile/pastelaria.png",
-  adega: "/storefront/wizard/mobile/adega.png",
-  mercado: "/storefront/wizard/mobile/mercado.png",
-  outros: "/storefront/wizard/mobile/outros.png",
+  pizzaria: "/storefront/wizard/mobile/pizzaria-768.webp",
+  hamburgueria: "/storefront/wizard/mobile/hamburgueria-768.webp",
+  acai: "/storefront/wizard/mobile/acai-768.webp",
+  sorveteria: "/storefront/wizard/mobile/sorveteria-768.webp",
+  restaurante: "/storefront/wizard/mobile/restaurante-768.webp",
+  lanchonete: "/storefront/wizard/mobile/lanchonete-768.webp",
+  pastelaria: "/storefront/wizard/mobile/pastelaria-768.webp",
+  adega: "/storefront/wizard/mobile/adega-768.webp",
+  mercado: "/storefront/wizard/mobile/mercado-768.webp",
+  outros: "/storefront/wizard/mobile/outros-768.webp",
 };
 
 export const DEFAULT_WIZARD_DESKTOP_BACKGROUNDS: Record<StorefrontThemeProfile, string> = {
-  pizzaria: "/storefront/wizard/desktop/pizzaria.png",
-  hamburgueria: "/storefront/wizard/desktop/hamburgueria.png",
-  acai: "/storefront/wizard/desktop/acai.png",
-  sorveteria: "/storefront/wizard/desktop/sorveteria.png",
-  restaurante: "/storefront/wizard/desktop/restaurante.png",
-  lanchonete: "/storefront/wizard/desktop/lanchonete.png",
-  pastelaria: "/storefront/wizard/desktop/pastelaria.png",
-  adega: "/storefront/wizard/desktop/adega.png",
-  mercado: "/storefront/wizard/desktop/mercado.png",
-  outros: "/storefront/wizard/desktop/outros.png",
+  pizzaria: "/storefront/wizard/desktop/pizzaria-1200.webp",
+  hamburgueria: "/storefront/wizard/desktop/hamburgueria-1200.webp",
+  acai: "/storefront/wizard/desktop/acai-1200.webp",
+  sorveteria: "/storefront/wizard/desktop/sorveteria-1200.webp",
+  restaurante: "/storefront/wizard/desktop/restaurante-1200.webp",
+  lanchonete: "/storefront/wizard/desktop/lanchonete-1200.webp",
+  pastelaria: "/storefront/wizard/desktop/pastelaria-1200.webp",
+  adega: "/storefront/wizard/desktop/adega-1200.webp",
+  mercado: "/storefront/wizard/desktop/mercado-1200.webp",
+  outros: "/storefront/wizard/desktop/outros-1200.webp",
 };
 
 export const DEFAULT_THEME_LOGOS: Record<StorefrontThemeProfile, string> = {
-  pizzaria: "/brand/themes/pizzaria.png",
-  hamburgueria: "/brand/themes/hamburgueria.png",
-  acai: "/brand/themes/acai.png",
-  sorveteria: "/brand/themes/sorveteria.png",
-  restaurante: "/brand/themes/restaurante.png",
-  lanchonete: "/brand/themes/lanchonete.png",
-  pastelaria: "/brand/themes/pastelaria.png",
-  adega: "/brand/themes/adega.png",
-  mercado: "/brand/themes/mercado.png",
-  outros: "/brand/themes/outros.png",
+  pizzaria: "/brand/themes/pizzaria-480.webp",
+  hamburgueria: "/brand/themes/hamburgueria-480.webp",
+  acai: "/brand/themes/acai-480.webp",
+  sorveteria: "/brand/themes/sorveteria-480.webp",
+  restaurante: "/brand/themes/restaurante-480.webp",
+  lanchonete: "/brand/themes/lanchonete-480.webp",
+  pastelaria: "/brand/themes/pastelaria-480.webp",
+  adega: "/brand/themes/adega-480.webp",
+  mercado: "/brand/themes/mercado-480.webp",
+  outros: "/brand/themes/outros-480.webp",
 };
 
 export type StorefrontThemeVisual = {
