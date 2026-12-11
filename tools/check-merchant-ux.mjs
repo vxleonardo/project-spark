@@ -171,6 +171,27 @@ try {
   // Ausência esperada.
 }
 
+// Issue #2 — provisionamento de entregador recuperável entre Auth e banco.
+// (a) A tela de novo entregador mantém a chave de idempotência estável por
+//     payload (idempotencyRef): gerar uma chave nova a cada submit quebra o
+//     replay da intenção quando a resposta se perde após o commit.
+// (b) A compensação da Edge só apaga a conta Auth criada na própria
+//     tentativa (guarda !reusedAuthUser): apagar uma conta reutilizada pode
+//     destruir o acesso vivo de um entregador de outra loja.
+const newCourierPath = join(merchantRoutesRoot, "entregadores/novo.tsx");
+const newCourierSource = await readFile(newCourierPath, "utf8");
+if (!newCourierSource.includes("idempotencyRef")) {
+  fail(newCourierPath, "criação de entregador sem chave de idempotência estável por payload (issue #2)");
+}
+if (/const idempotencyKey = `create-\$\{crypto\.randomUUID\(\)\}`;/.test(newCourierSource)) {
+  fail(newCourierPath, "chave de idempotência gerada a cada submit; retry após resposta perdida nunca reencontra a intenção (issue #2)");
+}
+const backendApiPath = join(root, "supabase/functions/pediu-backend-api/index.ts");
+const backendApiSource = await readFile(backendApiPath, "utf8");
+if (!backendApiSource.includes("if (!reusedAuthUser)")) {
+  fail(backendApiPath, "compensação do create_courier pode apagar conta Auth reutilizada de outro entregador (issue #2)");
+}
+
 if (violations.length > 0) {
   console.error("Merchant UX guard falhou:\n");
   for (const violation of violations) console.error(`- ${violation}`);

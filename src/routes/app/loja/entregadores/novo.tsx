@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useCreateCourier } from "@/store/couriers/hooks/useCouriers";
 import { Button } from "@/components/ui/button";
 import { Bike, Car, Copy, Check, ShieldAlert, Smartphone, CheckCircle2, ChevronLeft } from "lucide-react";
@@ -36,6 +36,13 @@ function NewCourierPage() {
   const [copied, setCopied] = useState(false);
   const [formData, setFormData] = useState<NewCourierForm>(EMPTY_FORM);
   const [result, setResult] = useState<null | { loginIdentifier: string; temporaryPassword: string | null }>(null);
+  // Chave de idempotência ESTÁVEL por payload (issue #2): se a criação
+  // concluiu no servidor mas a resposta se perdeu (queda de rede/processo),
+  // o retry com os mesmos dados reusa a chave e a Edge devolve o mesmo
+  // entregador com uma nova senha temporária auditável — em vez de
+  // "usuário existente" sem saída. Qualquer edição do formulário gera
+  // uma chave nova; sucesso limpa a chave.
+  const idempotencyRef = useRef<{ fingerprint: string; key: string } | null>(null);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -44,7 +51,18 @@ function NewCourierPage() {
       toast.error("Escolha Moto ou Carro para o entregador.");
       return;
     }
-    const idempotencyKey = `create-${crypto.randomUUID()}`;
+    const fingerprint = JSON.stringify({
+      fullName: formData.fullName,
+      phone: formData.phone,
+      loginIdentifier: formData.loginIdentifier,
+      vehicle,
+      canAcceptDeliveries: formData.canAcceptDeliveries,
+      isActive: formData.isActive,
+    });
+    if (idempotencyRef.current?.fingerprint !== fingerprint) {
+      idempotencyRef.current = { fingerprint, key: `create-${crypto.randomUUID()}` };
+    }
+    const idempotencyKey = idempotencyRef.current.key;
     try {
       const data = await createCourier.mutateAsync({
         data: {
@@ -57,6 +75,7 @@ function NewCourierPage() {
           idempotencyKey,
         },
       });
+      idempotencyRef.current = null;
       setResult({ loginIdentifier: data.loginIdentifier, temporaryPassword: data.temporaryPassword });
     } catch {
       // O hook já apresenta o erro ao usuário.

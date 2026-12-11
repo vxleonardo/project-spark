@@ -602,9 +602,18 @@ async function createCourier(req: Request, payload: Record<string, unknown>) {
     // Compensacao NAO silenciosa: se a delecao falhar, o erro e registrado e
     // a conta remanescente volta a ser encontrada pelo passo (3) no proximo
     // retry — orfao deixou de ser beco sem saida.
-    const { error: deleteError } = await admin.auth.admin.deleteUser(authUserId).catch((caught: unknown) => ({ error: caught as { message?: string } }));
-    if (deleteError) {
-      console.error("[pediu-backend-api] courier provisioning compensation failed to delete auth user", authUserId, deleteError.message ?? "unknown");
+    // Conta REUTILIZADA (passo 3) NUNCA e apagada: o e-mail sintetico e
+    // global por identificador, entao a conta encontrada pode ser o acesso
+    // vivo de um entregador de OUTRA loja com o mesmo identificador (a RPC
+    // responde COURIER_LINK_UNAVAILABLE nesse caso) — apagar destruiria o
+    // login dele. O orfao legitimo volta a ser encontrado no proximo retry.
+    if (!reusedAuthUser) {
+      const { error: deleteError } = await admin.auth.admin.deleteUser(authUserId).catch((caught: unknown) => ({ error: caught as { message?: string } }));
+      if (deleteError) {
+        console.error("[pediu-backend-api] courier provisioning compensation failed to delete auth user", authUserId, deleteError.message ?? "unknown");
+      }
+    } else {
+      console.error("[pediu-backend-api] courier provisioning failed for reused auth user; pre-existing account preserved", authUserId);
     }
     try {
       await admin.rpc("fail_courier_provisioning_admin", { _store_id: storeId, _idempotency_key: input.idempotencyKey } as never);
