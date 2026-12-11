@@ -394,7 +394,7 @@ function StorefrontPage() {
             {store.accepts_delivery ? <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/8 bg-white/75 px-3.5 py-1.5 text-xs font-bold shadow-sm"><Bike className="size-3.5 text-brand" />Entrega</span> : null}
             {store.accepts_pickup ? <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/8 bg-white/75 px-3.5 py-1.5 text-xs font-bold shadow-sm"><ShoppingBag className="size-3.5 text-brand" />Retirada</span> : null}
             {settings.min_order_amount > 0 ? <span className="inline-flex min-h-9 items-center rounded-full border border-black/8 bg-white/75 px-3.5 py-1.5 text-xs font-bold shadow-sm">Mínimo {brl(settings.min_order_amount)}</span> : null}
-            <span className="inline-flex min-h-9 items-center rounded-full border border-black/8 bg-white/75 px-3.5 py-1.5 text-xs font-bold shadow-sm"><Clock className="mr-1 size-3.5" />~{settings.default_prep_minutes} min</span>
+            {settings.default_prep_minutes ? <span className="inline-flex min-h-9 items-center rounded-full border border-black/8 bg-white/75 px-3.5 py-1.5 text-xs font-bold shadow-sm"><Clock className="mr-1 size-3.5" />~{settings.default_prep_minutes} min</span> : null}
           </div>
 
           {!isOpen && settings.closed_message ? (

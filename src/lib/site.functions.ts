@@ -1,7 +1,29 @@
 import { createServerFn } from "@tanstack/react-start";
 
-/** Endereço público atual da Comandiva no Lovable, até o domínio próprio ser registrado. */
-export const PUBLIC_SITE_ORIGIN = "https://shark-cardapio.lovable.app";
+/**
+ * Origem pública canônica do site (canonical/OG/sitemap).
+ *
+ * Fonte primária: env de deploy `PUBLIC_SITE_ORIGIN` (servidor) ou
+ * `VITE_PUBLIC_SITE_ORIGIN` (build do cliente) — ver .env.example.
+ * O domínio atual no Lovable fica apenas como default documentado de
+ * transição, até o domínio próprio ser registrado e a env ser apontada
+ * para ele; nenhum outro lugar do código deve repetir essa URL.
+ */
+const DEFAULT_PUBLIC_SITE_ORIGIN = "https://shark-cardapio.lovable.app";
+
+function resolvePublicSiteOrigin(): string {
+  const fromBuild = (import.meta as { env?: Record<string, string | undefined> }).env?.[
+    "VITE_PUBLIC_SITE_ORIGIN"
+  ];
+  const fromServer =
+    typeof process !== "undefined"
+      ? (process.env?.["PUBLIC_SITE_ORIGIN"] ?? process.env?.["VITE_PUBLIC_SITE_ORIGIN"])
+      : undefined;
+  const candidate = (fromServer || fromBuild || DEFAULT_PUBLIC_SITE_ORIGIN).trim();
+  return candidate.replace(/\/+$/, "");
+}
+
+export const PUBLIC_SITE_ORIGIN = resolvePublicSiteOrigin();
 
 /** Imagens de compartilhamento social mantidas temporariamente durante a transição visual. */
 export const OG_IMAGE_PATH = "/brand/og-image-1200x630.png";

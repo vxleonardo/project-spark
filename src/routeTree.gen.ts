@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CriarLojaRouteImport } from './routes/criar-loja'
-import { Route as DesignSystemRouteImport } from './routes/design-system'
 import { Route as LojaRouteImport } from './routes/loja'
 import { Route as RecuperarAcessoRouteImport } from './routes/recuperar-acesso'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
@@ -62,10 +61,6 @@ import { Route as LojaSlugAcompanharRouteImport } from './routes/loja/$slug/acom
 import { Route as LojaSlugCarrinhoRouteImport } from './routes/loja/$slug/carrinho'
 import { Route as LojaSlugCheckoutRouteImport } from './routes/loja/$slug/checkout'
 import { Route as LojaSlugPedidoEnviadoRouteImport } from './routes/loja/$slug/pedido-enviado'
-import { Route as PreviewCardapioIndexRouteImport } from './routes/preview/cardapio/index'
-import { Route as PreviewCardapioThemeRouteImport } from './routes/preview/cardapio/$theme'
-import { Route as PreviewWizardIndexRouteImport } from './routes/preview/wizard/index'
-import { Route as PreviewWizardThemeRouteImport } from './routes/preview/wizard/$theme'
 import { Route as AppLojaCardapioIndexRouteImport } from './routes/app/loja/cardapio/index'
 import { Route as AppLojaCardapioBuscaRouteImport } from './routes/app/loja/cardapio/busca'
 import { Route as AppLojaCardapioCategoriasRouteImport } from './routes/app/loja/cardapio/categorias'
@@ -109,11 +104,6 @@ const AdminRoute = AdminRouteImport.update({
 const CriarLojaRoute = CriarLojaRouteImport.update({
   id: '/criar-loja',
   path: '/criar-loja',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DesignSystemRoute = DesignSystemRouteImport.update({
-  id: '/design-system',
-  path: '/design-system',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LojaRoute = LojaRouteImport.update({
@@ -362,26 +352,6 @@ const LojaSlugPedidoEnviadoRoute = LojaSlugPedidoEnviadoRouteImport.update({
   path: '/pedido-enviado',
   getParentRoute: () => LojaSlugRouteRoute,
 } as any)
-const PreviewCardapioIndexRoute = PreviewCardapioIndexRouteImport.update({
-  id: '/preview/cardapio/',
-  path: '/preview/cardapio/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PreviewCardapioThemeRoute = PreviewCardapioThemeRouteImport.update({
-  id: '/preview/cardapio/$theme',
-  path: '/preview/cardapio/$theme',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PreviewWizardIndexRoute = PreviewWizardIndexRouteImport.update({
-  id: '/preview/wizard/',
-  path: '/preview/wizard/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PreviewWizardThemeRoute = PreviewWizardThemeRouteImport.update({
-  id: '/preview/wizard/$theme',
-  path: '/preview/wizard/$theme',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AppLojaCardapioIndexRoute = AppLojaCardapioIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -554,7 +524,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/criar-loja': typeof CriarLojaRoute
-  '/design-system': typeof DesignSystemRoute
   '/loja': typeof LojaRouteWithChildren
   '/recuperar-acesso': typeof RecuperarAcessoRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
@@ -601,13 +570,9 @@ export interface FileRoutesByFullPath {
   '/loja/$slug/carrinho': typeof LojaSlugCarrinhoRoute
   '/loja/$slug/checkout': typeof LojaSlugCheckoutRoute
   '/loja/$slug/pedido-enviado': typeof LojaSlugPedidoEnviadoRoute
-  '/preview/cardapio/$theme': typeof PreviewCardapioThemeRoute
-  '/preview/wizard/$theme': typeof PreviewWizardThemeRoute
   '/app/entregador/': typeof AppEntregadorIndexRoute
   '/app/loja/': typeof AppLojaIndexRoute
   '/loja/$slug/': typeof LojaSlugIndexRoute
-  '/preview/cardapio/': typeof PreviewCardapioIndexRoute
-  '/preview/wizard/': typeof PreviewWizardIndexRoute
   '/app/loja/cardapio/busca': typeof AppLojaCardapioBuscaRoute
   '/app/loja/cardapio/categorias': typeof AppLojaCardapioCategoriasRoute
   '/app/loja/cardapio/opcoes': typeof AppLojaCardapioOpcoesRoute
@@ -641,7 +606,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/criar-loja': typeof CriarLojaRoute
-  '/design-system': typeof DesignSystemRoute
   '/loja': typeof LojaRouteWithChildren
   '/recuperar-acesso': typeof RecuperarAcessoRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
@@ -683,13 +647,9 @@ export interface FileRoutesByTo {
   '/loja/$slug/carrinho': typeof LojaSlugCarrinhoRoute
   '/loja/$slug/checkout': typeof LojaSlugCheckoutRoute
   '/loja/$slug/pedido-enviado': typeof LojaSlugPedidoEnviadoRoute
-  '/preview/cardapio/$theme': typeof PreviewCardapioThemeRoute
-  '/preview/wizard/$theme': typeof PreviewWizardThemeRoute
   '/app/entregador': typeof AppEntregadorIndexRoute
   '/app/loja': typeof AppLojaIndexRoute
   '/loja/$slug': typeof LojaSlugIndexRoute
-  '/preview/cardapio': typeof PreviewCardapioIndexRoute
-  '/preview/wizard': typeof PreviewWizardIndexRoute
   '/app/loja/cardapio/busca': typeof AppLojaCardapioBuscaRoute
   '/app/loja/cardapio/categorias': typeof AppLojaCardapioCategoriasRoute
   '/app/loja/cardapio/opcoes': typeof AppLojaCardapioOpcoesRoute
@@ -725,7 +685,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/criar-loja': typeof CriarLojaRoute
-  '/design-system': typeof DesignSystemRoute
   '/loja': typeof LojaRouteWithChildren
   '/recuperar-acesso': typeof RecuperarAcessoRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
@@ -772,13 +731,9 @@ export interface FileRoutesById {
   '/loja/$slug/carrinho': typeof LojaSlugCarrinhoRoute
   '/loja/$slug/checkout': typeof LojaSlugCheckoutRoute
   '/loja/$slug/pedido-enviado': typeof LojaSlugPedidoEnviadoRoute
-  '/preview/cardapio/$theme': typeof PreviewCardapioThemeRoute
-  '/preview/wizard/$theme': typeof PreviewWizardThemeRoute
   '/app/entregador/': typeof AppEntregadorIndexRoute
   '/app/loja/': typeof AppLojaIndexRoute
   '/loja/$slug/': typeof LojaSlugIndexRoute
-  '/preview/cardapio/': typeof PreviewCardapioIndexRoute
-  '/preview/wizard/': typeof PreviewWizardIndexRoute
   '/app/loja/cardapio/busca': typeof AppLojaCardapioBuscaRoute
   '/app/loja/cardapio/categorias': typeof AppLojaCardapioCategoriasRoute
   '/app/loja/cardapio/opcoes': typeof AppLojaCardapioOpcoesRoute
@@ -815,7 +770,6 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/criar-loja'
-    | '/design-system'
     | '/loja'
     | '/recuperar-acesso'
     | '/redefinir-senha'
@@ -862,13 +816,9 @@ export interface FileRouteTypes {
     | '/loja/$slug/carrinho'
     | '/loja/$slug/checkout'
     | '/loja/$slug/pedido-enviado'
-    | '/preview/cardapio/$theme'
-    | '/preview/wizard/$theme'
     | '/app/entregador/'
     | '/app/loja/'
     | '/loja/$slug/'
-    | '/preview/cardapio/'
-    | '/preview/wizard/'
     | '/app/loja/cardapio/busca'
     | '/app/loja/cardapio/categorias'
     | '/app/loja/cardapio/opcoes'
@@ -902,7 +852,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/criar-loja'
-    | '/design-system'
     | '/loja'
     | '/recuperar-acesso'
     | '/redefinir-senha'
@@ -944,13 +893,9 @@ export interface FileRouteTypes {
     | '/loja/$slug/carrinho'
     | '/loja/$slug/checkout'
     | '/loja/$slug/pedido-enviado'
-    | '/preview/cardapio/$theme'
-    | '/preview/wizard/$theme'
     | '/app/entregador'
     | '/app/loja'
     | '/loja/$slug'
-    | '/preview/cardapio'
-    | '/preview/wizard'
     | '/app/loja/cardapio/busca'
     | '/app/loja/cardapio/categorias'
     | '/app/loja/cardapio/opcoes'
@@ -985,7 +930,6 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/criar-loja'
-    | '/design-system'
     | '/loja'
     | '/recuperar-acesso'
     | '/redefinir-senha'
@@ -1032,13 +976,9 @@ export interface FileRouteTypes {
     | '/loja/$slug/carrinho'
     | '/loja/$slug/checkout'
     | '/loja/$slug/pedido-enviado'
-    | '/preview/cardapio/$theme'
-    | '/preview/wizard/$theme'
     | '/app/entregador/'
     | '/app/loja/'
     | '/loja/$slug/'
-    | '/preview/cardapio/'
-    | '/preview/wizard/'
     | '/app/loja/cardapio/busca'
     | '/app/loja/cardapio/categorias'
     | '/app/loja/cardapio/opcoes'
@@ -1074,7 +1014,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   CriarLojaRoute: typeof CriarLojaRoute
-  DesignSystemRoute: typeof DesignSystemRoute
   LojaRoute: typeof LojaRouteWithChildren
   RecuperarAcessoRoute: typeof RecuperarAcessoRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
@@ -1087,10 +1026,6 @@ export interface RootRouteChildren {
   EntrarEntregadorRoute: typeof EntrarEntregadorRoute
   EntrarLojaRoute: typeof EntrarLojaRoute
   PedidoSplatRoute: typeof PedidoSplatRoute
-  PreviewCardapioThemeRoute: typeof PreviewCardapioThemeRoute
-  PreviewWizardThemeRoute: typeof PreviewWizardThemeRoute
-  PreviewCardapioIndexRoute: typeof PreviewCardapioIndexRoute
-  PreviewWizardIndexRoute: typeof PreviewWizardIndexRoute
   ApiPublicStorefrontSlugPrecoRoute: typeof ApiPublicStorefrontSlugPrecoRoute
   ApiPublicStorefrontSlugRecomendacoesRoute: typeof ApiPublicStorefrontSlugRecomendacoesRoute
   ApiPublicStorefrontPedidoAvaliacaoRoute: typeof ApiPublicStorefrontPedidoAvaliacaoRoute
@@ -1118,13 +1053,6 @@ declare module '@tanstack/react-router' {
       path: '/criar-loja'
       fullPath: '/criar-loja'
       preLoaderRoute: typeof CriarLojaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/design-system': {
-      id: '/design-system'
-      path: '/design-system'
-      fullPath: '/design-system'
-      preLoaderRoute: typeof DesignSystemRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/loja': {
@@ -1469,34 +1397,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/loja/$slug/pedido-enviado'
       preLoaderRoute: typeof LojaSlugPedidoEnviadoRouteImport
       parentRoute: typeof LojaSlugRouteRoute
-    }
-    '/preview/cardapio/': {
-      id: '/preview/cardapio/'
-      path: '/preview/cardapio'
-      fullPath: '/preview/cardapio/'
-      preLoaderRoute: typeof PreviewCardapioIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/preview/cardapio/$theme': {
-      id: '/preview/cardapio/$theme'
-      path: '/preview/cardapio/$theme'
-      fullPath: '/preview/cardapio/$theme'
-      preLoaderRoute: typeof PreviewCardapioThemeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/preview/wizard/': {
-      id: '/preview/wizard/'
-      path: '/preview/wizard'
-      fullPath: '/preview/wizard/'
-      preLoaderRoute: typeof PreviewWizardIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/preview/wizard/$theme': {
-      id: '/preview/wizard/$theme'
-      path: '/preview/wizard/$theme'
-      fullPath: '/preview/wizard/$theme'
-      preLoaderRoute: typeof PreviewWizardThemeRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/app/loja/cardapio/': {
       id: '/app/loja/cardapio/'
@@ -1896,7 +1796,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   CriarLojaRoute: CriarLojaRoute,
-  DesignSystemRoute: DesignSystemRoute,
   LojaRoute: LojaRouteWithChildren,
   RecuperarAcessoRoute: RecuperarAcessoRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
@@ -1909,10 +1808,6 @@ const rootRouteChildren: RootRouteChildren = {
   EntrarEntregadorRoute: EntrarEntregadorRoute,
   EntrarLojaRoute: EntrarLojaRoute,
   PedidoSplatRoute: PedidoSplatRoute,
-  PreviewCardapioThemeRoute: PreviewCardapioThemeRoute,
-  PreviewWizardThemeRoute: PreviewWizardThemeRoute,
-  PreviewCardapioIndexRoute: PreviewCardapioIndexRoute,
-  PreviewWizardIndexRoute: PreviewWizardIndexRoute,
   ApiPublicStorefrontSlugPrecoRoute: ApiPublicStorefrontSlugPrecoRoute,
   ApiPublicStorefrontSlugRecomendacoesRoute:
     ApiPublicStorefrontSlugRecomendacoesRoute,

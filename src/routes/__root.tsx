@@ -20,6 +20,7 @@ import { AppErrorScreen, classifyAppError, recoverFromStaleBuild } from "@/compo
 import { NotFoundPage } from "@/components/feedback/NotFoundPage";
 import { RouteProgress } from "@/components/feedback/RouteProgress";
 import { Toaster } from "@/components/ui/sonner";
+import { EXPECTED_SUPABASE_URL } from "@/integrations/supabase/public-config";
 import { getPublicSupabaseBrowserConfig } from "@/integrations/supabase/public-config.functions";
 import type { PublicSupabaseBrowserConfig } from "@/integrations/supabase/public-config";
 import { ThemeProvider, themeInitScript, useTheme } from "@/lib/theme";
@@ -35,8 +36,14 @@ import {
 const defaultDescription =
   "Cardápio digital, pedidos, cozinha, entregas e gestão em uma plataforma completa para restaurantes, lanchonetes, pizzarias e comércio local.";
 
+/**
+ * Fallback quando o bootstrap público do Supabase falha: usa a URL pública
+ * central do projeto (public-config.ts, derivada da env documentada
+ * VITE_SUPABASE_URL em .env.example) — nunca uma URL literal de projeto aqui.
+ * Sem chave publicável o app degrada para as telas de erro/recuperação.
+ */
 const unavailableSupabaseConfig: PublicSupabaseBrowserConfig = {
-  url: "https://tyoaawucsqmhvyibqmik.supabase.co",
+  url: EXPECTED_SUPABASE_URL,
   publishableKey: null,
 };
 
@@ -69,6 +76,15 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     />
   );
 }
+
+/**
+ * Fontes (F1): apenas variantes efetivamente usadas — Inter 400-800
+ * (font-black/900 resolve para 800, como ja acontecia) e Barlow Condensed
+ * 700/800 (600 nao tinha nenhum uso com font-condensed). O preload do CSS
+ * de fontes entra no head junto do stylesheet.
+ */
+const FONTS_CSS_URL =
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@700;800&display=swap";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: async () => {
@@ -134,9 +150,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           href: "https://fonts.gstatic.com",
           crossOrigin: "anonymous",
         },
+        { rel: "preload", as: "style", href: FONTS_CSS_URL },
         {
           rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap",
+          href: FONTS_CSS_URL,
         },
         { rel: "icon", href: "/favicon.ico", sizes: "any" },
         { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },

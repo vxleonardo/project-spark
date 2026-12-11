@@ -2,10 +2,9 @@
  * Instala os ativos de marca da Comandiva em public/brand.
  *
  * Desde o rebrand (Lote K), os ativos nascem da geometria em
- * tools/generate-comandiva-brand.mjs — o ZIP histórico
- * (comandiva-main-ready.zip) não é mais a fonte dos logos; ele segue no
- * repo apenas porque tools/install-storefront-theme-assets.mjs extrai
- * dele os temas visuais das lojas.
+ * tools/generate-comandiva-brand.mjs. Os ZIPs históricos da raiz foram
+ * removidos no F1; os temas visuais das lojas vivem versionados como
+ * arquivos normais em tools/storefront-theme-assets/.
  */
 import { generateBrand } from "./generate-comandiva-brand.mjs";
 
