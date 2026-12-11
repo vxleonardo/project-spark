@@ -1,5 +1,10 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.111.0";
+import {
+  consumeWebhookRateLimit,
+  webhookHealthResponse,
+  webhookRateLimitedResponse,
+} from "../_shared/webhook-guard.ts";
 
 /**
  * Lote H — Receptor de eventos do iFood (Merchant API).
@@ -218,14 +223,13 @@ function constantTimeEquals(a: string, b: string): boolean {
 
 Deno.serve(async (req: Request) => {
   if (req.method === "GET") {
-    const configured = ifoodConfigured();
-    return json(configured ? 200 : 503, {
-      ok: configured,
-      service: "comandiva-ifood-webhook",
-      configured,
-    });
+    // Health generico (Ciclo 2/S1b): nao expoe estado de configuracao.
+    return webhookHealthResponse("comandiva-ifood-webhook");
   }
   if (req.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" });
+  if (!(await consumeWebhookRateLimit(adminClient(), "ifood", req))) {
+    return webhookRateLimitedResponse();
+  }
   if (!ifoodConfigured()) return json(503, { ok: false, error: "ifood_not_configured" });
 
   const webhookSecret = Deno.env.get("IFOOD_WEBHOOK_SECRET")?.trim() ?? "";

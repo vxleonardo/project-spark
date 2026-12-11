@@ -1,6 +1,10 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.111.0";
 import { Resend } from "npm:resend";
+import {
+  consumeWebhookRateLimit,
+  webhookRateLimitedResponse,
+} from "../_shared/webhook-guard.ts";
 
 const MAX_BODY_BYTES = 128 * 1024;
 type JsonRecord = Record<string, unknown>;
@@ -77,6 +81,9 @@ function sanitizedPayload(event: JsonRecord): JsonRecord {
 
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return response({ ok: false, error: "method_not_allowed" }, 405);
+  if (!(await consumeWebhookRateLimit(adminClient(), "resend", req))) {
+    return webhookRateLimitedResponse();
+  }
 
   const length = Number(req.headers.get("content-length") ?? 0);
   if (Number.isFinite(length) && length > MAX_BODY_BYTES) return response({ ok: false, error: "payload_too_large" }, 413);

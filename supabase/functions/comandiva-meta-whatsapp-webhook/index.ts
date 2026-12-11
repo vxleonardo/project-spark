@@ -1,5 +1,10 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.111.0";
+import {
+  consumeWebhookRateLimit,
+  webhookHealthResponse,
+  webhookRateLimitedResponse,
+} from "../_shared/webhook-guard.ts";
 
 const MAX_BODY_BYTES = 256 * 1024;
 const MESSAGE_STATUSES = new Set(["sent", "delivered", "read", "failed"]);
@@ -264,12 +269,10 @@ Deno.serve(async (req: Request) => {
     const challenge = url.searchParams.get("hub.challenge") ?? "";
 
     if (!mode && !suppliedToken && !challenge) {
-      return json(verifyToken && appSecret ? 200 : 503, {
-        ok: Boolean(verifyToken && appSecret),
-        service: "comandiva-meta-whatsapp-webhook",
-        verificationConfigured: Boolean(verifyToken),
-        signatureConfigured: Boolean(appSecret),
-      });
+      // Health generico (Ciclo 2/S1b): nao expoe quais segredos estao
+      // configurados. O handshake de verificacao da Meta (hub.*) segue
+      // abaixo, inalterado.
+      return webhookHealthResponse("comandiva-meta-whatsapp-webhook");
     }
 
     if (!verifyToken) return json(503, { ok: false, error: "verification_not_configured" });
@@ -283,6 +286,9 @@ Deno.serve(async (req: Request) => {
   }
 
   if (req.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" });
+  if (!(await consumeWebhookRateLimit(adminClient(), "meta-whatsapp", req))) {
+    return webhookRateLimitedResponse();
+  }
   if (!appSecret) return json(503, { ok: false, error: "signature_not_configured" });
 
   const length = Number(req.headers.get("content-length") ?? 0);
