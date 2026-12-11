@@ -17,7 +17,7 @@ import {
   getStoreCategoryProfile,
   type ProductStarterTemplate,
 } from "@/catalog/product-templates";
-import { parsePriceInput } from "@/catalog/types";
+import { maskPriceInput, parsePriceInput } from "@/catalog/types";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -318,7 +318,7 @@ function NovoProduto() {
             {variants.map((variant, index) => (
               <div key={variant.id} className="grid gap-2 sm:grid-cols-[1fr_180px_auto] sm:items-end">
                 <div className="space-y-1.5"><Label>{index === 0 ? "Nome da opção padrão" : "Nome da opção"}</Label><Input value={variant.name} onChange={(event) => setVariants((current) => current.map((item) => item.id === variant.id ? { ...item, name: event.target.value } : item))} placeholder={index === 0 ? "Ex.: Média" : "Ex.: Grande"} /></div>
-                <div className="space-y-1.5"><Label>Preço</Label><Input inputMode="decimal" value={variant.price} onChange={(event) => setVariants((current) => current.map((item) => item.id === variant.id ? { ...item, price: event.target.value } : item))} placeholder="0,00" /></div>
+                <div className="space-y-1.5"><Label>Preço</Label><Input inputMode="decimal" value={variant.price} onChange={(event) => setVariants((current) => current.map((item) => item.id === variant.id ? { ...item, price: maskPriceInput(event.target.value) } : item))} placeholder="0,00" /></div>
                 <Button type="button" size="icon" variant="ghost" className="min-h-11 min-w-11" aria-label="Remover opção" disabled={variants.length <= 1} onClick={() => setVariants((current) => current.filter((item) => item.id !== variant.id))}><Trash2 className="size-4" /></Button>
               </div>
             ))}
