@@ -174,7 +174,11 @@ export const Route = createFileRoute("/loja/$slug")({
         { name: "robots", content: "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" },
       ],
       links: [
-        { rel: "canonical", href: url },
+        // SEM canonical aqui: o root ja emite UM canonical por rota
+        // (getCanonicalUrl, sem query). O canonical proprio desta rota
+        // duplicava a tag no HTML — em producao os dois valores
+        // coincidiam, mas em preview/dev viravam canonicals conflitantes
+        // (falha real na auditoria canonical do Lighthouse).
         // A capa é o elemento visual dominante da vitrine: preload no head
         // (mesma URL assinada que o <img> usa) encurta a descoberta do LCP.
         ...(coverPreload
