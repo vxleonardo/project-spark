@@ -18,6 +18,7 @@ import {
   type PublicPlan,
   type PublicUsageBilling,
 } from "@/lib/marketing.functions";
+import { OG_IMAGE_PATH, PUBLIC_SITE_ORIGIN, absoluteUrl } from "@/lib/site.functions";
 
 const description =
   "Venda pelo seu cardápio e organize pedidos, cozinha, entregas e clientes em um só lugar com a Comandiva.";
@@ -42,8 +43,17 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/brand/og-image-1200x630.png" },
+      // Absoluta: redes sociais ignoram og:image relativo (a meta desta
+      // rota sobrescreve a absoluta do root — defeito provado no HTML ao
+      // vivo). A origem vem da fonte única de domínio do site.
+      { property: "og:image", content: absoluteUrl(PUBLIC_SITE_ORIGIN, OG_IMAGE_PATH) },
       { name: "twitter:card", content: "summary_large_image" },
+      {
+        name: "twitter:title",
+        content: "Comandiva — cardápio, pedidos, cozinha e entregas em um só lugar",
+      },
+      { name: "twitter:description", content: description },
+      { name: "twitter:image", content: absoluteUrl(PUBLIC_SITE_ORIGIN, OG_IMAGE_PATH) },
       { name: "robots", content: "index,follow" },
     ],
   }),
@@ -475,7 +485,7 @@ function LandingContent({
                 Criar meu cardápio grátis <ArrowRight className="size-4" />
               </Link>
             </div>
-            <p className="mt-4 text-sm text-foreground/55">Sem compromisso no plano gratuito.</p>
+            <p className="mt-4 text-sm text-foreground/65">Sem compromisso no plano gratuito.</p>
           </div>
         </section>
       </main>
@@ -503,11 +513,13 @@ function LandingContent({
           <img
             src="/brand/comandiva-wordmark-white.svg"
             alt="Comandiva"
+            width={10857}
+            height={1630}
             className="mt-12 h-auto w-full"
             draggable={false}
             decoding="async"
           />
-          <p className="mt-8 text-xs text-carbon-foreground/45">
+          <p className="mt-8 text-xs text-carbon-foreground/60">
             © {new Date().getFullYear()} Comandiva. Feito para restaurantes e comércio local.
           </p>
         </div>

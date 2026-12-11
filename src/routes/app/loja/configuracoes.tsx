@@ -15,7 +15,7 @@ export const Route = createFileRoute("/app/loja/configuracoes")({
         name: "description",
         content: "Configure dados, operação, entrega, pagamentos e conta da sua loja.",
       },
-      { name: "robots", content: "noindex" },
+      { name: "robots", content: "noindex,nofollow" },
     ],
   }),
   component: () => (

@@ -8,7 +8,7 @@ export const Route = createFileRoute("/app/loja/cardapio/opcoes")({
     meta: [
       { title: "Opções e adicionais | Comandiva" },
       { name: "description", content: "Crie tamanhos, sabores, adicionais e complementos para os produtos da loja." },
-      { name: "robots", content: "noindex" },
+      { name: "robots", content: "noindex,nofollow" },
     ],
   }),
   component: OpcoesPage,

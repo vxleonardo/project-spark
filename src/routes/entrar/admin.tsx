@@ -23,7 +23,7 @@ export const Route = createFileRoute("/entrar/admin")({
       },
       { property: "og:title", content: "Entrar na administração | Comandiva" },
       { property: "og:description", content: "Acesso restrito da administração da Comandiva." },
-      { name: "robots", content: "noindex" },
+      { name: "robots", content: "noindex,nofollow" },
     ],
   }),
   validateSearch: (search: Record<string, unknown>) => ({

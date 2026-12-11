@@ -41,6 +41,22 @@ export const Route = createFileRoute("/criar-loja")({
         name: "description",
         content: "Crie sua loja na Comandiva em minutos e continue para o plano que você escolheu.",
       },
+      {
+        property: "og:title",
+        content: "Criar minha loja na Comandiva | Cardápio digital com entrega",
+      },
+      {
+        property: "og:description",
+        content: "Crie sua loja na Comandiva em minutos e continue para o plano que você escolheu.",
+      },
+      {
+        name: "twitter:title",
+        content: "Criar minha loja na Comandiva | Cardápio digital com entrega",
+      },
+      {
+        name: "twitter:description",
+        content: "Crie sua loja na Comandiva em minutos e continue para o plano que você escolheu.",
+      },
       { name: "robots", content: "index,follow" },
     ],
   }),

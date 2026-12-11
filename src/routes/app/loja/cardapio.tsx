@@ -24,7 +24,7 @@ export const Route = createFileRoute("/app/loja/cardapio")({
       { name: "description", content: "Gerencie produtos, categorias, vitrines, busca, adicionais, promoções e disponibilidade do cardápio da sua loja." },
       { property: "og:title", content: "Cardápio da loja | Comandiva" },
       { property: "og:description", content: "Administração do cardápio da loja na Comandiva." },
-      { name: "robots", content: "noindex" },
+      { name: "robots", content: "noindex,nofollow" },
     ],
   }),
   component: () => (

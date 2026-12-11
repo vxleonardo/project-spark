@@ -23,7 +23,7 @@ export const Route = createFileRoute("/entrar/entregador")({
       },
       { property: "og:title", content: "Entrar como entregador | Comandiva" },
       { property: "og:description", content: "Acesso do entregador às entregas da sua loja." },
-      { name: "robots", content: "noindex" },
+      { name: "robots", content: "noindex,nofollow" },
     ],
   }),
   component: () => (

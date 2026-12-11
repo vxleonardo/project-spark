@@ -313,7 +313,7 @@ function PlanCard({
           "border-border",
         )}
       >
-        <p className="text-[11px] font-black uppercase tracking-[.12em] opacity-55">
+        <p className="text-[11px] font-black uppercase tracking-[.12em] opacity-70">
           Capacidade
         </p>
         <ul className="mt-3 space-y-2.5">
@@ -327,7 +327,7 @@ function PlanCard({
       </div>
 
       <div className="mt-5 flex-1">
-        <p className="text-[11px] font-black uppercase tracking-[.12em] opacity-55">
+        <p className="text-[11px] font-black uppercase tracking-[.12em] opacity-70">
           {marketing ? "O que este plano inclui" : "Recursos"}
         </p>
         <ul className="mt-3 space-y-2.5">

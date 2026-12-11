@@ -24,7 +24,7 @@ export const Route = createFileRoute("/entrar/loja")({
       },
       { property: "og:title", content: "Entrar na loja | Comandiva" },
       { property: "og:description", content: "Acesso da equipe da loja ao painel da Comandiva." },
-      { name: "robots", content: "noindex" },
+      { name: "robots", content: "noindex,nofollow" },
     ],
   }),
   validateSearch: (search: Record<string, unknown>): { retorno?: string } =>
