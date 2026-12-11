@@ -42,6 +42,7 @@ import { useStoreScope } from "@/store-scope/StoreScopeProvider";
 import { useOrderCounts, useOrderRealtime } from "@/store-orders/useStoreOrders";
 import { fetchOperationalPreview } from "@/store-config/api";
 import { cn } from "@/lib/utils";
+import { OPERATIONAL_STALE_MS } from "@/lib/query-stale-times";
 
 export const Route = createFileRoute("/app/loja")({
   head: () => ({ meta: [{ name: "robots", content: "noindex,nofollow" }] }),
@@ -117,7 +118,7 @@ function StoreAppLayout() {
     queryKey: ["store-shell", "operational", scope.storeId],
     queryFn: () => fetchOperationalPreview(scope.storeId as string),
     enabled: Boolean(scope.storeId),
-    staleTime: 30_000,
+    staleTime: OPERATIONAL_STALE_MS,
     refetchInterval: 60_000,
     retry: false,
   });

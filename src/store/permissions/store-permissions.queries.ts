@@ -8,6 +8,7 @@ import {
   type AppPermission,
   type AppRole,
 } from "@/domain/permissions";
+import { FINANCIAL_STALE_MS } from "@/lib/query-stale-times";
 
 export interface StorePermissions {
   roles: AppRole[];
@@ -37,7 +38,7 @@ export function useStorePermissions(storeId: string | null | undefined) {
   const query = useQuery({
     queryKey: ["store-permissions", storeId],
     enabled: Boolean(storeId),
-    staleTime: 60_000,
+    staleTime: FINANCIAL_STALE_MS,
     retry: false,
     queryFn: async (): Promise<StorePermissions> => {
       const { data, error } = await (supabase.rpc as any)("get_my_store_permissions", {

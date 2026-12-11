@@ -172,6 +172,25 @@ function slugify(value: string) {
     .slice(0, 60);
 }
 
+/**
+ * Mensagem do endereço a partir do MOTIVO devolvido pela RPC
+ * check_public_store_slug (lote 0045): em_uso × reservado × formato têm
+ * textos diferentes — chamar tudo de "já está em uso" mentia pro lojista
+ * (observação do Lote A1, fechada no L2 do Ciclo 2).
+ */
+function slugReasonMessage(reason: string | null): string {
+  switch (reason) {
+    case "em_uso":
+      return "Esse endereço já está em uso.";
+    case "reservado":
+      return "Esse endereço é reservado e não pode ser usado. Escolha outro.";
+    case "formato":
+      return "O endereço precisa ter de 3 a 60 caracteres.";
+    default:
+      return "Esse endereço não está disponível.";
+  }
+}
+
 function FieldError({ value }: { value?: string }) {
   return value ? (
     <p role="alert" className="text-sm font-medium text-danger">
@@ -193,7 +212,7 @@ function CreateStorePage() {
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [slugState, setSlugState] = useState<{ available: boolean } | null>(null);
+  const [slugState, setSlugState] = useState<{ available: boolean; reason: string | null } | null>(null);
   const [slugChecking, setSlugChecking] = useState(false);
   const [slugTouched, setSlugTouched] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -224,21 +243,33 @@ function CreateStorePage() {
   }, [isInitializing, isAuthenticated, authContext, paid, selected.plan, selected.interval]);
 
   /**
-   * Retorna true (disponível), false (em uso) ou null (não deu para conferir
-   * agora). Quem chama decide com o resultado em mãos — nada avança "no escuro".
+   * Retorna o resultado da conferência ({available, reason}) ou null quando
+   * não deu para conferir agora (rede ou backend indisponível). Quem chama
+   * decide com o resultado em mãos — nada avança "no escuro", e a mensagem
+   * mostrada é a do MOTIVO real, nunca um genérico "já está em uso".
    */
-  async function verifySlug(value: string): Promise<boolean | null> {
+  async function verifySlug(
+    value: string,
+  ): Promise<{ available: boolean; reason: string | null } | null> {
     const normalized = slugify(value);
     if (normalized.length < 3) {
-      setSlugState({ available: false });
-      return false;
+      const result = { available: false, reason: "formato" as string | null };
+      setSlugState(result);
+      return result;
     }
 
     setSlugChecking(true);
     try {
       const result = await checkSlug({ data: { slug: normalized } });
-      setSlugState({ available: result.available });
-      return result.available;
+      // "indisponivel" é erro do backend ao conferir, não endereço ocupado:
+      // trata como "não deu para conferir" (null), igual à falha de rede.
+      if (!result.available && result.reason === "indisponivel") {
+        setSlugState(null);
+        return null;
+      }
+      const state = { available: result.available, reason: result.reason };
+      setSlugState(state);
+      return state;
     } catch {
       setSlugState(null);
       return null;
@@ -247,16 +278,20 @@ function CreateStorePage() {
     }
   }
 
-  function validate(target: number, slugAvailable?: boolean | null) {
+  function validate(
+    target: number,
+    slugCheck?: { available: boolean; reason: string | null } | null,
+  ) {
     const nextErrors: Record<string, string> = {};
 
     if (target === 0) {
       if (form.storeName.trim().length < 3) nextErrors.storeName = "Informe o nome da loja.";
       if (effectiveSlug.length < 3) nextErrors.slug = "O endereço precisa ter ao menos 3 caracteres.";
-      else if (slugAvailable === null)
+      else if (slugCheck === null)
         nextErrors.slug = "Não conseguimos conferir esse endereço agora. Toque em Continuar para tentar de novo.";
-      else if (slugAvailable === false || (slugAvailable === undefined && slugState && !slugState.available))
-        nextErrors.slug = "Esse endereço já está em uso.";
+      else if (slugCheck && !slugCheck.available) nextErrors.slug = slugReasonMessage(slugCheck.reason);
+      else if (slugCheck === undefined && slugState && !slugState.available)
+        nextErrors.slug = slugReasonMessage(slugState.reason);
       if (!form.profileCode) nextErrors.profileCode = "Escolha o tipo da sua loja.";
       if (form.profileCode === "outros" && form.otherBusinessType.trim().length < 2) {
         nextErrors.otherBusinessType = "Informe qual é o seu tipo de negócio.";
@@ -291,8 +326,8 @@ function CreateStorePage() {
     if (busy) return;
 
     // Confere o endereço de novo, já com o resultado em mãos, antes de validar.
-    const slugAvailable = await verifySlug(effectiveSlug);
-    const results = [validate(0, slugAvailable), validate(1), validate(2)];
+    const slugCheck = await verifySlug(effectiveSlug);
+    const results = [validate(0, slugCheck), validate(1), validate(2)];
     if (results.some((ok) => !ok) || !form.profileCode) {
       setError("Revise os campos destacados.");
       return;
@@ -362,8 +397,8 @@ function CreateStorePage() {
     if (step === 0) {
       // Só avança DEPOIS que a conferência do endereço termina: sem corrida
       // entre "Continuar" e o resultado da disponibilidade.
-      const slugAvailable = await verifySlug(effectiveSlug);
-      if (!validate(0, slugAvailable)) return;
+      const slugCheck = await verifySlug(effectiveSlug);
+      if (!validate(0, slugCheck)) return;
     } else if (!validate(step)) {
       return;
     }
@@ -500,7 +535,7 @@ function CreateStorePage() {
                       <FieldError value={errors.slug} />
                       {slugState ? (
                         <p className={cn("text-xs font-semibold", slugState.available ? "text-success" : "text-danger")}>
-                          {slugState.available ? "Endereço disponível." : "Endereço indisponível."}
+                          {slugState.available ? "Endereço disponível." : slugReasonMessage(slugState.reason)}
                         </p>
                       ) : null}
                     </div>

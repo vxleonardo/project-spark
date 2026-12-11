@@ -303,11 +303,15 @@ function LandingContent({
                 Criar meu cardápio grátis <ArrowRight className="size-4" />
               </Link>
               <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm font-medium text-[#171216]/60">
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="size-4 text-[#171216]" /> {claims.free}
+                {/* nowrap por item + shrink-0 no ícone: a quebra de linha só
+                    acontece ENTRE os itens — sem isso, o texto quebra dentro
+                    do item e o check flutua no meio das duas linhas,
+                    desalinhado da primeira (micro-polish L2 do Ciclo 2). */}
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <Check className="size-4 shrink-0 text-[#171216]" /> {claims.free}
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="size-4 text-[#171216]" /> {claims.price}
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <Check className="size-4 shrink-0 text-[#171216]" /> {claims.price}
                 </span>
               </p>
             </div>

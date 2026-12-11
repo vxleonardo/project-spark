@@ -8,6 +8,7 @@ import {
   getMyStoreUsageSummary,
   getStoreAddonPurchasePreflight,
 } from "@/lib/store-addons.functions";
+import { FINANCIAL_STALE_MS, OPERATIONAL_STALE_MS } from "@/lib/query-stale-times";
 
 export function useStoreAddons(storeId: string | null) {
   const fn = useServerFn(getMyStoreAddons);
@@ -15,7 +16,7 @@ export function useStoreAddons(storeId: string | null) {
     queryKey: ["store-addons", storeId],
     queryFn: () => fn({ data: { storeId: storeId! } }),
     enabled: Boolean(storeId),
-    staleTime: 60_000,
+    staleTime: FINANCIAL_STALE_MS,
     retry: 1,
   });
 }
@@ -26,7 +27,7 @@ export function useStoreEntitlements(storeId: string | null) {
     queryKey: ["store-entitlements", storeId],
     queryFn: () => fn({ data: { storeId: storeId! } }),
     enabled: Boolean(storeId),
-    staleTime: 30_000,
+    staleTime: OPERATIONAL_STALE_MS,
     retry: 1,
   });
 }
@@ -37,7 +38,7 @@ export function useStoreUsageSummary(storeId: string | null, periodStart?: strin
     queryKey: ["store-usage-summary", storeId, periodStart ?? "current"],
     queryFn: () => fn({ data: { storeId: storeId!, periodStart } }),
     enabled: Boolean(storeId),
-    staleTime: 30_000,
+    staleTime: OPERATIONAL_STALE_MS,
     retry: 1,
   });
 }

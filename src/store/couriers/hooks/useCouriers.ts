@@ -46,6 +46,7 @@ import { createStoreCourier } from "@/lib/courier-provisioning.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { extractCode, toFriendlyMessage } from "@/store-config/errors";
 import type { DeliveryActionResult, CourierPresenceResult } from "../courier.types";
+import { FINANCIAL_STALE_MS } from "@/lib/query-stale-times";
 
 export function useCourierList(storeId: string | null, filters: any = {}) {
   const filterKey = useMemo(() => JSON.stringify(filters), [filters]);
@@ -181,7 +182,7 @@ export function useSetStoreCourierPaymentTerms() {
 }
 
 export function useMyCourierEarnings(from: string, to: string) {
-  return useQuery({ queryKey: ["courier", "earnings", from, to], queryFn: () => fetchMyCourierEarnings(from, to), staleTime: 30000 });
+  return useQuery({ queryKey: ["courier", "earnings", from, to], queryFn: () => fetchMyCourierEarnings(from, to), staleTime: FINANCIAL_STALE_MS });
 }
 export function useStoreCourierEarnings(storeId: string | null, courierId: string | undefined, from: string, to: string, enabled = true) {
   return useQuery({ queryKey: ["couriers", "earnings", storeId, courierId, from, to], queryFn: () => fetchStoreCourierEarnings(storeId, courierId as string, from, to), enabled: enabled && !!storeId && !!courierId });

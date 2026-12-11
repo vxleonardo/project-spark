@@ -15,6 +15,7 @@ import {
 
 import { getPublicStoreReviewSummary } from "@/lib/storefront-review-summary.functions";
 import { resolveStorefrontThemeProfile } from "@/storefront/default-banners";
+import { PUBLIC_STALE_MS } from "@/lib/query-stale-times";
 
 export function StorefrontIdentityMark({
   segment,
@@ -33,7 +34,7 @@ export function StorefrontIdentityMark({
     queryKey: ["storefront", params.slug, "review-summary"],
     queryFn: () => reviewFn({ data: { slug: params.slug! } }),
     enabled: Boolean(params.slug),
-    staleTime: 60_000,
+    staleTime: PUBLIC_STALE_MS,
   });
   const summary = reviews.data;
   const showRating = Boolean(summary && summary.total > 0 && summary.averageRating > 0);

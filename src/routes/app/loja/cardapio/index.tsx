@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/catalog/PageHeader";
 import { useStoreScope } from "@/store-scope/StoreScopeProvider";
+import { FINANCIAL_STALE_MS } from "@/lib/query-stale-times";
 
 export const Route = createFileRoute("/app/loja/cardapio/")({ component: CardapioOverview });
 
@@ -50,7 +51,7 @@ function CardapioOverview() {
     queryFn: () => fetchCatalogMenuIntelligence(storeId, intelligencePeriod),
     enabled: Boolean(storeId && overview && overview.counts.products_total > 0),
     retry: false,
-    staleTime: 60_000,
+    staleTime: FINANCIAL_STALE_MS,
   });
 
   if (!overview) return null;

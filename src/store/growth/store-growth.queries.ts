@@ -12,6 +12,7 @@ import {
   type AutomationEventCode,
   type GrowthSegment,
 } from "@/lib/store-growth.functions";
+import { OPERATIONAL_STALE_MS } from "@/lib/query-stale-times";
 
 type AutomationInput = {
   storeId: string;
@@ -78,7 +79,7 @@ export function useStoreAutomationBuilderCatalog(storeId: string | null) {
     queryKey: ["store-growth", storeId, "automation-builder-catalog"],
     queryFn: () => fn({ data: { storeId: storeId! } }),
     enabled: Boolean(storeId),
-    staleTime: 30000,
+    staleTime: OPERATIONAL_STALE_MS,
   });
 }
 
