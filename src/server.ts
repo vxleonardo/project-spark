@@ -38,6 +38,33 @@ function withSecurityHeaders(response: Response): Response {
     "content-security-policy",
     "object-src 'none'; base-uri 'self'; frame-ancestors 'self' https://lovable.dev https://*.lovable.dev",
   );
+  // CSP estrita em Report-Only (Perfeicao C2/C1): NAO bloqueia nada —
+  // so coleta violacoes reais em /api/csp-report antes de um futuro
+  // endurecimento da politica vigente acima. Excecoes derivadas do
+  // codigo: Supabase (REST/Auth/Storage/Realtime https+wss), imagens
+  // do Storage + data:/blob: (previews via URL.createObjectURL),
+  // scripts/estilos inline (bootstrap do Supabase, tema e hidratacao
+  // do TanStack — migrar pra nonce e o passo seguinte ao endurecer).
+  // Fontes sao self-hosted (public/fonts), logo font-src 'self'.
+  // frame-ancestors fica de fora aqui: ja vale na politica enforced.
+  headers.set(
+    "content-security-policy-report-only",
+    [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob: https://*.supabase.co",
+      "font-src 'self'",
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+      "media-src 'self' blob: data: https://*.supabase.co",
+      "worker-src 'self' blob:",
+      "frame-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "report-uri /api/csp-report",
+    ].join("; "),
+  );
 
   return new Response(response.body, {
     status: response.status,

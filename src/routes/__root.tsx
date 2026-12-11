@@ -78,13 +78,14 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 /**
- * Fontes (F1): apenas variantes efetivamente usadas — Inter 400-800
- * (font-black/900 resolve para 800, como ja acontecia) e Barlow Condensed
- * 700/800 (600 nao tinha nenhum uso com font-condensed). O preload do CSS
- * de fontes entra no head junto do stylesheet.
+ * Fontes (F1 -> Perfeicao C2/C1): apenas variantes efetivamente usadas —
+ * Inter 400-800 (font-black/900 resolve para 800, como ja acontecia) e
+ * Barlow Condensed 700/800 (600 nao tinha nenhum uso com font-condensed).
+ * Agora self-hosted: WOFF2 subset latin em public/fonts/, declarados via
+ * @font-face em src/styles.css — sem Google Fonts no caminho critico.
+ * Preload so da Inter (fonte do corpo/LCP); a Barlow carrega sob demanda.
  */
-const FONTS_CSS_URL =
-  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@700;800&display=swap";
+const INTER_FONT_PRELOAD = "/fonts/inter-latin.woff2";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: async () => {
@@ -144,16 +145,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { rel: "stylesheet", href: comandivaCss },
         { rel: "stylesheet", href: tasteSkillCss },
         { rel: "stylesheet", href: merchantUiverseCss },
-        { rel: "preconnect", href: "https://fonts.googleapis.com" },
         {
-          rel: "preconnect",
-          href: "https://fonts.gstatic.com",
+          rel: "preload",
+          as: "font",
+          type: "font/woff2",
+          href: INTER_FONT_PRELOAD,
           crossOrigin: "anonymous",
-        },
-        { rel: "preload", as: "style", href: FONTS_CSS_URL },
-        {
-          rel: "stylesheet",
-          href: FONTS_CSS_URL,
         },
         { rel: "icon", href: "/favicon.ico", sizes: "any" },
         { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
