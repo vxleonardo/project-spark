@@ -173,7 +173,7 @@ function ProductRail({
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-brand/8">
                   {product.image_url ? (
-                    <img src={product.image_url} alt="" loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+                    <img src={product.image_url} alt="" width={400} height={300} loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
                   ) : (
                     <div className="grid size-full place-items-center text-brand"><FallbackIcon className="size-9" strokeWidth={1.7} /></div>
                   )}
@@ -595,7 +595,7 @@ function StorefrontPage() {
 
                           <div className="relative shrink-0">
                             {product.image_url ? (
-                              <img src={product.image_url} alt="" loading="lazy" decoding="async" className="size-20 rounded-2xl object-cover transition-transform duration-300 ease-out group-hover:scale-[1.025] sm:size-24" />
+                              <img src={product.image_url} alt="" width={96} height={96} loading="lazy" decoding="async" className="size-20 rounded-2xl object-cover transition-transform duration-300 ease-out group-hover:scale-[1.025] sm:size-24" />
                             ) : (
                               <div className="grid size-20 place-items-center rounded-2xl bg-brand/10 text-brand sm:size-24"><ProductFallbackIcon className="size-7 sm:size-8" strokeWidth={1.8} /></div>
                             )}
