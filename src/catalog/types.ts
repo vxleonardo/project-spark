@@ -157,6 +157,22 @@ export function formatPriceBRL(value: number): string {
   );
 }
 
+/**
+ * Máscara de dinheiro pt-BR para os campos de preço: os dígitos digitados
+ * são CENTAVOS ("3990" vira "39,90" na hora), que é como o brasileiro
+ * digita preço. Sem a máscara, o campo aceitava "3990" como R$ 3.990,00 —
+ * preço 100× maior pra quem não lia o aviso (P2-2 do E2E, Ciclo 2).
+ * Teto alinhado à validação do formulário (R$ 99.999,99).
+ */
+export function maskPriceInput(raw: string): string {
+  const digits = raw.replace(/\D/g, "").slice(0, 7);
+  if (!digits) return "";
+  return new Intl.NumberFormat("pt-BR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number(digits) / 100);
+}
+
 export function parsePriceInput(value: string): number | null {
   const cleaned = value.replace(/[^\d,.-]/g, "").replace(/\.(?=\d{3}\b)/g, "").replace(",", ".");
   if (cleaned.trim() === "") return null;

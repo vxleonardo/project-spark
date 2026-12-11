@@ -19,8 +19,18 @@ interface CatalogValue {
   isLoading: boolean;
   error: string | null;
   refresh: () => void;
-  /** Executa uma operação de escrita com tratamento de erro, conflito e recarga. */
-  run: <T>(fn: () => Promise<T>, successMessage: string) => Promise<T | null>;
+  /**
+   * Executa uma operação de escrita com tratamento de erro, conflito e
+   * recarga. `onError` recebe a mesma mensagem amigável do toast — telas
+   * críticas (ex.: criar produto) usam pra mostrar o erro FIXO no
+   * formulário, porque o toast some em segundos e a falha parecia
+   * silenciosa (P1-1 do E2E, Ciclo 2).
+   */
+  run: <T>(
+    fn: () => Promise<T>,
+    successMessage: string,
+    onError?: (message: string) => void,
+  ) => Promise<T | null>;
   pendingKey: string | null;
   setPendingKey: (key: string | null) => void;
   isBusy: boolean;
@@ -63,7 +73,7 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
   const mutation = useMutation({ mutationFn: async (fn: () => Promise<unknown>) => fn() });
 
   const run = useCallback<CatalogValue["run"]>(
-    async (fn, successMessage) => {
+    async (fn, successMessage, onError) => {
       try {
         const result = await mutation.mutateAsync(fn as () => Promise<unknown>);
         refresh();
@@ -71,7 +81,9 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
         return result as never;
       } catch (error) {
         refresh();
-        toast.error(catalogErrorMessage(error));
+        const message = catalogErrorMessage(error);
+        toast.error(message);
+        onError?.(message);
         return null;
       } finally {
         setPendingKey(null);
