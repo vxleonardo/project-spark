@@ -147,7 +147,11 @@ export const Route = createFileRoute("/loja/$slug")({
         closes: hour.closes_at.slice(0, 5),
       }));
     const businessType = isFoodSegment(segment) ? "FoodEstablishment" : "LocalBusiness";
-    const coverPreload = settings?.cover_url ? absoluteUrl(origin, settings.cover_url) : undefined;
+    // Preload usa a URL como ela é: capa real é URL assinada absoluta
+    // (Supabase, liberada no CSP); a capa padrão é caminho relativo e
+    // precisa continuar relativo — absolutizar com a origem canônica
+    // gerava preload cross-origin em preview/dev, bloqueado pelo CSP.
+    const coverPreload = settings?.cover_url || undefined;
 
     return {
       meta: [
