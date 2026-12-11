@@ -2,10 +2,17 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.111.0";
 import { z } from "npm:zod@3.24.2";
 
+// Deve permanecer IDÊNTICA a EDGE_RPC_ALLOWLIST do app
+// (src/integrations/supabase/client.server.ts): uma RPC fora de
+// qualquer uma das duas listas falha deterministicamente no servidor
+// (Ciclo 3: recomendações, enriquecimento de catálogo e avaliações
+// públicas ficaram fora e quebravam em silêncio).
+// O guardião em tools/check-storefront-ux.mjs cobra a igualdade.
 const PUBLIC_RPCS = new Set([
   "check_public_store_slug",
   "storefront_store",
   "storefront_catalog",
+  "storefront_catalog_enrichment",
   "storefront_product",
   "storefront_price",
   "storefront_price_with_promotions",
@@ -14,6 +21,10 @@ const PUBLIC_RPCS = new Set([
   "storefront_payment_methods",
   "storefront_submit_order",
   "storefront_order_tracking",
+  "storefront_product_recommendations",
+  "storefront_review_summary",
+  "get_public_order_review_state",
+  "submit_store_order_review",
 ]);
 const SIGNABLE_BUCKETS = new Set(["store-branding", "store-catalog"]);
 const MAX_BODY_BYTES = 96 * 1024;

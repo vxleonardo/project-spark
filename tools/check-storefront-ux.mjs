@@ -103,6 +103,51 @@ async function scanForWildcardCors(dir) {
 }
 await scanForWildcardCors(join(root, "src/routes/api"));
 
+// As duas allowlists de RPC pública (fachada do app × Edge) precisam ser
+// IDÊNTICAS: uma RPC fora de qualquer uma delas falha deterministicamente
+// no servidor e a superfície degrada em silêncio (Ciclo 3: recomendações
+// 503, promoções nunca aplicadas, avaliações públicas quebradas).
+function extractRpcSet(source, anchor) {
+  const start = source.indexOf(anchor);
+  if (start < 0) return null;
+  const open = source.indexOf("[", start);
+  const close = source.indexOf("]", open);
+  if (open < 0 || close < 0) return null;
+  return new Set([...source.slice(open, close).matchAll(/"([a-z0-9_]+)"/g)].map((m) => m[1]));
+}
+const clientSource = await readFile(join(root, "src/integrations/supabase/client.server.ts"), "utf8");
+const edgeSource = await readFile(join(root, "supabase/functions/pediu-backend-api/index.ts"), "utf8");
+const clientSet = extractRpcSet(clientSource, "EDGE_RPC_ALLOWLIST");
+const edgeSet = extractRpcSet(edgeSource, "PUBLIC_RPCS");
+if (!clientSet || !edgeSet) {
+  violations.push("allowlists de RPC pública não encontradas (EDGE_RPC_ALLOWLIST / PUBLIC_RPCS)");
+} else {
+  for (const name of clientSet) {
+    if (!edgeSet.has(name)) {
+      violations.push(`RPC ${name} está na allowlist do app mas NÃO na PUBLIC_RPCS da Edge pediu-backend-api`);
+    }
+  }
+  for (const name of edgeSet) {
+    if (!clientSet.has(name)) {
+      violations.push(`RPC ${name} está na PUBLIC_RPCS da Edge mas NÃO na allowlist do app (client.server.ts)`);
+    }
+  }
+  // RPCs públicas chamadas via supabaseAdmin que já quebraram por ausência
+  // nas listas — nunca podem sair de nenhuma das duas.
+  for (const required of [
+    "storefront_product_recommendations",
+    "storefront_price_with_promotions",
+    "storefront_catalog_enrichment",
+    "storefront_review_summary",
+    "get_public_order_review_state",
+    "submit_store_order_review",
+  ]) {
+    if (!clientSet.has(required) || !edgeSet.has(required)) {
+      violations.push(`RPC pública ${required} precisa estar nas DUAS allowlists (app + Edge)`);
+    }
+  }
+}
+
 if (violations.length > 0) {
   console.error("Storefront UX guard falhou:\n");
   for (const violation of violations) console.error(`- ${violation}`);
