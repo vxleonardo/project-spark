@@ -9,17 +9,28 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { BrandLogo } from "@/components/brand/BrandLogo";
-import { PricingSection } from "@/components/marketing/PricingSection";
+import { BrandLogo, BrandSymbol } from "@/components/brand/BrandLogo";
+import { formatBrlCents, PricingSection } from "@/components/marketing/PricingSection";
 import { ProductMock } from "@/components/marketing/ProductMock";
-import { listPublicPlans } from "@/lib/marketing.functions";
+import {
+  getLandingData,
+  type PublicPlan,
+  type PublicUsageBilling,
+} from "@/lib/marketing.functions";
 
 const description =
   "Venda pelo seu cardápio e organize pedidos, cozinha, entregas e clientes em um só lugar com a Comandiva.";
 
 export const Route = createFileRoute("/")({
-  loader: () => listPublicPlans(),
+  loader: () => getLandingData(),
   component: Home,
+  // Estados próprios da rota (E-03): a espera tem skeleton com a marca e
+  // uma falha do loader degrada para a landing sem números — o hero
+  // nunca é substituído pela tela global de erro.
+  pendingComponent: LandingPending,
+  pendingMs: 200,
+  pendingMinMs: 400,
+  errorComponent: LandingError,
   head: () => ({
     meta: [
       { title: "Comandiva — cardápio, pedidos, cozinha e entregas em um só lugar" },
@@ -95,12 +106,45 @@ const capabilities: Capability[] = [
   },
 ];
 
-const objections = [
-  {
-    question: "Vocês ficam com % do meu pedido?",
-    answer:
-      "Não cobramos percentual sobre a sua venda. Você começa grátis e, acima do limite do plano gratuito, a cobrança é por pedido — com o valor conhecido antes, nunca uma fatia surpresa do faturamento.",
-  },
+/*
+ * Claims comerciais derivados da config real de billing por uso
+ * (admin → private.usage_billing_config, via RPC pública do lote 0291).
+ * Nenhum número comercial é escrito à mão aqui: sem config carregada,
+ * os textos caem para genéricos verdadeiros (o modelo nunca cobra
+ * percentual sobre a venda — isso é estrutural, não um número).
+ */
+type BillingClaims = {
+  sticker: string;
+  free: string;
+  price: string;
+  objectionAnswer: string;
+};
+
+function billingClaims(billing: PublicUsageBilling | null): BillingClaims {
+  if (billing?.enabled) {
+    const price = formatBrlCents(billing.pricePerOrderCents, billing.currency);
+    return {
+      sticker: `Grátis até ${billing.freeOrdersPerMonth} pedidos/mês`,
+      free: `Grátis até ${billing.freeOrdersPerMonth} pedidos concluídos por mês`,
+      price: `Depois, ${price} por pedido excedente — sem % sobre as suas vendas`,
+      objectionAnswer: `Não cobramos percentual sobre a sua venda. Você tem ${billing.freeOrdersPerMonth} pedidos concluídos grátis por mês; acima disso, a cobrança é de ${price} por pedido excedente — valor conhecido antes, nunca uma fatia surpresa do faturamento.`,
+    };
+  }
+  return {
+    sticker: "Sem % sobre suas vendas",
+    free: "Comece grátis, sem cartão",
+    price: "Cobrança por pedido, sem % sobre as suas vendas",
+    objectionAnswer:
+      "Não cobramos percentual sobre a sua venda. A cobrança é por pedido, com o valor conhecido antes — nunca uma fatia surpresa do faturamento.",
+  };
+}
+
+function buildObjections(claims: BillingClaims) {
+  return [
+    {
+      question: "Vocês ficam com % do meu pedido?",
+      answer: claims.objectionAnswer,
+    },
   {
     question: "Preciso entender de tecnologia?",
     answer:
@@ -111,12 +155,13 @@ const objections = [
     answer:
       "Sim. Você cadastra sua equipe de entrega e acompanha cada pedido dentro do mesmo sistema, sem depender da frota de um marketplace.",
   },
-  {
-    question: "O WhatsApp automático já está liberado?",
-    answer:
-      "Ainda não como recurso geral: a automação de WhatsApp está em homologação e só é anunciada como disponível depois da validação operacional.",
-  },
-] as const;
+    {
+      question: "O WhatsApp automático já está liberado?",
+      answer:
+        "Ainda não como recurso geral: a automação de WhatsApp está em homologação e só é anunciada como disponível depois da validação operacional.",
+    },
+  ] as const;
+}
 
 const faqs = [
   {
@@ -149,7 +194,46 @@ const navItems = [
 ] as const;
 
 function Home() {
-  const plans = Route.useLoaderData();
+  const data = Route.useLoaderData();
+  return <LandingContent plans={data.plans} usageBilling={data.usageBilling} />;
+}
+
+function LandingPending() {
+  return (
+    <div className="min-h-dvh bg-[#F4F4F4] text-[#171216]" aria-busy="true">
+      <header className="fixed inset-x-0 top-3 z-50 px-3 sm:top-4 sm:px-6">
+        <div className="mx-auto flex max-w-[1240px] items-center rounded-full border border-[#171216] bg-white/92 py-2.5 pl-5 pr-2.5 backdrop-blur-xl">
+          <BrandLogo lockup="horizontal" className="h-8 w-auto" />
+        </div>
+      </header>
+      <main className="px-4 pb-24 pt-32 sm:px-6 sm:pt-40 lg:px-8">
+        <div className="mx-auto max-w-[1240px] animate-pulse text-center">
+          <div className="mx-auto h-8 w-56 rounded-full bg-[#171216]/10" />
+          <div className="mx-auto mt-10 h-24 max-w-3xl rounded-3xl bg-[#171216]/10 sm:h-40" />
+          <div className="mx-auto mt-10 h-14 w-72 rounded-full bg-[#FF4D00]/30" />
+          <div className="mx-auto mt-16 h-64 max-w-3xl rounded-[2rem] bg-[#171216]/8 sm:mt-20" />
+          <p className="mt-10 text-sm font-semibold text-[#171216]/50">Carregando a Comandiva…</p>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function LandingError() {
+  // Falha parcial (planos/config): a landing inteira continua de pé,
+  // só sem os números ao vivo — o hero nunca vira tela de erro.
+  return <LandingContent plans={[]} usageBilling={null} />;
+}
+
+function LandingContent({
+  plans,
+  usageBilling,
+}: {
+  plans: PublicPlan[];
+  usageBilling: PublicUsageBilling | null;
+}) {
+  const claims = billingClaims(usageBilling);
+  const objections = buildObjections(claims);
 
   return (
     <div className="min-h-dvh bg-[#F4F4F4] text-[#171216] selection:bg-[#FF4D00]/25">
@@ -157,7 +241,10 @@ function Home() {
       <header className="fixed inset-x-0 top-3 z-50 px-3 sm:top-4 sm:px-6">
         <div className="mx-auto flex max-w-[1240px] items-center gap-3 rounded-full border border-[#171216] bg-white/92 py-2.5 pl-5 pr-2.5 backdrop-blur-xl">
           <Link to="/" aria-label="Comandiva — início" className="shrink-0">
-            <BrandLogo lockup="horizontal" className="h-8 w-auto" />
+            {/* No mobile a pílula usa só o símbolo: símbolo + Entrar + CTA
+                compacto cabem sem estourar (a lockup completa media ~190px). */}
+            <BrandSymbol className="size-8 sm:hidden" />
+            <BrandLogo lockup="horizontal" className="hidden h-8 w-auto sm:block" />
           </Link>
 
           <nav className="mx-auto hidden items-center gap-1 lg:flex" aria-label="Navegação principal">
@@ -176,12 +263,16 @@ function Home() {
             <Link
               to="/entrar/loja"
               search={{ retorno: undefined }}
-              className="hidden min-h-10 items-center rounded-full px-3.5 text-sm font-bold text-[#171216] transition hover:bg-[#F4F4F4] sm:inline-flex"
+              className="inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-2.5 text-sm font-bold text-[#171216] transition hover:bg-[#F4F4F4] sm:px-3.5"
             >
               Entrar
             </Link>
-            <Link to="/criar-loja" className={`${ctaClass} min-h-10 px-4 sm:min-h-11 sm:px-5`}>
-              Criar meu cardápio grátis
+            <Link
+              to="/criar-loja"
+              className={`${ctaClass} min-h-10 whitespace-nowrap px-3.5 sm:min-h-11 sm:px-5`}
+            >
+              <span className="sm:hidden">Criar grátis</span>
+              <span className="hidden sm:inline">Criar meu cardápio grátis</span>
             </Link>
           </div>
         </div>
@@ -189,7 +280,11 @@ function Home() {
 
       <main>
         {/* Hero: manchete-pôster, um CTA, o produto real logo abaixo. */}
-        <section id="produto" className="px-4 pb-24 pt-32 sm:px-6 sm:pt-40 lg:px-8">
+        {/* overflow-x-clip aqui é a trava da SEÇÃO: os círculos decorativos
+            absolutos de #produto::before/::after (taste-skill-polish.css,
+            right:-8rem) são o elemento que estourava a largura da página;
+            recortados na caixa da seção, o desenho visível não muda. */}
+        <section id="produto" className="relative overflow-x-clip px-4 pb-24 pt-32 sm:px-6 sm:pt-40 lg:px-8">
           <div className="mx-auto max-w-[1240px] text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#171216] bg-white px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#171216]">
               <Store className="size-3.5" /> Cardápio digital próprio
@@ -209,13 +304,10 @@ function Home() {
               </Link>
               <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm font-medium text-[#171216]/60">
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="size-4 text-[#171216]" /> Comece grátis
+                  <Check className="size-4 text-[#171216]" /> {claims.free}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="size-4 text-[#171216]" /> Sem cartão no plano gratuito
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="size-4 text-[#171216]" /> Sem comissão por pedido
+                  <Check className="size-4 text-[#171216]" /> {claims.price}
                 </span>
               </p>
             </div>
@@ -223,10 +315,10 @@ function Home() {
             {/* O produto real, centralizado — com os stickers que carregam os números. */}
             <div className="relative mx-auto mt-16 max-w-3xl sm:mt-20">
               <div
-                className="absolute -top-5 left-2 z-10 -rotate-6 rounded-xl border border-[#171216] bg-[#FF4D00] px-3.5 py-2 font-condensed text-lg font-bold uppercase leading-none tracking-wide text-[#171216] sm:-left-6 sm:text-xl"
+                className="absolute -top-5 left-2 z-10 -rotate-6 rounded-xl border border-[#171216] bg-[#FF4D00] px-3.5 py-2 font-condensed text-lg font-bold uppercase leading-none tracking-wide text-[#171216] sm:left-0 sm:text-xl lg:-left-6"
                 aria-hidden="true"
               >
-                0% de comissão
+                {claims.sticker}
               </div>
               <div
                 className="absolute -bottom-4 right-2 z-10 rotate-3 rounded-xl border border-[#171216] bg-white px-3.5 py-2 font-condensed text-lg font-bold uppercase leading-none tracking-wide text-[#171216] sm:-right-4 sm:text-xl"
@@ -317,7 +409,7 @@ function Home() {
           </div>
         </section>
 
-        <PricingSection plans={plans} />
+        <PricingSection plans={plans} usageBilling={usageBilling} />
 
         {/* Objeções como manchetes: a pergunta do lojista é o título. */}
         <section className="px-4 py-24 sm:px-6 lg:px-8">
