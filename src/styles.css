@@ -589,6 +589,19 @@
   transform: none;
 }
 
+/* --- virtualização por CSS do catálogo da vitrine (Ciclo 2 · P2) ---
+   Aplicada às LINHAS de produto (não às seções): o navegador pula
+   renderização/pintura do que está fora da tela e usa o tamanho
+   intrínseco estimado (depois o real, via `auto`) para manter a barra
+   de rolagem estável — sem JS, sem observador por item e sem
+   will-change permanente. Nas seções ela foi testada e REMOVIDA: a
+   altura real varia com o nº de itens, a estimativa errada fazia a
+   âncora de categoria parar antes do alvo (medido em prints locais). */
+@utility catalog-defer-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 7.5rem;
+}
+
 /* --- brilho de carregamento (skeletons) --- */
 @utility shimmer {
   position: relative;
