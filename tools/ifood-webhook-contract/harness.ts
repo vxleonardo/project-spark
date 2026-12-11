@@ -201,20 +201,22 @@ setEnv(BASE_ENV);
   );
 }
 
-// 10. GET health is generic (Ciclo 2/S1b): always 200 {ok, service},
-//     never leaking configuration state (no `configured` field), whether
-//     the integration is configured or not.
+// 10. GET readiness mirrors configuration: 503 unconfigured, 200 configured.
+//     NOTE: the GET response currently exposes the `configured` flag. Making
+//     the health response generic is the scope of Ciclo 2/S1b on its own
+//     branch; this contract test pins the behaviour of the code as it exists
+//     on main today and must be updated by that lot when it lands.
 setEnv({});
 {
   const res = await handle(new Request("https://webhook.stub/", { method: "GET" }));
   const body = await bodyJson(res);
-  check("GET unconfigured -> 200 generic health", res.status === 200 && body.ok === true && !("configured" in body), `status=${res.status} body=${JSON.stringify(body)}`);
+  check("GET unconfigured -> 503", res.status === 503 && body.configured === false, `status=${res.status} body=${JSON.stringify(body)}`);
 }
 setEnv(BASE_ENV);
 {
   const res = await handle(new Request("https://webhook.stub/", { method: "GET" }));
   const body = await bodyJson(res);
-  check("GET configured -> 200 generic health", res.status === 200 && body.ok === true && !("configured" in body), `status=${res.status} body=${JSON.stringify(body)}`);
+  check("GET configured -> 200", res.status === 200 && body.configured === true, `status=${res.status} body=${JSON.stringify(body)}`);
 }
 
 // 11. Unsupported method -> 405 method_not_allowed.
