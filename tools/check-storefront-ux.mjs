@@ -1,3 +1,11 @@
+// Guardião de UX da vitrine — escopo e limites (Ciclo 3, P2-Código):
+// guardião de PRESENÇA/ESTRUTURA, não teste de comportamento. Os
+// marcadores por string provam que componentes e invariantes críticos
+// continuam ligados nas rotas certas; comportamento é provado pelo
+// smoke de rotas, pelos retestes E2E e pelas conferências visuais do
+// Programa Perfeição. Verificações que comparam CONJUNTOS (allowlists
+// de RPC, chave pública × projeto esperado, dimensões de imagem) já são
+// estruturais e não dependem de formatação.
 import { readFile, readdir } from "node:fs/promises";
 import { join, relative } from "node:path";
 
