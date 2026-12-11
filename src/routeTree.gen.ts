@@ -29,6 +29,7 @@ import { Route as AdminOperacaoRouteImport } from './routes/admin/operacao'
 import { Route as AdminPreviewsRouteImport } from './routes/admin/previews'
 import { Route as AdminServicosRouteImport } from './routes/admin/servicos'
 import { Route as AdminSuporteRouteImport } from './routes/admin/suporte'
+import { Route as ApiCspReportRouteImport } from './routes/api/csp-report'
 import { Route as AppEntregadorRouteImport } from './routes/app/entregador'
 import { Route as AppLojaRouteImport } from './routes/app/loja'
 import { Route as EntrarAdminRouteImport } from './routes/entrar/admin'
@@ -191,6 +192,11 @@ const AdminSuporteRoute = AdminSuporteRouteImport.update({
   id: '/suporte',
   path: '/suporte',
   getParentRoute: () => AdminRoute,
+} as any)
+const ApiCspReportRoute = ApiCspReportRouteImport.update({
+  id: '/api/csp-report',
+  path: '/api/csp-report',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AppEntregadorRoute = AppEntregadorRouteImport.update({
   id: '/app/entregador',
@@ -541,6 +547,7 @@ export interface FileRoutesByFullPath {
   '/admin/previews': typeof AdminPreviewsRoute
   '/admin/servicos': typeof AdminServicosRoute
   '/admin/suporte': typeof AdminSuporteRoute
+  '/api/csp-report': typeof ApiCspReportRoute
   '/app/entregador': typeof AppEntregadorRouteWithChildren
   '/app/loja': typeof AppLojaRouteWithChildren
   '/entrar/admin': typeof EntrarAdminRoute
@@ -622,6 +629,7 @@ export interface FileRoutesByTo {
   '/admin/previews': typeof AdminPreviewsRoute
   '/admin/servicos': typeof AdminServicosRoute
   '/admin/suporte': typeof AdminSuporteRoute
+  '/api/csp-report': typeof ApiCspReportRoute
   '/entrar/admin': typeof EntrarAdminRoute
   '/entrar/entregador': typeof EntrarEntregadorRoute
   '/entrar/loja': typeof EntrarLojaRoute
@@ -702,6 +710,7 @@ export interface FileRoutesById {
   '/admin/previews': typeof AdminPreviewsRoute
   '/admin/servicos': typeof AdminServicosRoute
   '/admin/suporte': typeof AdminSuporteRoute
+  '/api/csp-report': typeof ApiCspReportRoute
   '/app/entregador': typeof AppEntregadorRouteWithChildren
   '/app/loja': typeof AppLojaRouteWithChildren
   '/entrar/admin': typeof EntrarAdminRoute
@@ -787,6 +796,7 @@ export interface FileRouteTypes {
     | '/admin/previews'
     | '/admin/servicos'
     | '/admin/suporte'
+    | '/api/csp-report'
     | '/app/entregador'
     | '/app/loja'
     | '/entrar/admin'
@@ -868,6 +878,7 @@ export interface FileRouteTypes {
     | '/admin/previews'
     | '/admin/servicos'
     | '/admin/suporte'
+    | '/api/csp-report'
     | '/entrar/admin'
     | '/entrar/entregador'
     | '/entrar/loja'
@@ -947,6 +958,7 @@ export interface FileRouteTypes {
     | '/admin/previews'
     | '/admin/servicos'
     | '/admin/suporte'
+    | '/api/csp-report'
     | '/app/entregador'
     | '/app/loja'
     | '/entrar/admin'
@@ -1020,6 +1032,7 @@ export interface RootRouteChildren {
   SemAcessoRoute: typeof SemAcessoRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TrocarSenhaInicialRoute: typeof TrocarSenhaInicialRoute
+  ApiCspReportRoute: typeof ApiCspReportRoute
   AppEntregadorRoute: typeof AppEntregadorRouteWithChildren
   AppLojaRoute: typeof AppLojaRouteWithChildren
   EntrarAdminRoute: typeof EntrarAdminRoute
@@ -1173,6 +1186,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/suporte'
       preLoaderRoute: typeof AdminSuporteRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/api/csp-report': {
+      id: '/api/csp-report'
+      path: '/api/csp-report'
+      fullPath: '/api/csp-report'
+      preLoaderRoute: typeof ApiCspReportRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/app/entregador': {
       id: '/app/entregador'
@@ -1802,6 +1822,7 @@ const rootRouteChildren: RootRouteChildren = {
   SemAcessoRoute: SemAcessoRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TrocarSenhaInicialRoute: TrocarSenhaInicialRoute,
+  ApiCspReportRoute: ApiCspReportRoute,
   AppEntregadorRoute: AppEntregadorRouteWithChildren,
   AppLojaRoute: AppLojaRouteWithChildren,
   EntrarAdminRoute: EntrarAdminRoute,
