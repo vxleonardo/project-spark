@@ -23,6 +23,10 @@ const KIND_COPY: Record<ErrorKind, { title: string; description: string; icon: t
  * tentar de novo. Nunca deixamos a tela em branco quando algo falha.
  *
  * `kind` diferencia falha de rede (mensagem específica) de falha inesperada.
+ *
+ * SEM a classe `reveal`: ela mantém opacity 0 até um IntersectionObserver
+ * marcar `data-revealed` — e telas de erro não têm observador. Foi assim que
+ * a vitrine virou "tela branca": o erro renderizava, mas invisível.
  */
 export function ErrorState({
   kind = "unexpected",
@@ -48,7 +52,7 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        "reveal flex flex-col items-center justify-center gap-3 rounded-xl border border-danger/30 bg-danger-soft px-6 py-10 text-center",
+        "flex flex-col items-center justify-center gap-3 rounded-xl border border-danger/30 bg-danger-soft px-6 py-10 text-center",
         className,
       )}
     >

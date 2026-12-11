@@ -1,20 +1,37 @@
 /**
  * Acesso do navegador ao checkout público.
  * As leituras e a criação do pedido usam diretamente o Edge do Supabase externo;
- * o Stripe já possui Edge próprio no mesmo projeto.
+ * o Stripe já possui Edge próprio no mesmo projeto, chamado pelo cliente
+ * Supabase configurado (`functions.invoke`) — nunca por URL montada à mão,
+ * para o checkout acompanhar a configuração pública do restante do storefront.
  */
+import { supabase } from "@/integrations/supabase/client";
 import { clearCart } from "@/storefront/cart/cart.storage";
 import { paymentMethodsForBrowser, submitOrderForBrowser } from "@/storefront/public-commerce";
 import { rotateIdempotencyKey, saveReceipt } from "./checkout.storage";
-import type { CheckoutSubmitResult, PublicPaymentMethod } from "./checkout.types";
+import type { CheckoutSubmitResult, PublicOrderReceipt, PublicPaymentMethod } from "./checkout.types";
 
 const TIMEOUT_MS = 20_000;
-const STRIPE_ORDER_CHECKOUT_URL =
-  "https://tyoaawucsqmhvyibqmik.supabase.co/functions/v1/comandiva-stripe-order-checkout";
+const STRIPE_ORDER_CHECKOUT_FUNCTION = "comandiva-stripe-order-checkout";
 
 export class CheckoutError extends Error {
   constructor(public readonly code: string) {
     super(code);
+  }
+}
+
+/**
+ * O pedido JÁ foi criado no servidor, mas a abertura do pagamento online
+ * falhou. Nunca é uma falha do pedido: a tela deve dizer que o pedido existe,
+ * que o pagamento ficou pendente e oferecer tentar o pagamento de novo —
+ * sem criar outro pedido.
+ */
+export class OrderCreatedPaymentPendingError extends CheckoutError {
+  constructor(
+    public readonly order: PublicOrderReceipt,
+    public readonly paymentLabel: string,
+  ) {
+    super("payment_pending");
   }
 }
 
@@ -112,11 +129,8 @@ export async function postOrder(slug: string, body: SubmitOrderBody): Promise<Ch
       const online = selected?.kind === "stripe_online" || selected?.processingMode === "online";
 
       if (online && selected) {
-        const stripe = await createStripeOrderCheckout({
-          slug,
-          orderId: payload.order.id,
-          trackingToken: payload.order.trackingToken,
-        });
+        // O pedido já existe: recibo, idempotência e carrinho são resolvidos
+        // ANTES de abrir o pagamento. Se o pagamento falhar, nada se perde.
         saveReceipt(slug, {
           schemaVersion: 1,
           slug,
@@ -130,6 +144,17 @@ export async function postOrder(slug: string, body: SubmitOrderBody): Promise<Ch
         });
         rotateIdempotencyKey(slug);
         clearCart(slug);
+
+        let stripe: { checkoutUrl: string };
+        try {
+          stripe = await createStripeOrderCheckout({
+            slug,
+            orderId: payload.order.id,
+            trackingToken: payload.order.trackingToken,
+          });
+        } catch {
+          throw new OrderCreatedPaymentPendingError(payload.order, selected.displayName);
+        }
         window.location.assign(stripe.checkoutUrl);
         await new Promise<never>(() => undefined);
       }
@@ -137,6 +162,39 @@ export async function postOrder(slug: string, body: SubmitOrderBody): Promise<Ch
 
     return payload;
   });
+}
+
+type StripeEdgePayload = {
+  ok?: boolean;
+  checkoutUrl?: string;
+  payment?: StripeOrderPaymentStatus;
+  error?: string;
+};
+
+/** Chama a Edge do Stripe pelo cliente Supabase configurado (sem URL literal). */
+async function invokeStripeOrderCheckout(
+  payload: Record<string, unknown>,
+  signal: AbortSignal,
+  fallbackCode: string,
+): Promise<StripeEdgePayload> {
+  const { data, error } = await supabase.functions.invoke(STRIPE_ORDER_CHECKOUT_FUNCTION, {
+    body: payload,
+    signal,
+  });
+  if (error) {
+    let code = fallbackCode;
+    try {
+      const context = (error as { context?: Response }).context;
+      const body = context ? ((await context.clone().json().catch(() => null)) as { error?: string } | null) : null;
+      if (body?.error) code = body.error;
+    } catch {
+      // Sem corpo legível: mantém o código genérico desta operação.
+    }
+    throw new CheckoutError(code);
+  }
+  const result = (data ?? null) as StripeEdgePayload | null;
+  if (!result?.ok) throw new CheckoutError(result?.error ?? fallbackCode);
+  return result;
 }
 
 export async function createStripeOrderCheckout(input: {
@@ -148,20 +206,12 @@ export async function createStripeOrderCheckout(input: {
     throw new CheckoutError("offline");
   }
   return withTimeout(async (signal) => {
-    const response = await fetch(STRIPE_ORDER_CHECKOUT_URL, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action: "create_checkout", ...input }),
+    const payload = await invokeStripeOrderCheckout(
+      { action: "create_checkout", ...input },
       signal,
-    });
-    const payload = (await response.json().catch(() => null)) as {
-      ok?: boolean;
-      checkoutUrl?: string;
-      error?: string;
-    } | null;
-    if (!response.ok || !payload?.ok || !payload.checkoutUrl) {
-      throw new CheckoutError(payload?.error ?? "stripe_checkout_failed");
-    }
+      "stripe_checkout_failed",
+    );
+    if (!payload.checkoutUrl) throw new CheckoutError("stripe_checkout_failed");
     return { checkoutUrl: payload.checkoutUrl };
   });
 }
@@ -179,20 +229,12 @@ export async function fetchStripeOrderPaymentStatus(input: {
   trackingToken: string;
 }): Promise<StripeOrderPaymentStatus> {
   return withTimeout(async (signal) => {
-    const response = await fetch(STRIPE_ORDER_CHECKOUT_URL, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action: "status", ...input }),
+    const payload = await invokeStripeOrderCheckout(
+      { action: "status", ...input },
       signal,
-    });
-    const payload = (await response.json().catch(() => null)) as {
-      ok?: boolean;
-      payment?: StripeOrderPaymentStatus;
-      error?: string;
-    } | null;
-    if (!response.ok || !payload?.ok || !payload.payment) {
-      throw new CheckoutError(payload?.error ?? "stripe_status_failed");
-    }
+      "stripe_status_failed",
+    );
+    if (!payload.payment) throw new CheckoutError("stripe_status_failed");
     return payload.payment;
   });
 }

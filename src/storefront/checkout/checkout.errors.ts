@@ -17,6 +17,8 @@ export const CHECKOUT_MESSAGES = {
   cartTooLarge: "Seu carrinho tem itens demais. Remova alguns para continuar.",
   lineUnavailable: "Um item mudou de disponibilidade. Volte ao carrinho e revise.",
   conflict: "Este envio já foi feito com dados diferentes. Recarregue o carrinho e tente de novo.",
+  paymentPending:
+    "Seu pedido foi criado, mas o pagamento ficou pendente. Tente pagar de novo, sem refazer o pedido.",
   addressInvalid: "Confirme o endereço de entrega antes de enviar.",
 } as const;
 
@@ -48,6 +50,8 @@ export function messageForCheckoutError(code: string): string {
       return CHECKOUT_MESSAGES.lineUnavailable;
     case "idempotency_conflict":
       return CHECKOUT_MESSAGES.conflict;
+    case "payment_pending":
+      return CHECKOUT_MESSAGES.paymentPending;
     case "address_invalid":
       return CHECKOUT_MESSAGES.addressInvalid;
     default:
