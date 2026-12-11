@@ -44,7 +44,7 @@ export function ConnectivityChip({ isOnline }: { isOnline: boolean }) {
   return (
     <div
       className={cn(
-        "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase",
+        "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold uppercase",
         isOnline ? "bg-surface-muted text-muted-foreground" : "bg-danger-soft text-danger-foreground",
       )}
     >

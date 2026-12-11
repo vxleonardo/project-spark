@@ -199,7 +199,7 @@ function DeliveryDetail() {
         <div className="mx-auto flex max-w-lg items-center gap-3">
           <Button variant="ghost" size="icon" asChild><Link to="/app/entregador"><ChevronLeft className="h-6 w-6" /></Link></Button>
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-black uppercase tracking-[.16em] text-muted-foreground">Missão atual</p>
+            <p className="text-xs font-black uppercase tracking-[.05em] text-muted-foreground">Missão atual</p>
             <h1 className="truncate font-display text-xl font-black">Pedido #{delivery.orderNumber}</h1>
           </div>
           <Badge className={cn("h-9 gap-1.5 px-3 text-xs font-black uppercase", context.vehicle === "carro" ? "bg-warning text-warning-foreground" : "bg-brand text-brand-foreground")}>
@@ -213,8 +213,8 @@ function DeliveryDetail() {
           <CardContent className="p-0">
             <div className={cn("px-4 py-4 text-white", returning ? "bg-warning text-warning-foreground" : "bg-brand text-brand-foreground")}>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-black uppercase tracking-[.14em]">{mission.step}</span>
-                <span className="rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-black uppercase">{DELIVERY_STATUS_LABEL[status] || status}</span>
+                <span className="text-sm font-black uppercase tracking-[.04em]">{mission.step}</span>
+                <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-black uppercase">{DELIVERY_STATUS_LABEL[status] || status}</span>
               </div>
               <h2 className="mt-2 text-2xl font-black">{mission.title}</h2>
               <p className="mt-1 text-sm opacity-85">{mission.description}</p>
@@ -226,7 +226,7 @@ function DeliveryDetail() {
           <Card className="border-2 border-warning/40 bg-warning-soft/50 shadow-md">
             <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><RotateCcw className="h-5 w-5 text-warning" /> Retorno obrigatório</CardTitle></CardHeader>
             <CardContent className="space-y-4">
-              <div><p className="text-xs font-black uppercase text-muted-foreground">Motivo</p><p className="mt-1 font-bold">{DELIVERY_RETURN_REASON_LABEL[delivery.returnReasonCode || ""] || delivery.returnReasonCode || "Não informado"}</p>{delivery.returnNote ? <p className="mt-1 text-sm text-muted-foreground">{delivery.returnNote}</p> : null}</div>
+              <div><p className="text-sm font-black uppercase text-muted-foreground">Motivo</p><p className="mt-1 font-bold">{DELIVERY_RETURN_REASON_LABEL[delivery.returnReasonCode || ""] || delivery.returnReasonCode || "Não informado"}</p>{delivery.returnNote ? <p className="mt-1 text-sm text-muted-foreground">{delivery.returnNote}</p> : null}</div>
               <p className="rounded-xl border border-warning/25 bg-background/70 p-3 text-sm font-semibold">Não finalize como entregue. Leve o pedido de volta para <strong>{context.storeName}</strong> e confirme a devolução somente quando chegar.</p>
               <Button variant="brand" className="h-14 w-full font-black" asChild><a href={directionsUrl(pickupAddress)} target="_blank" rel="noreferrer"><Navigation className="mr-2 h-5 w-5" /> ROTA DE VOLTA PARA A LOJA</a></Button>
             </CardContent>
@@ -242,7 +242,7 @@ function DeliveryDetail() {
 
         <Card className={cn("border-2", pickupPhase || returning ? "border-brand shadow-md" : "border-border opacity-70")}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="flex items-center gap-2 text-xs font-black uppercase tracking-[.12em] text-muted-foreground"><Store className="h-4 w-4" /> Loja</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-sm font-black uppercase tracking-[.04em] text-muted-foreground"><Store className="h-4 w-4" /> Loja</CardTitle>
             {!pickupPhase && !returning ? <CheckCircle2 className="h-5 w-5 text-success" /> : <CircleDot className="h-5 w-5 text-brand" />}
           </CardHeader>
           <CardContent className="space-y-4">
@@ -256,13 +256,13 @@ function DeliveryDetail() {
 
         {!returning ? (
           <Card className={cn("border-2", status === "em_rota" ? "border-brand shadow-md" : "border-border", !customerPhase && "opacity-60")}>
-            <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-xs font-black uppercase tracking-[.12em] text-muted-foreground"><VehicleIcon className="h-4 w-4" /> Cliente</CardTitle></CardHeader>
+            <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-sm font-black uppercase tracking-[.04em] text-muted-foreground"><VehicleIcon className="h-4 w-4" /> Cliente</CardTitle></CardHeader>
             <CardContent className="space-y-4">
               {delivery.customer ? (
                 <>
                   <div><p className="text-xl font-black">{delivery.customer.firstName}</p><p className="mt-1 text-base font-bold leading-5">{delivery.customer.street}, {delivery.customer.number}</p>{delivery.customer.complement ? <p className="mt-1 text-sm text-muted-foreground">Complemento: {delivery.customer.complement}</p> : null}<p className="text-sm text-muted-foreground">{delivery.customer.neighborhood}</p></div>
                   {delivery.customer.reference ? <div className="flex items-start gap-2 rounded-xl border border-warning/25 bg-warning-soft p-3 text-sm"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" /><div><p className="font-black">Referência</p><p className="text-muted-foreground">{delivery.customer.reference}</p></div></div> : null}
-                  {delivery.customer.notes ? <div className="rounded-xl border border-border bg-surface-muted p-3"><p className="text-[10px] font-black uppercase tracking-[.12em] text-muted-foreground">Observação</p><p className="mt-1 text-sm font-medium">{delivery.customer.notes}</p></div> : null}
+                  {delivery.customer.notes ? <div className="rounded-xl border border-border bg-surface-muted p-3"><p className="text-xs font-black uppercase tracking-[.04em] text-muted-foreground">Observação</p><p className="mt-1 text-sm font-medium">{delivery.customer.notes}</p></div> : null}
                   {route ? <div className="rounded-xl border border-border bg-surface-muted p-3"><div className="flex items-center gap-5 text-sm font-black"><span className="flex items-center gap-1.5"><RouteIcon className="h-4 w-4" />{formatRouteDistance(route.distanceMeters)}</span><span className="flex items-center gap-1.5"><Clock3 className="h-4 w-4" />{formatRouteDuration(route.durationSeconds)}</span></div><p className="mt-1 text-xs text-muted-foreground">{routeQualityLabel(route)} · estimativa de deslocamento</p></div> : null}
                   <div className="grid grid-cols-2 gap-2"><Button variant="outline" className="h-12 font-bold" asChild><a href={`tel:${delivery.customer.phone}`}><Phone className="mr-2 h-4 w-4" /> Ligar</a></Button><Button variant="brand" className="h-12 font-black" asChild><a href={directionsUrl(customerAddress)} target="_blank" rel="noreferrer"><Navigation className="mr-2 h-4 w-4" /> Google Maps</a></Button></div>
                 </>
@@ -274,9 +274,9 @@ function DeliveryDetail() {
         {!returning ? (
           <Card className={cn(paymentAttention && "border-warning/40 bg-warning-soft/40")}>
             <CardContent className="space-y-3 p-4">
-              <div className="flex items-center justify-between gap-3"><p className="flex items-center gap-2 text-xs font-black uppercase tracking-[.12em] text-muted-foreground"><CreditCard className="h-4 w-4" /> Pagamento</p><span className="text-lg font-black">{money.format(delivery.payment?.orderAmount || 0)}</span></div>
-              <div className="grid grid-cols-2 gap-3 rounded-xl bg-background/70 p-3"><div><p className="text-[10px] font-bold uppercase text-muted-foreground">Forma</p><p className="mt-1 text-sm font-black">{delivery.payment?.method || "Não informado"}</p></div><div><p className="text-[10px] font-bold uppercase text-muted-foreground">Troco</p><p className="mt-1 text-sm font-black">{delivery.payment?.needsChange ? `Para ${money.format(delivery.payment.changeFor || 0)}` : "Não precisa"}</p></div></div>
-              {delivery.payment?.instructions ? <div className="rounded-xl border border-warning/30 bg-warning-soft p-3"><p className="text-[10px] font-black uppercase text-warning">Atenção no pagamento</p><p className="mt-1 text-sm font-bold">{delivery.payment.instructions}</p></div> : null}
+              <div className="flex items-center justify-between gap-3"><p className="flex items-center gap-2 text-sm font-black uppercase tracking-[.04em] text-muted-foreground"><CreditCard className="h-4 w-4" /> Pagamento</p><span className="text-lg font-black">{money.format(delivery.payment?.orderAmount || 0)}</span></div>
+              <div className="grid grid-cols-2 gap-3 rounded-xl bg-background/70 p-3"><div><p className="text-xs font-bold uppercase text-muted-foreground">Forma</p><p className="mt-1 text-sm font-black">{delivery.payment?.method || "Não informado"}</p></div><div><p className="text-xs font-bold uppercase text-muted-foreground">Troco</p><p className="mt-1 text-sm font-black">{delivery.payment?.needsChange ? `Para ${money.format(delivery.payment.changeFor || 0)}` : "Não precisa"}</p></div></div>
+              {delivery.payment?.instructions ? <div className="rounded-xl border border-warning/30 bg-warning-soft p-3"><p className="text-xs font-black uppercase text-warning">Atenção no pagamento</p><p className="mt-1 text-sm font-bold">{delivery.payment.instructions}</p></div> : null}
             </CardContent>
           </Card>
         ) : null}

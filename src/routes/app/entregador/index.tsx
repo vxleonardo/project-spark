@@ -120,7 +120,7 @@ function CourierDashboard() {
     <main className="mx-auto max-w-lg space-y-4 p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-black uppercase tracking-[.12em] text-muted-foreground">Hoje</p>
+          <p className="text-sm font-black uppercase tracking-[.04em] text-muted-foreground">Hoje</p>
           <p className="mt-1 text-sm text-muted-foreground">Acompanhe sua disponibilidade e a próxima entrega.</p>
         </div>
         <Button variant="ghost" size="icon" aria-label="Atualizar operação" onClick={() => void refetch()} disabled={isRefetching}>
@@ -159,7 +159,7 @@ function CourierDashboard() {
           </div>
           <div className="space-y-4 p-4">
             <div><p className="text-xs font-bold uppercase text-muted-foreground">Coleta</p><p className="mt-1 text-xl font-black">{context?.storeName}</p></div>
-            <div className="flex items-center gap-2 rounded-xl bg-background/70 p-3"><MapPin className="size-5 text-brand" /><div><p className="text-[10px] font-bold uppercase text-muted-foreground">Destino</p><p className="font-bold">{offer.neighborhood || "Endereço disponível após aceitar"}</p></div></div>
+            <div className="flex items-center gap-2 rounded-xl bg-background/70 p-3"><MapPin className="size-5 text-brand" /><div><p className="text-xs font-bold uppercase text-muted-foreground">Destino</p><p className="font-bold">{offer.neighborhood || "Endereço disponível após aceitar"}</p></div></div>
             <div className="grid grid-cols-2 gap-3"><Button variant="outline" className="h-14 font-black" onClick={() => { setDeclineReason(""); setDeclineCode("other"); setDeclineTarget(offer); }} disabled={accept.isPending || decline.isPending}>Recusar</Button><Button variant="brand" className="h-14 font-black" onClick={() => handleAccept(offer)} disabled={accept.isPending || decline.isPending}>Aceitar corrida</Button></div>
           </div>
         </section>
@@ -167,7 +167,7 @@ function CourierDashboard() {
 
       {actives.length > 0 ? (
         <div className="space-y-3">
-          <p className="text-xs font-black uppercase tracking-[.12em] text-muted-foreground">
+          <p className="text-sm font-black uppercase tracking-[.04em] text-muted-foreground">
             {actives.length === 1 ? "Entrega em andamento" : `${actives.length} entregas em andamento`}
           </p>
           {actives.map((active) => {
@@ -177,7 +177,7 @@ function CourierDashboard() {
                 <div className="p-5">
                   <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Pedido</p><p className="mt-1 text-3xl font-black text-brand">#{active.orderNumber}</p></div><Badge variant="outline" className="border-brand/25 bg-brand-soft font-bold">{active.status.replaceAll("_", " ")}</Badge></div>
                   <div className="mt-5 rounded-2xl bg-brand-soft p-4"><p className="font-display text-lg font-black">{mission.title}</p><p className="mt-1 text-sm text-muted-foreground">{mission.next}</p></div>
-                  <div className="mt-4 grid grid-cols-2 gap-3 text-sm"><div className="rounded-xl border border-border p-3"><p className="text-[10px] font-bold uppercase text-muted-foreground">Destino</p><p className="mt-1 font-bold">{active.customer?.neighborhood || active.neighborhood || "Ver endereço"}</p></div><div className="rounded-xl border border-border p-3"><p className="text-[10px] font-bold uppercase text-muted-foreground">Aceita há</p><p className="mt-1 flex items-center gap-1 font-bold"><Clock3 className="size-4" /> {relativeTime(active.assignedAt)}</p></div></div>
+                  <div className="mt-4 grid grid-cols-2 gap-3 text-sm"><div className="rounded-xl border border-border p-3"><p className="text-xs font-bold uppercase text-muted-foreground">Destino</p><p className="mt-1 font-bold">{active.customer?.neighborhood || active.neighborhood || "Ver endereço"}</p></div><div className="rounded-xl border border-border p-3"><p className="text-xs font-bold uppercase text-muted-foreground">Aceita há</p><p className="mt-1 flex items-center gap-1 font-bold"><Clock3 className="size-4" /> {relativeTime(active.assignedAt)}</p></div></div>
                 </div>
                 <div className="border-t border-border p-3"><Button asChild variant="brand" className="h-16 w-full text-lg font-black"><Link to="/app/entregador/entrega" search={{ deliveryId: active.deliveryId }}>Continuar entrega <ChevronRight className="ml-2 size-5" /></Link></Button></div>
               </section>
@@ -190,10 +190,14 @@ function CourierDashboard() {
         <section className="rounded-[26px] border border-dashed border-border p-8 text-center"><div className="mx-auto grid size-16 place-items-center rounded-full bg-muted"><Bike className="size-8" /></div><h2 className="mt-4 font-display text-lg font-black">Nenhuma entrega agora</h2><p className="mt-1 text-sm text-muted-foreground">{context?.onlineIntent ? "Você está disponível. A próxima oferta aparecerá aqui automaticamente." : "Fique online quando quiser começar."}</p></section>
       ) : null}
 
-      <section className="grid grid-cols-2 gap-3">
-        <Card><CardContent className="p-4"><CheckCircle2 className="size-5 text-success" /><p className="mt-3 text-3xl font-black">{counter.data?.today ?? 0}</p><p className="text-xs font-bold uppercase text-muted-foreground">Entregas hoje</p></CardContent></Card>
-        <Card><CardContent className="p-4"><History className="size-5 text-brand" /><p className="mt-3 text-3xl font-black">{counter.data?.currentMonth ?? 0}</p><p className="text-xs font-bold uppercase text-muted-foreground">Neste mês</p></CardContent></Card>
-      </section>
+      {counter.isError ? (
+        <ErrorState title="Não foi possível carregar suas entregas" description="Não deu para buscar quantas entregas você fez hoje e neste mês. Toque para tentar de novo." onRetry={() => void counter.refetch()} retryLabel="Tentar de novo" />
+      ) : (
+        <section className="grid grid-cols-2 gap-3">
+          <Card><CardContent className="p-4"><CheckCircle2 className="size-5 text-success" /><p className="mt-3 text-3xl font-black">{counter.data?.today ?? 0}</p><p className="text-xs font-bold uppercase text-muted-foreground">Entregas hoje</p></CardContent></Card>
+          <Card><CardContent className="p-4"><History className="size-5 text-brand" /><p className="mt-3 text-3xl font-black">{counter.data?.currentMonth ?? 0}</p><p className="text-xs font-bold uppercase text-muted-foreground">Neste mês</p></CardContent></Card>
+        </section>
+      )}
 
       <p className="text-center text-xs text-muted-foreground">Atualização automática · {PRESENCE_LABEL[presence]}</p>
 

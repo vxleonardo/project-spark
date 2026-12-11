@@ -305,14 +305,14 @@ function StoreAppLayout() {
             const Icon = item.icon;
             const badgeCount = badgeForItem(item, newOrders);
             return (
-              <Link key={item.to} to={item.to as never} aria-current={active ? "page" : undefined} className={cn("relative flex min-h-[60px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[10px] font-semibold leading-tight sm:text-[11px]", active ? "text-brand" : "text-muted-foreground")}>
+              <Link key={item.to} to={item.to as never} aria-current={active ? "page" : undefined} className={cn("relative flex min-h-[60px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-xs font-semibold leading-tight", active ? "text-brand" : "text-muted-foreground")}>
                 {active ? <span className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-primary" /> : null}
                 <span className="relative"><Icon className="size-5 shrink-0" aria-hidden="true" />{badgeCount > 0 ? <span className="absolute -right-2.5 -top-2 min-w-4 rounded-full bg-primary px-1 text-[9px] font-black leading-4 text-primary-foreground" aria-hidden="true">{badgeCount > 9 ? "9+" : badgeCount}</span> : null}</span>
                 <span className="max-w-full truncate">{item.label}</span>{badgeCount > 0 ? <span className="sr-only">{badgeCount} novos pedidos</span> : null}
               </Link>
             );
           })}
-          <button type="button" onClick={() => { setMobileNavOpen(false); setMobileMoreOpen(true); }} aria-label="Abrir mais opções" aria-current={mobileMore.some((item) => isActive(pathname, item.to)) ? "page" : undefined} className={cn("relative flex min-h-[60px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[10px] font-semibold leading-tight sm:text-[11px]", mobileMore.some((item) => isActive(pathname, item.to)) ? "text-brand" : "text-muted-foreground")}>
+          <button type="button" onClick={() => { setMobileNavOpen(false); setMobileMoreOpen(true); }} aria-label="Abrir mais opções" aria-current={mobileMore.some((item) => isActive(pathname, item.to)) ? "page" : undefined} className={cn("relative flex min-h-[60px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-xs font-semibold leading-tight", mobileMore.some((item) => isActive(pathname, item.to)) ? "text-brand" : "text-muted-foreground")}>
             {mobileMore.some((item) => isActive(pathname, item.to)) ? <span className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-primary" /> : null}<MoreHorizontal className="size-5 shrink-0" /><span>Mais</span>
           </button>
         </nav>

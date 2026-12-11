@@ -76,7 +76,7 @@ function CourierEarningsPage() {
     <main className="mx-auto max-w-lg space-y-4 p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-black uppercase tracking-[.12em] text-muted-foreground">Meus ganhos</p>
+          <p className="text-sm font-black uppercase tracking-[.04em] text-muted-foreground">Meus ganhos</p>
           <p className="mt-1 text-sm text-muted-foreground">Calculados pela loja conforme o seu modelo de pagamento.</p>
         </div>
         <Button variant="ghost" size="icon" aria-label="Atualizar ganhos" onClick={() => void refetch()} disabled={isRefetching}>
