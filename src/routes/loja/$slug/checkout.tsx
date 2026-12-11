@@ -13,7 +13,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatPhone, normalizePhone } from "@/lib/checkout-contracts";
 import { useCart } from "@/storefront/cart/cart.context";
 import { useCustomerWizard } from "@/storefront/customer/customer-wizard.context";
-import { CheckoutError, fetchPaymentMethods, postOrder } from "@/storefront/checkout/checkout.api";
+import {
+  CheckoutError,
+  OrderCreatedPaymentPendingError,
+  createStripeOrderCheckout,
+  fetchPaymentMethods,
+  postOrder,
+} from "@/storefront/checkout/checkout.api";
 import { messageForCheckoutError } from "@/storefront/checkout/checkout.errors";
 import {
   currentIdempotencyKey,
@@ -47,7 +53,12 @@ function CheckoutPage() {
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [methods, setMethods] = useState<PublicPaymentMethod[] | null>(null);
+  const [methodsError, setMethodsError] = useState(false);
+  const [methodsReload, setMethodsReload] = useState(0);
   const [methodId, setMethodId] = useState<string | null>(null);
+  const [paymentPending, setPaymentPending] = useState<OrderCreatedPaymentPendingError | null>(null);
+  const [retryingPayment, setRetryingPayment] = useState(false);
+  const [paymentRetryFailed, setPaymentRetryFailed] = useState(false);
   const [needsChange, setNeedsChange] = useState(false);
   const [changeFor, setChangeFor] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -63,6 +74,7 @@ function CheckoutPage() {
     queueMicrotask(() => {
       if (active) {
         setMethods(null);
+        setMethodsError(false);
         setMethodId(null);
       }
     });
@@ -70,11 +82,19 @@ function CheckoutPage() {
       .then((list) => {
         if (!active) return;
         setMethods(list);
+        setMethodsError(false);
         if (list.length === 1) setMethodId(list[0].id);
       })
-      .catch(() => active && setMethods([]));
+      // Falha de rede NÃO é "loja sem formas de pagamento": a lista só fica
+      // vazia quando a resposta chega com sucesso. Erro vira estado próprio,
+      // com botão de tentar de novo.
+      .catch(() => {
+        if (!active) return;
+        setMethods(null);
+        setMethodsError(true);
+      });
     return () => { active = false; };
-  }, [slug, fulfillmentType]);
+  }, [slug, fulfillmentType, methodsReload]);
 
   const selectedMethod = useMemo(() => methods?.find((method) => method.id === methodId) ?? null, [methods, methodId]);
   const onlineMethods = useMemo(() => methods?.filter((method) => method.processingMode === "online") ?? [], [methods]);
@@ -85,11 +105,15 @@ function CheckoutPage() {
   const changeValid = !selectedMethod?.requiresChange || !needsChange || (changeValue !== null && Number.isFinite(changeValue) && changeValue >= cart.total);
   const canSubmit = Boolean(context) && cart.canCheckout && phoneValid && Boolean(selectedMethod) && changeValid && !submitting;
 
-  const submitHint = !cart.canCheckout
+  const submitHint = paymentPending
+    ? "Seu pedido já foi criado. Falta só concluir o pagamento."
+    : !cart.canCheckout
     ? "O carrinho mudou ou possui uma pendência. Volte e revise antes de enviar."
     : !phoneValid
       ? "Confira o telefone informado ou deixe o campo vazio."
-      : methods !== null && methods.length === 0
+      : methodsError
+        ? "Não conseguimos carregar as formas de pagamento. Tente de novo."
+        : methods !== null && methods.length === 0
         ? "A loja ainda não publicou uma forma de pagamento para esta modalidade."
         : !selectedMethod
           ? "Escolha uma forma de pagamento para continuar."
@@ -197,10 +221,36 @@ function CheckoutPage() {
       cart.emptyAll();
       await navigate({ to: "/loja/$slug/pedido-enviado", params: { slug } });
     } catch (submitError) {
+      // Pedido criado + pagamento pendente é estado próprio, não erro de envio:
+      // o recibo já foi salvo pelo postOrder e o carrinho já foi limpo.
+      if (submitError instanceof OrderCreatedPaymentPendingError) {
+        setPaymentPending(submitError);
+        setPaymentRetryFailed(false);
+        setError(null);
+        return;
+      }
       const code = submitError instanceof CheckoutError ? submitError.code : "failed";
       setError(messageForCheckoutError(code));
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function retryPayment() {
+    if (!paymentPending || retryingPayment) return;
+    setRetryingPayment(true);
+    setPaymentRetryFailed(false);
+    try {
+      const stripe = await createStripeOrderCheckout({
+        slug,
+        orderId: paymentPending.order.id,
+        trackingToken: paymentPending.order.trackingToken,
+      });
+      window.location.assign(stripe.checkoutUrl);
+    } catch {
+      setPaymentRetryFailed(true);
+    } finally {
+      setRetryingPayment(false);
     }
   }
 
@@ -225,6 +275,41 @@ function CheckoutPage() {
 
       <div className="mx-auto max-w-2xl space-y-4 px-4 sm:px-6">
         {error ? <div role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm font-medium text-destructive">{error}</div> : null}
+
+        {paymentPending ? (
+          <div role="alert" className="space-y-3 rounded-3xl border border-brand/40 bg-brand/5 p-5 shadow-sm">
+            <h2 className="text-lg font-extrabold">Seu pedido foi criado! Só falta pagar.</h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              O pedido nº {paymentPending.order.orderNumber} já chegou para a loja, mas não conseguimos
+              abrir o pagamento ({paymentPending.paymentLabel}) agora. Você não precisa pedir de novo:
+              tente o pagamento outra vez.
+            </p>
+            {paymentRetryFailed ? (
+              <p className="text-sm font-medium text-destructive">
+                Ainda não foi possível abrir o pagamento. Confira sua conexão e tente novamente.
+              </p>
+            ) : null}
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button
+                type="button"
+                className={`flex-1 ${BIG_BUTTON}`}
+                loading={retryingPayment}
+                loadingLabel="Abrindo pagamento"
+                onClick={() => void retryPayment()}
+              >
+                Tentar pagar de novo
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className={`flex-1 ${BIG_BUTTON}`}
+                onClick={() => void navigate({ to: "/loja/$slug/pedido-enviado", params: { slug } })}
+              >
+                Acompanhar pedido
+              </Button>
+            </div>
+          </div>
+        ) : null}
 
         <section className="rounded-3xl border bg-background p-5 shadow-sm sm:p-6">
           <div className="flex items-start justify-between gap-4">
@@ -277,7 +362,19 @@ function CheckoutPage() {
           <h2 className="text-lg font-extrabold">Como você quer pagar?</h2>
           <p className="mt-1 text-sm text-muted-foreground">Escolha entre pagamento online, quando a loja oferece, ou pagamento direto à loja.</p>
 
-          {methods === null ? (
+          {methodsError ? (
+            <div className="mt-4 space-y-3 rounded-2xl bg-muted p-4">
+              <p className="text-sm font-medium">Não conseguimos carregar as formas de pagamento. Pode ser sua conexão.</p>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11 rounded-xl"
+                onClick={() => setMethodsReload((value) => value + 1)}
+              >
+                Tentar de novo
+              </Button>
+            </div>
+          ) : methods === null ? (
             <div className="mt-4 space-y-3"><Skeleton className="h-20 rounded-2xl" /><Skeleton className="h-20 rounded-2xl" /></div>
           ) : methods.length === 0 ? (
             <p className="mt-4 rounded-2xl bg-muted p-4 text-sm">A loja ainda não publicou formas de pagamento para esta modalidade.</p>
@@ -344,9 +441,15 @@ function CheckoutPage() {
 
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-14px_34px_rgba(58,35,24,.08)] backdrop-blur-xl">
         <div className="mx-auto max-w-2xl">
-          <Button className={`w-full ${BIG_BUTTON}`} disabled={!canSubmit} loading={submitting} loadingLabel="Enviando pedido" onClick={() => void submit()}>
-            {submitting ? "Enviando pedido…" : selectedMethod?.processingMode === "online" ? `Continuar para pagamento · ${brl(cart.total)}` : `Enviar pedido · ${brl(cart.total)}`}
-          </Button>
+          {paymentPending ? (
+            <Button className={`w-full ${BIG_BUTTON}`} loading={retryingPayment} loadingLabel="Abrindo pagamento" onClick={() => void retryPayment()}>
+              Tentar pagar de novo
+            </Button>
+          ) : (
+            <Button className={`w-full ${BIG_BUTTON}`} disabled={!canSubmit} loading={submitting} loadingLabel="Enviando pedido" onClick={() => void submit()}>
+              {submitting ? "Enviando pedido…" : selectedMethod?.processingMode === "online" ? `Continuar para pagamento · ${brl(cart.total)}` : `Enviar pedido · ${brl(cart.total)}`}
+            </Button>
+          )}
           {submitHint ? <p className="mt-2 text-center text-xs font-medium text-muted-foreground" aria-live="polite">{submitHint}</p> : selectedMethod?.processingMode === "online" ? <p className="mt-2 text-center text-[11px] text-muted-foreground">O pedido será criado e o pagamento continuará no ambiente seguro da Stripe.</p> : <p className="mt-2 text-center text-[11px] text-muted-foreground">A loja recebe o pedido e fica responsável por confirmar o pagamento direto.</p>}
         </div>
       </div>
@@ -366,7 +469,7 @@ function PaymentOption({ method, selected, onSelect }: { method: PublicPaymentMe
         <div className="flex flex-wrap items-center gap-2"><p className="font-bold">{method.displayName}</p>{method.processingMode === "online" ? <Badge variant="brandSoft">Online</Badge> : null}</div>
         {method.publicInstructions ? <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{method.publicInstructions}</p> : null}
       </div>
-      <span className={`grid size-7 shrink-0 place-items-center rounded-full border ${selected ? "border-brand bg-brand text-white" : ""}`}>{selected ? <Check className="size-4" /> : null}</span>
+      <span className={`grid size-7 shrink-0 place-items-center rounded-full border ${selected ? "border-brand bg-brand text-brand-foreground" : ""}`}>{selected ? <Check className="size-4" /> : null}</span>
     </button>
   );
 }

@@ -36,12 +36,31 @@ function normalizeUuid(value: string) {
   return uuid;
 }
 
+/**
+ * Sem timeout, uma rede que "pendura" (sem responder nem falhar) deixava o
+ * loader da vitrine esperando para sempre — o cliente via tela branca.
+ * Estourar o prazo vira "unavailable" e a rota mostra o estado de erro.
+ */
+const EDGE_TIMEOUT_MS = 12_000;
+
 async function invokeEdge<T>(payload: Record<string, unknown>): Promise<T> {
-  const { data, error } = await supabase.functions.invoke("pediu-backend-api", { body: payload });
-  if (error) throw new PublicStorefrontClientError("unavailable");
-  const envelope = (data ?? {}) as EdgeEnvelope<T>;
-  if (!envelope || envelope.ok !== true) throw new PublicStorefrontClientError("unavailable");
-  return envelope.data;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), EDGE_TIMEOUT_MS);
+  try {
+    const { data, error } = await supabase.functions.invoke("pediu-backend-api", {
+      body: payload,
+      signal: controller.signal,
+    });
+    if (error) throw new PublicStorefrontClientError("unavailable");
+    const envelope = (data ?? {}) as EdgeEnvelope<T>;
+    if (!envelope || envelope.ok !== true) throw new PublicStorefrontClientError("unavailable");
+    return envelope.data;
+  } catch (error) {
+    if (error instanceof PublicStorefrontClientError) throw error;
+    throw new PublicStorefrontClientError("unavailable");
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {

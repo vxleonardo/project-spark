@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { createFileRoute, notFound, Outlet, useRouter, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, Outlet, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { Store } from "lucide-react";
 import { z } from "zod";
 
 import { ThemedCustomerWizard } from "@/components/storefront/ThemedCustomerWizard";
+import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { StorefrontSkeleton } from "@/components/feedback/Skeletons";
 import {
@@ -138,16 +139,19 @@ export const Route = createFileRoute("/loja/$slug")({
   notFoundComponent: () => (
     <CenteredMessage
       title="Loja não encontrada"
-      body="O endereço acessado não corresponde a nenhuma loja ativa."
+      body="Confira se o endereço está completo e tente de novo. Se você copiou o link de uma conversa, abra o link original."
     />
   ),
   component: StorefrontLayout,
 });
 
 /**
- * O wizard sempre precede o cardápio: sem contexto confirmado nesta sessão,
- * a loja não é exibida para pedido. O carrinho vive acima das telas para
- * sobreviver à navegação entre cardápio, item e carrinho.
+ * Cardápio primeiro (D-PF1): quem abre o link da loja pode LER o cardápio e
+ * montar o carrinho sem se identificar. O wizard é cobrado só quando os dados
+ * são necessários de verdade — ao fechar um pedido com entrega/retirada
+ * (checkout) — ou quando o cliente toca em "Confirmar entrega ou retirada".
+ * Quem já tem dados salvos e confirmados segue direto, sem fricção nova.
+ * O carrinho vive acima das telas para sobreviver à navegação.
  */
 function StorefrontLayout() {
   const { slug } = Route.useParams();
@@ -163,12 +167,61 @@ function StorefrontLayout() {
 function StorefrontGate() {
   const { orderingContext } = useCustomerWizard();
   const { store } = Route.useLoaderData();
+  const { slug } = Route.useParams();
+  const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const [browsing, setBrowsing] = useState(false);
   // O acompanhamento é aberto por link, muitas vezes em outro aparelho:
   // nunca pode exigir a jornada de identificação.
   if (pathname.endsWith("/acompanhar")) return <Outlet />;
-  if (!orderingContext) return <ThemedCustomerWizard segment={store.store.segment} />;
-  return <Outlet />;
+  if (orderingContext) return <Outlet />;
+
+  const menuPath = `/loja/${slug}`;
+  const isMenuOrCart =
+    pathname === menuPath || pathname === `${menuPath}/` || pathname.endsWith("/carrinho");
+
+  // Navegação livre: cardápio e carrinho visíveis antes da identificação.
+  if (browsing && isMenuOrCart) {
+    return (
+      <>
+        <div className="storefront-global border-b border-border bg-background px-4 py-3">
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3">
+            <p className="text-sm font-medium">Você está só olhando o cardápio.</p>
+            <Button
+              type="button"
+              className="min-h-11 rounded-xl"
+              onClick={() => setBrowsing(false)}
+            >
+              Confirmar entrega ou retirada
+            </Button>
+          </div>
+        </div>
+        <Outlet />
+      </>
+    );
+  }
+
+  // Fora do cardápio/carrinho (ex.: checkout) sem contexto: aí sim o wizard.
+  return (
+    <>
+      <ThemedCustomerWizard segment={store.store.segment} />
+      <div className="fixed inset-x-0 bottom-0 z-50 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <Button
+          type="button"
+          variant="outline"
+          className="mx-auto flex min-h-[52px] w-full max-w-md rounded-2xl bg-background text-base font-bold shadow-lg"
+          onClick={() => {
+            setBrowsing(true);
+            if (!isMenuOrCart) {
+              void navigate({ to: "/loja/$slug", params: { slug } });
+            }
+          }}
+        >
+          Ver o cardápio primeiro
+        </Button>
+      </div>
+    </>
+  );
 }
 
 /** Falha de carregamento do cardápio com caminho claro para tentar de novo. */
@@ -176,16 +229,24 @@ function StorefrontError() {
   const router = useRouter();
   const [retrying, setRetrying] = useState(false);
   return (
-    <main className="storefront-global mx-auto flex min-h-svh max-w-md flex-col justify-center px-6">
+    <main className="storefront-global mx-auto flex min-h-svh max-w-md flex-col justify-center gap-3 px-6">
       <ErrorState
-        title="Cardápio indisponível"
-        description="Não conseguimos carregar esta loja agora. Verifique sua conexão e tente novamente."
+        title="Algo deu errado, tente de novo"
+        description="Não conseguimos carregar esta loja agora. Verifique sua conexão e toque em tentar novamente."
         retrying={retrying}
         onRetry={() => {
           setRetrying(true);
           void router.invalidate().finally(() => setRetrying(false));
         }}
       />
+      <Button
+        type="button"
+        variant="ghost"
+        className="min-h-11 self-center rounded-xl"
+        onClick={() => window.history.back()}
+      >
+        Voltar
+      </Button>
     </main>
   );
 }
@@ -196,6 +257,14 @@ function CenteredMessage({ title, body }: { title: string; body: string }) {
       <Store className="size-10 text-muted-foreground" />
       <h1 className="text-xl font-semibold">{title}</h1>
       <p className="text-sm text-muted-foreground">{body}</p>
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+        <Button type="button" className="min-h-11 rounded-xl" onClick={() => window.history.back()}>
+          Voltar
+        </Button>
+        <Button type="button" variant="outline" className="min-h-11 rounded-xl" asChild>
+          <Link to="/">Ir para o início</Link>
+        </Button>
+      </div>
     </main>
   );
 }
