@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { join, relative } from "node:path";
 
 const root = process.cwd();
@@ -84,6 +84,24 @@ for (const check of checks) {
     }
   }
 }
+
+// CORS das rotas públicas nunca pode voltar a ser curinga: os chamadores
+// são same-origin e a reflexão de origem mora em public-cors.server.ts.
+async function scanForWildcardCors(dir) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) await scanForWildcardCors(full);
+    else if (entry.name.endsWith(".ts") || entry.name.endsWith(".tsx")) {
+      const source = await readFile(full, "utf8");
+      if (source.includes('"Access-Control-Allow-Origin": "*"')) {
+        violations.push(
+          `${relative(root, full)}: CORS curinga proibido — use publicCorsHeaders de @/lib/public-cors.server`,
+        );
+      }
+    }
+  }
+}
+await scanForWildcardCors(join(root, "src/routes/api"));
 
 if (violations.length > 0) {
   console.error("Storefront UX guard falhou:\n");
