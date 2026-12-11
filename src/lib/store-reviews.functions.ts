@@ -7,7 +7,7 @@ type RpcResult = { data: unknown; error: unknown };
 type RpcCaller = (fn: string, args?: Record<string, unknown>) => Promise<RpcResult>;
 
 function rpcCaller(client: { rpc: unknown }): RpcCaller {
-  return client.rpc as unknown as RpcCaller;
+  return (client.rpc as (fn: string, args?: Record<string, unknown>) => Promise<RpcResult>).bind(client) as unknown as RpcCaller;
 }
 
 export interface StoreReviewSummary {

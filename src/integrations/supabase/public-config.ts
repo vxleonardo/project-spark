@@ -1,6 +1,17 @@
 export const EXPECTED_SUPABASE_PROJECT_REF = "tyoaawucsqmhvyibqmik";
 export const EXPECTED_SUPABASE_URL = `https://${EXPECTED_SUPABASE_PROJECT_REF}.supabase.co`;
 
+/**
+ * Header em que o cliente informa a própria chave pública nas chamadas de
+ * server function (ver o middleware em `src/start.ts`). O servidor trata o
+ * valor como CANDIDATA não confiável: ela só é usada depois de validada
+ * contra o projeto esperado em `server-public-key.server.ts`. O header
+ * existe porque o runtime publicado não tem as variáveis SUPABASE_* deste
+ * projeto (injeta as de outra fundação) — a chave pública do app, que já
+ * viaja no bundle do cliente por desenho, é a fonte que o app realmente tem.
+ */
+export const PUBLIC_SUPABASE_KEY_HEADER = "x-comandiva-publishable-key";
+
 export type PublicSupabaseBrowserConfig = {
   url: string;
   publishableKey: string | null;
