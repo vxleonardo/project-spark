@@ -1,9 +1,22 @@
 import { Check, Sparkles } from "lucide-react";
 
 import { PlanCatalog } from "@/components/billing/PlanCatalog";
-import type { PublicPlan } from "@/lib/marketing.functions";
+import type { PublicPlan, PublicUsageBilling } from "@/lib/marketing.functions";
 
-export function PricingSection({ plans }: { plans: PublicPlan[] }) {
+export function formatBrlCents(cents: number, currency: string): string {
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: currency || "BRL",
+  }).format(cents / 100);
+}
+
+export function PricingSection({
+  plans,
+  usageBilling,
+}: {
+  plans: PublicPlan[];
+  usageBilling?: PublicUsageBilling | null;
+}) {
   const maximumTrialDays = plans.reduce(
     (maximum, plan) =>
       Math.max(
@@ -29,6 +42,14 @@ export function PricingSection({ plans }: { plans: PublicPlan[] }) {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#171216] bg-white px-3.5 py-2 text-xs font-extrabold text-[#171216]">
               <Check className="size-3.5" /> Comece com R$ 0
             </span>
+            {usageBilling?.enabled ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#171216] bg-white px-3.5 py-2 text-xs font-extrabold text-[#171216]">
+                <Check className="size-3.5" /> Grátis até {usageBilling.freeOrdersPerMonth} pedidos
+                concluídos/mês · depois{" "}
+                {formatBrlCents(usageBilling.pricePerOrderCents, usageBilling.currency)} por pedido
+                excedente
+              </span>
+            ) : null}
             {maximumTrialDays > 0 ? (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#171216] bg-[#FF4D00] px-3.5 py-2 text-xs font-extrabold text-[#171216]">
                 <Sparkles className="size-3.5" /> Até {maximumTrialDays} dias grátis em plano elegível

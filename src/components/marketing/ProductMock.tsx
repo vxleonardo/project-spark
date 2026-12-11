@@ -1,5 +1,5 @@
 import { Bike, ChefHat, Clock3, ShoppingBag } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Composição de produto do hero. Não é imagem: é uma reconstrução em CSS
@@ -12,17 +12,57 @@ import { useEffect, useState } from "react";
  */
 export function ProductMock() {
   const [tick, setTick] = useState(0);
+  const [animating, setAnimating] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // O ciclo só roda quando o hero está visível na tela, a aba está ativa
+  // e o usuário não pediu movimento reduzido. Fora disso, nenhum
+  // re-render acontece (auditoria de performance Onda 1, P1-7).
+  useEffect(() => {
+    const element = rootRef.current;
+    if (!element) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let inView = false;
+    let tabVisible = !document.hidden;
+    let reduced = motion.matches;
+    const update = () => setAnimating(inView && tabVisible && !reduced);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        update();
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(element);
+    const onVisibility = () => {
+      tabVisible = !document.hidden;
+      update();
+    };
+    const onMotion = () => {
+      reduced = motion.matches;
+      update();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    motion.addEventListener("change", onMotion);
+    update();
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+      motion.removeEventListener("change", onMotion);
+    };
+  }, []);
 
   useEffect(() => {
+    if (!animating) return;
     const id = setInterval(() => setTick((value) => value + 1), 4200);
     return () => clearInterval(id);
-  }, []);
+  }, [animating]);
 
   const newest = 1042 + tick;
   const queue = tick % 3 === 2 ? 5 : 4;
 
   return (
-    <div className="relative select-none" aria-hidden="true">
+    <div ref={rootRef} className="relative select-none" aria-hidden="true">
       {/* painel do lojista */}
       <div className="relative rounded-[2rem] border border-[#171216] bg-surface p-3 sm:p-4">
         <div className="flex items-center gap-2 border-b border-border pb-3">
@@ -55,7 +95,7 @@ export function ProductMock() {
       </div>
 
       {/* cardápio no celular, sobreposto */}
-      <div className="absolute -bottom-8 -right-3 w-[38%] min-w-[132px] max-w-[190px] rounded-[1.75rem] border border-[#171216] bg-carbon p-2 sm:-right-8">
+      <div className="absolute -bottom-8 -right-1 w-[38%] min-w-[132px] max-w-[190px] rounded-[1.75rem] border border-[#171216] bg-carbon p-2 sm:-right-3">
         <div className="rounded-[1.35rem] bg-surface p-2.5">
           <div className="h-12 rounded-lg bg-brand/25" />
           <div className="mt-2 flex gap-1.5">

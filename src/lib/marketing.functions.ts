@@ -80,3 +80,78 @@ export async function listPublicPlans(): Promise<PublicPlan[]> {
     return [];
   }
 }
+
+/**
+ * Config pública mínima do billing por uso (franquia + preço por pedido
+ * excedente), lida da mesma config que o admin edita
+ * (private.usage_billing_config, lote 0287) via RPC pública dedicada
+ * (lote 0291). A landing deriva os claims desses números — nenhum valor
+ * comercial é escrito à mão no componente. Se a RPC não responder
+ * (lote não aplicado, backend fora), retorna null e a landing usa
+ * textos genéricos verdadeiros, sem números.
+ */
+export type PublicUsageBilling = {
+  enabled: boolean;
+  freeOrdersPerMonth: number;
+  pricePerOrderCents: number;
+  currency: string;
+};
+
+const getPublicUsageBillingServer = createServerFn({ method: "GET" }).handler(
+  async (): Promise<PublicUsageBilling | null> => {
+    try {
+      // Leitura direta ao PostgREST com a chave publicável (a RPC é
+      // pública e mínima por desenho — lote 0291).
+      const { requirePublicSupabaseKey } = await import(
+        "@/integrations/supabase/server-public-key.server"
+      );
+      const publicKey = requirePublicSupabaseKey();
+      const headers = new Headers({ "content-type": "application/json" });
+      headers.set("apikey", publicKey);
+      headers.set("authorization", `Bearer ${publicKey}`);
+      const response = await fetch(
+        "https://tyoaawucsqmhvyibqmik.supabase.co/rest/v1/rpc/get_public_usage_billing_config",
+        { method: "POST", headers, body: "{}" },
+      );
+      if (!response.ok) return null;
+      const data = (await response.json()) as Partial<PublicUsageBilling> | null;
+      if (
+        !data ||
+        typeof data.enabled !== "boolean" ||
+        typeof data.freeOrdersPerMonth !== "number" ||
+        typeof data.pricePerOrderCents !== "number"
+      ) {
+        return null;
+      }
+      return {
+        enabled: data.enabled,
+        freeOrdersPerMonth: data.freeOrdersPerMonth,
+        pricePerOrderCents: data.pricePerOrderCents,
+        currency: typeof data.currency === "string" ? data.currency : "BRL",
+      };
+    } catch (error) {
+      console.error("[marketing] config de billing por uso indisponível", error);
+      return null;
+    }
+  },
+);
+
+export async function getPublicUsageBilling(): Promise<PublicUsageBilling | null> {
+  try {
+    return await getPublicUsageBillingServer();
+  } catch (error) {
+    console.error("[marketing] ponte de billing por uso indisponível", error);
+    return null;
+  }
+}
+
+export type LandingData = {
+  plans: PublicPlan[];
+  usageBilling: PublicUsageBilling | null;
+};
+
+/** Loader da landing: cada fonte degrada sozinha, nunca lança. */
+export async function getLandingData(): Promise<LandingData> {
+  const [plans, usageBilling] = await Promise.all([listPublicPlans(), getPublicUsageBilling()]);
+  return { plans, usageBilling };
+}
