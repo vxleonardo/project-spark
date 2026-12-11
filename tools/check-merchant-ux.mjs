@@ -1,3 +1,13 @@
+// Guardião de UX do lojista — escopo e limites (Ciclo 3, P2-Código):
+// este arquivo é um guardião de PRESENÇA/ESTRUTURA, não um teste de
+// comportamento. Ele prova que superfícies, marcadores e invariantes
+// continuam no código; o comportamento em si é provado pelo smoke de
+// rotas, pelos retestes E2E e pelas conferências visuais registradas no
+// Programa Perfeição. Onde a estrutura é uma lista de objetos (NAV_ITEMS),
+// a verificação é ESTRUTURAL (parse por campos, tolerante a formatação e
+// à ordem das propriedades) em vez de string exata — uma reformatação
+// legítima (prettier, quebra de linha, reordenação) não pode reprovar o
+// guardião, e remover/alterar um campo continua reprovando.
 import { access, readdir, readFile } from "node:fs/promises";
 import { extname, join, relative } from "node:path";
 
@@ -93,17 +103,60 @@ for (const forbidden of [
   if (shellSource.includes(forbidden)) fail(merchantShellPath, `item não deve estar na navegação principal do lojista: ${forbidden}`);
 }
 
-const mobilePrimaryMatches = [...shellSource.matchAll(/mobile:\s*true/g)].length;
-if (mobilePrimaryMatches !== 4) {
-  fail(merchantShellPath, `mobile deve ter exatamente 4 itens primários antes de Mais; encontrado: ${mobilePrimaryMatches}`);
+// Navegação mobile: verificação ESTRUTURAL de NAV_ITEMS (não string
+// exata). Extrai o array, separa os objetos literais e lê label/icon/
+// section/mobile campo a campo — tolerante a formatação, quebra de linha
+// e ordem das propriedades; sensível a qualquer mudança real de conteúdo.
+function parseNavItems(source) {
+  const anchor = source.indexOf("const NAV_ITEMS");
+  if (anchor < 0) return null;
+  const open = source.indexOf("[", anchor);
+  const close = source.indexOf("];", open);
+  if (open < 0 || close < 0) return null;
+  const block = source.slice(open, close);
+  const items = [];
+  for (const objectMatch of block.matchAll(/\{([^{}]*)\}/g)) {
+    const body = objectMatch[1];
+    const field = (name) =>
+      body.match(new RegExp(`${name}:\\s*"([^"]+)"`))?.[1] ??
+      body.match(new RegExp(`${name}:\\s*([A-Za-z0-9_]+)`))?.[1] ??
+      null;
+    items.push({
+      label: field("label"),
+      icon: field("icon"),
+      section: field("section"),
+      mobile: /\bmobile:\s*true\b/.test(body),
+    });
+  }
+  return items;
 }
-for (const requiredMobile of [
-  'label: "Início", icon: LayoutGrid, section: "Operação", mobile: true',
-  'label: "Pedidos", icon: ShoppingBag, section: "Operação", mobile: true',
-  'label: "Cozinha", icon: ChefHat, section: "Operação", mobile: true',
-  'label: "Cardápio", icon: UtensilsCrossed, section: "Operação", mobile: true',
-]) {
-  if (!shellSource.includes(requiredMobile)) fail(merchantShellPath, `item mobile obrigatório ausente: ${requiredMobile}`);
+const navItems = parseNavItems(shellSource);
+if (!navItems) {
+  fail(merchantShellPath, "NAV_ITEMS não encontrado ou ilegível no shell global");
+} else {
+  const mobileItems = navItems.filter((item) => item.mobile);
+  if (mobileItems.length !== 4) {
+    fail(merchantShellPath, `mobile deve ter exatamente 4 itens primários antes de Mais; encontrado: ${mobileItems.length}`);
+  }
+  for (const requiredMobile of [
+    { label: "Início", icon: "LayoutGrid", section: "Operação" },
+    { label: "Pedidos", icon: "ShoppingBag", section: "Operação" },
+    { label: "Cozinha", icon: "ChefHat", section: "Operação" },
+    { label: "Cardápio", icon: "UtensilsCrossed", section: "Operação" },
+  ]) {
+    const found = mobileItems.some(
+      (item) =>
+        item.label === requiredMobile.label &&
+        item.icon === requiredMobile.icon &&
+        item.section === requiredMobile.section,
+    );
+    if (!found) {
+      fail(
+        merchantShellPath,
+        `item mobile obrigatório ausente ou alterado: ${requiredMobile.label} (${requiredMobile.icon}, ${requiredMobile.section}, mobile: true)`,
+      );
+    }
+  }
 }
 
 const homeSource = await readFile(merchantHomePath, "utf8");
