@@ -1,3 +1,12 @@
+/**
+ * Projeto esperado de TODA configuração pública do Supabase. O valor da chave
+ * pública do navegador mora no cliente gerado (`client.ts`, regenerado pela
+ * sincronização externa) — fonte única do valor, lida pelo middleware em
+ * `src/start.ts` a partir da própria instância. Para a regeneração não
+ * divergir em silêncio, o guardião em `tools/check-storefront-ux.mjs` exige
+ * que a URL e a chave de `client.ts` concordem com este projeto e sejam
+ * browser-safe (publishable ou JWT anon deste ref; nunca `sb_secret_`).
+ */
 export const EXPECTED_SUPABASE_PROJECT_REF = "tyoaawucsqmhvyibqmik";
 export const EXPECTED_SUPABASE_URL = `https://${EXPECTED_SUPABASE_PROJECT_REF}.supabase.co`;
 

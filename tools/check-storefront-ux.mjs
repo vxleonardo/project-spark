@@ -148,6 +148,59 @@ if (!clientSet || !edgeSet) {
   }
 }
 
+// O cliente público gerado (client.ts) é a FONTE ÚNICA do valor da chave
+// pública do navegador (o middleware em src/start.ts lê a chave da própria
+// instância), mas o arquivo é regenerado pela sincronização externa: se uma
+// regeneração trouxer outro projeto ou uma chave que não é pública/anon, o
+// app quebra em silêncio (mesma classe do P0-1 do Ciclo 2). Este guardião
+// exige que client.ts concorde com o projeto esperado de public-config.ts.
+const generatedClientSource = await readFile(
+  join(root, "src/integrations/supabase/client.ts"),
+  "utf8",
+);
+const publicConfigSource = await readFile(
+  join(root, "src/integrations/supabase/public-config.ts"),
+  "utf8",
+);
+const expectedRef = publicConfigSource.match(
+  /EXPECTED_SUPABASE_PROJECT_REF\s*=\s*"([^"]+)"/,
+)?.[1];
+const generatedUrl = generatedClientSource.match(/SUPABASE_URL\s*=\s*"([^"]+)"/)?.[1];
+const generatedKey = generatedClientSource.match(
+  /SUPABASE_PUBLISHABLE_KEY\s*=\s*"([^"]+)"/,
+)?.[1];
+if (!expectedRef) {
+  violations.push("EXPECTED_SUPABASE_PROJECT_REF não encontrado em public-config.ts");
+} else if (generatedUrl !== `https://${expectedRef}.supabase.co`) {
+  violations.push(
+    `client.ts gerado aponta para "${generatedUrl ?? "(sem SUPABASE_URL)"}", divergente do projeto esperado (${expectedRef}) de public-config.ts`,
+  );
+}
+if (!generatedKey) {
+  violations.push("SUPABASE_PUBLISHABLE_KEY não encontrada no client.ts gerado");
+} else if (generatedKey.startsWith("sb_secret_")) {
+  violations.push("client.ts gerado contém uma chave SECRETA (sb_secret_) — nunca pode ir ao navegador");
+} else if (generatedKey.startsWith("sb_publishable_")) {
+  if (generatedKey.length <= "sb_publishable_".length) {
+    violations.push("chave publishable do client.ts gerado está vazia após o prefixo");
+  }
+} else {
+  // JWT legado: só é seguro no navegador se for anon do projeto esperado.
+  const parts = generatedKey.split(".");
+  let payload = null;
+  try {
+    if (parts.length === 3) {
+      const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      payload = JSON.parse(Buffer.from(base64, "base64").toString("utf8"));
+    }
+  } catch {
+    payload = null;
+  }
+  if (!payload || payload.role !== "anon" || (payload.ref !== undefined && payload.ref !== expectedRef)) {
+    violations.push("chave do client.ts gerado não é publishable nem JWT anon do projeto esperado");
+  }
+}
+
 if (violations.length > 0) {
   console.error("Storefront UX guard falhou:\n");
   for (const violation of violations) console.error(`- ${violation}`);
