@@ -29,5 +29,5 @@ For any task involving the SaaS owner/admin panel, stores, users, subscriptions,
 If current code contradicts the roadmap, do not silently choose one. Inspect the implementation, determine whether the roadmap or code is stale, then update the documentation alongside the implementation so future agents inherit the corrected state.
 
 ## Supabase public configuration
-- Server consumers select browser-safe keys through `requirePublicSupabaseKey`; never restore literal key fallbacks, so privileged keys cannot enter public requests.
+- Server consumers select browser-safe keys through `requirePublicSupabaseKey`/`resolvePublicSupabaseKey` (`server-public-key.server.ts`), which validates every candidate against the expected project before use — the published runtime injects another foundation's `SUPABASE_*` variables, and an unvalidated env key silently breaks every authenticated server function (P0 of Cycle 2, D-097). Candidates come from the app's own public-config header (`PUBLIC_SUPABASE_KEY_HEADER`, sent by the client middleware in `src/start.ts`) and the historical env vars. Never restore literal key fallbacks in server code, so privileged keys cannot enter public requests.
 - Import shared public configuration types from `public-config.ts`, not the server-function module, to preserve the client/server boundary.

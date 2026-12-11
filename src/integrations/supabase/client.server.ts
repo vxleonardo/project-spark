@@ -22,8 +22,17 @@ const EDGE_RPC_ALLOWLIST = new Set([
   "storefront_order_tracking",
 ]);
 
-function publishableKey(): string {
-  return requirePublicSupabaseKey();
+async function publishableKey(): Promise<string> {
+  // Fora de um escopo de requisição (jobs/SSR interno), getRequest pode não
+  // estar disponível: a seleção cai só nas variáveis de ambiente validadas.
+  let request: Request | undefined;
+  try {
+    const { getRequest } = await import("@tanstack/react-start/server");
+    request = getRequest();
+  } catch {
+    request = undefined;
+  }
+  return requirePublicSupabaseKey(request);
 }
 
 export class PediuBackendApiError extends Error {
@@ -43,7 +52,7 @@ async function invokeEdgeEnvelope<T>(
   payload: Record<string, unknown>,
   options: BackendActionOptions = {},
 ): Promise<T> {
-  const headers = new Headers({ "content-type": "application/json", apikey: publishableKey() });
+  const headers = new Headers({ "content-type": "application/json", apikey: await publishableKey() });
   if (options.accessToken) headers.set("authorization", `Bearer ${options.accessToken}`);
 
   const controller = new AbortController();

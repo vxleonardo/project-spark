@@ -5,10 +5,18 @@ const SUPPORT_EDGE_URL = `${EXTERNAL_SUPABASE_URL}/functions/v1/pediu-public-sup
 
 type SupportEnvelope<T> = { ok: true; data: T } | { ok: false; error?: string };
 
-function publishableKey(): string {
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY?.trim() || process.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
-  if (!key) throw new Error("SUPABASE_PUBLISHABLE_KEY is not configured");
-  return key;
+async function publishableKey(): Promise<string> {
+  // Seleção compartilhada e validada contra o projeto (a leitura direta de
+  // env que existia aqui sofria do mesmo P0 do Ciclo 2: o runtime publicado
+  // injeta SUPABASE_* de outro projeto).
+  let request: Request | undefined;
+  try {
+    const { getRequest } = await import("@tanstack/react-start/server");
+    request = getRequest();
+  } catch {
+    request = undefined;
+  }
+  return requirePublicSupabaseKey(request);
 }
 
 export class PediuPublicSupportError extends Error {
@@ -26,7 +34,7 @@ export async function invokePediuPublicSupport<T>(payload: Record<string, unknow
     method: "POST",
     headers: {
       "content-type": "application/json",
-      apikey: publishableKey(),
+      apikey: await publishableKey(),
     },
     body: JSON.stringify(payload),
   });

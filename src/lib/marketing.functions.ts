@@ -105,7 +105,8 @@ const getPublicUsageBillingServer = createServerFn({ method: "GET" }).handler(
       const { requirePublicSupabaseKey } = await import(
         "@/integrations/supabase/server-public-key.server"
       );
-      const publicKey = requirePublicSupabaseKey();
+      const { getRequest } = await import("@tanstack/react-start/server");
+      const publicKey = await requirePublicSupabaseKey(getRequest());
       const headers = new Headers({ "content-type": "application/json" });
       headers.set("apikey", publicKey);
       headers.set("authorization", `Bearer ${publicKey}`);
