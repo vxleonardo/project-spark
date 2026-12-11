@@ -59,9 +59,9 @@ function CourierAppLayout() {
             <div className="flex min-w-0 items-center gap-3">
               <BrandSymbol className="size-9 shrink-0" />
               <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-[.15em] text-brand">Comandiva Entregas</p>
+                <p className="text-[11px] font-black uppercase tracking-[.08em] text-brand">Comandiva Entregas</p>
                 <p className="truncate text-sm font-black text-foreground">{currentLabel}</p>
-                {currentLabel === "Operação" && authContext?.full_name ? <p className="truncate text-[11px] text-muted-foreground">{authContext.full_name}</p> : null}
+                {currentLabel === "Operação" && authContext?.full_name ? <p className="truncate text-xs text-muted-foreground">{authContext.full_name}</p> : null}
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-1">

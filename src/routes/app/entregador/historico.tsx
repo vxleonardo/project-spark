@@ -49,7 +49,7 @@ function CourierHistory() {
   return (
     <main className="mx-auto max-w-lg space-y-5 p-4">
       <header>
-        <p className="text-xs font-black uppercase tracking-[.14em] text-brand">Seu desempenho</p>
+        <p className="text-xs font-black uppercase tracking-[.05em] text-brand">Seu desempenho</p>
         <h1 className="mt-1 font-display text-2xl font-black tracking-tight">Histórico de entregas</h1>
         <p className="mt-1 text-sm text-muted-foreground">Acompanhe suas entregas concluídas e o volume dos períodos recentes.</p>
       </header>
@@ -62,12 +62,19 @@ function CourierHistory() {
         ].map((metric) => (
           <Card key={metric.label}>
             <CardContent className="p-3 text-center">
-              <p className="text-[10px] font-bold uppercase text-muted-foreground">{metric.label}</p>
-              <p className="mt-1 font-display text-2xl font-black tabular-nums">{counter.isLoading ? "–" : metric.value ?? 0}</p>
+              <p className="text-xs font-bold uppercase text-muted-foreground">{metric.label}</p>
+              <p className="mt-1 font-display text-2xl font-black tabular-nums">{counter.isLoading ? "–" : counter.isError ? "—" : metric.value ?? 0}</p>
             </CardContent>
           </Card>
         ))}
       </section>
+
+      {counter.isError ? (
+        <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-danger/30 bg-danger-soft px-4 py-3">
+          <p className="text-sm font-semibold">Não foi possível carregar o resumo de entregas.</p>
+          <Button variant="outline" size="sm" onClick={() => void counter.refetch()}>Tentar de novo</Button>
+        </div>
+      ) : null}
 
       <section aria-labelledby="completed-deliveries-title">
         <div className="mb-3 flex items-end justify-between gap-3">
