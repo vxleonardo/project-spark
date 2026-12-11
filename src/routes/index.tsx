@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { BrandLogo, BrandSymbol } from "@/components/brand/BrandLogo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { formatBrlCents, PricingSection } from "@/components/marketing/PricingSection";
 import { ProductMock } from "@/components/marketing/ProductMock";
 import {
@@ -260,6 +261,7 @@ function LandingContent({
           </nav>
 
           <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
+            <ThemeToggle />
             <Link
               to="/entrar/loja"
               search={{ retorno: undefined }}
