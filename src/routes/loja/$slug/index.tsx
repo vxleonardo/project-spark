@@ -169,7 +169,7 @@ function ProductRail({
                 onClick={() => onOpen(product.id)}
                 disabled={product.is_sold_out}
                 aria-label={product.is_sold_out ? `${product.name}, esgotado` : `Abrir ${product.name}`}
-                className="group w-full overflow-hidden rounded-2xl border border-black/[.06] bg-white text-left shadow-[0_8px_22px_rgba(61,37,25,.07)] transition hover:-translate-y-0.5 hover:shadow-md disabled:cursor-default disabled:opacity-65 disabled:hover:translate-y-0"
+                className="group w-full overflow-hidden rounded-2xl border border-border bg-card text-left shadow-[0_8px_22px_rgba(61,37,25,.07)] transition hover:-translate-y-0.5 hover:shadow-md disabled:cursor-default disabled:opacity-65 disabled:hover:translate-y-0"
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-brand/8">
                   {product.image_url ? (
@@ -180,7 +180,7 @@ function ProductRail({
                   {promotion ? (
                     <span className="absolute left-2 top-2 inline-flex max-w-[calc(100%-3.5rem)] items-center gap-1 truncate rounded-full bg-emerald-600 px-2 py-1 text-[10px] font-black text-white shadow-sm"><Gift className="size-3 shrink-0" /> {promotion.promotion_name}</span>
                   ) : product.is_best_seller ? (
-                    <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-white/94 px-2 py-1 text-[10px] font-black text-brand shadow-sm"><Flame className="size-3" /> Mais pedido</span>
+                    <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-card/94 px-2 py-1 text-[10px] font-black text-brand shadow-sm"><Flame className="size-3" /> Mais pedido</span>
                   ) : null}
                   {product.is_sold_out ? <span className="absolute bottom-2 left-2 rounded-full bg-black/75 px-2 py-1 text-[10px] font-black text-white">Esgotado</span> : null}
                 </div>
@@ -204,7 +204,7 @@ function ProductRail({
                 aria-pressed={favorite}
                 aria-label={favorite ? `Remover ${product.name} dos favoritos` : `Adicionar ${product.name} aos favoritos`}
                 onClick={() => onToggleFavorite(product.id)}
-                className="absolute right-2 top-2 z-10 grid size-11 place-items-center rounded-full border border-black/8 bg-white/95 text-foreground shadow-sm backdrop-blur transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="absolute right-2 top-2 z-10 grid size-11 place-items-center rounded-full border border-border bg-card/95 text-foreground shadow-sm backdrop-blur transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 <Heart className={`size-5 ${favorite ? "fill-brand text-brand" : "text-foreground/70"}`} />
               </button>
@@ -405,25 +405,25 @@ function StorefrontPage() {
           </div>
 
           <div className="mt-5 flex flex-wrap items-center gap-2.5">
-            <span className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-[0_5px_14px_rgba(40,24,15,.04)] ${isOpen ? "border-emerald-600/20 bg-emerald-50 text-emerald-700" : "border-black/10 bg-white text-muted-foreground"}`}>
+            <span className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-[0_5px_14px_rgba(40,24,15,.04)] ${isOpen ? "border-success/20 bg-success-soft text-success" : "border-border bg-card text-muted-foreground"}`}>
               <span className={`size-2 rounded-full ${isOpen ? "bg-emerald-500" : "bg-muted-foreground"}`} />
               {isOpen ? "Aberta agora" : "Fechada"}
             </span>
-            {store.accepts_delivery ? <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/8 bg-white/75 px-3.5 py-1.5 text-xs font-bold shadow-sm"><Bike className="size-3.5 text-brand" />Entrega</span> : null}
-            {store.accepts_pickup ? <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/8 bg-white/75 px-3.5 py-1.5 text-xs font-bold shadow-sm"><ShoppingBag className="size-3.5 text-brand" />Retirada</span> : null}
-            {settings.min_order_amount > 0 ? <span className="inline-flex min-h-9 items-center rounded-full border border-black/8 bg-white/75 px-3.5 py-1.5 text-xs font-bold shadow-sm">Mínimo {brl(settings.min_order_amount)}</span> : null}
-            {settings.default_prep_minutes ? <span className="inline-flex min-h-9 items-center rounded-full border border-black/8 bg-white/75 px-3.5 py-1.5 text-xs font-bold shadow-sm"><Clock className="mr-1 size-3.5" />~{settings.default_prep_minutes} min</span> : null}
+            {store.accepts_delivery ? <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-card/75 px-3.5 py-1.5 text-xs font-bold shadow-sm"><Bike className="size-3.5 text-brand" />Entrega</span> : null}
+            {store.accepts_pickup ? <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-card/75 px-3.5 py-1.5 text-xs font-bold shadow-sm"><ShoppingBag className="size-3.5 text-brand" />Retirada</span> : null}
+            {settings.min_order_amount > 0 ? <span className="inline-flex min-h-9 items-center rounded-full border border-border bg-card/75 px-3.5 py-1.5 text-xs font-bold shadow-sm">Mínimo {brl(settings.min_order_amount)}</span> : null}
+            {settings.default_prep_minutes ? <span className="inline-flex min-h-9 items-center rounded-full border border-border bg-card/75 px-3.5 py-1.5 text-xs font-bold shadow-sm"><Clock className="mr-1 size-3.5" />~{settings.default_prep_minutes} min</span> : null}
           </div>
 
           {!isOpen && settings.closed_message ? (
-            <p className="mt-5 rounded-2xl border border-highlight/25 bg-white p-4 text-sm font-medium text-foreground shadow-sm">{settings.closed_message}</p>
+            <p className="mt-5 rounded-2xl border border-highlight/25 bg-card p-4 text-sm font-medium text-foreground shadow-sm">{settings.closed_message}</p>
           ) : (
             <p className="mt-5 text-[15px] font-medium leading-relaxed text-foreground/82 sm:text-base">{settings.welcome_message || "Bem-vindo! Escolha seus favoritos e monte o pedido do seu jeito."}</p>
           )}
         </div>
       </header>
 
-      <div className="sticky top-[62px] z-20 mt-5 border-b border-black/5 bg-background/94 backdrop-blur-xl">
+      <div className="sticky top-[62px] z-20 mt-5 border-b border-border bg-background/94 backdrop-blur-xl">
         <div className="mx-auto max-w-3xl space-y-3.5 px-4 py-3.5 sm:px-6">
           <div className="relative">
             <Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-foreground/65" />
@@ -432,10 +432,10 @@ function StorefrontPage() {
               onChange={(event) => setTerm(event.target.value)}
               placeholder="Buscar prato, bebida ou ingrediente"
               aria-label="Buscar no cardápio"
-              className="h-14 rounded-2xl border-black/8 bg-white pl-12 pr-11 text-[15px] font-medium text-black shadow-[0_8px_24px_rgba(74,43,29,.08)] placeholder:text-black/42 focus-visible:ring-brand"
+              className="h-14 rounded-2xl border-border bg-card pl-12 pr-11 text-[15px] font-medium text-foreground shadow-[0_8px_24px_rgba(74,43,29,.08)] placeholder:text-muted-foreground focus-visible:ring-brand"
             />
             {term ? (
-              <button type="button" aria-label="Limpar busca" onClick={() => setTerm("")} className="absolute right-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-black/5 hover:text-foreground">
+              <button type="button" aria-label="Limpar busca" onClick={() => setTerm("")} className="absolute right-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground">
                 <X className="size-4" />
               </button>
             ) : null}
@@ -462,7 +462,7 @@ function StorefrontPage() {
                       setActiveCategory(category.id);
                       document.getElementById(`categoria-${category.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
                     }}
-                    className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition-all duration-200 ${active ? "border-brand bg-brand text-brand-foreground shadow-[0_6px_16px_color-mix(in_srgb,var(--brand)_20%,transparent)]" : "border-black/7 bg-white/70 text-foreground hover:-translate-y-0.5 hover:bg-white"}`}
+                    className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition-all duration-200 ${active ? "border-brand bg-brand text-brand-foreground shadow-[0_6px_16px_color-mix(in_srgb,var(--brand)_20%,transparent)]" : "border-border bg-card/70 text-foreground hover:-translate-y-0.5 hover:bg-card"}`}
                   >
                     {CategoryIcon ? <CategoryIcon className="size-4" /> : null}
                     {category.name}
@@ -565,7 +565,7 @@ function StorefrontPage() {
                           type="button"
                           onClick={() => openProduct(product.id)}
                           aria-label={product.is_sold_out ? `${product.name}, esgotado` : `Abrir ${product.name}`}
-                          className="group flex w-full items-center gap-3 rounded-2xl border border-black/[0.055] bg-white p-3.5 text-left shadow-[0_8px_22px_rgba(61,37,25,.07)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(61,37,25,.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:gap-4 sm:p-4 disabled:opacity-55 disabled:hover:translate-y-0"
+                          className="group flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-3.5 text-left shadow-[0_8px_22px_rgba(61,37,25,.07)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(61,37,25,.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:gap-4 sm:p-4 disabled:opacity-55 disabled:hover:translate-y-0"
                           disabled={product.is_sold_out}
                         >
                           <div className="min-w-0 flex-1">
@@ -612,7 +612,7 @@ function StorefrontPage() {
                           aria-pressed={favorite}
                           aria-label={favorite ? `Remover ${product.name} dos favoritos` : `Adicionar ${product.name} aos favoritos`}
                           onClick={() => preferences.toggleFavorite(product.id)}
-                          className="absolute right-2 top-2 z-10 grid size-11 place-items-center rounded-full border border-black/8 bg-white/95 text-foreground shadow-sm backdrop-blur transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:right-3 sm:top-3"
+                          className="absolute right-2 top-2 z-10 grid size-11 place-items-center rounded-full border border-border bg-card/95 text-foreground shadow-sm backdrop-blur transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:right-3 sm:top-3"
                         >
                           <Heart className={`size-5 ${favorite ? "fill-brand text-brand" : "text-foreground/70"}`} />
                         </button>
@@ -625,14 +625,14 @@ function StorefrontPage() {
           ))
         )}
 
-        <Separator className="my-6 bg-black/8" />
+        <Separator className="my-6 bg-border" />
 
         <footer className="space-y-4 pb-10 text-sm text-muted-foreground">
           {store.address_line ? <p className="flex items-start gap-2"><MapPin className="mt-0.5 size-4 shrink-0" /><span className="min-w-0">{store.address_line} — {store.city}/{store.state}</span></p> : null}
           {todayHours.length > 0 ? (
             <p className="flex items-start gap-2"><Clock className="mt-0.5 size-4 shrink-0" /><span>{WEEKDAY_LABELS[new Date().getDay()]}: {todayHours.map((h) => `${shortTime(h.opens_at)} às ${shortTime(h.closes_at)}`).join(", ")}</span></p>
           ) : null}
-          <div className="flex flex-col gap-2 border-t border-black/5 pt-5 text-xs sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2 border-t border-border pt-5 text-xs sm:flex-row sm:items-center sm:justify-between">
             <p>Cardápio digital com Comandiva.</p>
             <a href="/criar-loja" className="font-bold text-brand transition-opacity hover:opacity-75">Tem uma loja? Crie seu cardápio no Comandiva →</a>
           </div>

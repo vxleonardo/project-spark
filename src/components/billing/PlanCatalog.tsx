@@ -199,8 +199,8 @@ function PlanCard({
     "inline-flex min-h-12 w-full items-center justify-center rounded-[14px] px-4 text-center text-sm font-black transition",
     marketing
       ? highlighted
-        ? "bg-[#FF4D00] text-white hover:bg-[#E84800]"
-        : "bg-[#171216] text-white hover:bg-[#2A2126]"
+        ? "bg-brand text-brand-foreground hover:bg-brand-strong"
+        : "bg-foreground text-background hover:bg-foreground/85"
       : "bg-brand text-brand-foreground hover:opacity-90",
   );
 
@@ -210,8 +210,8 @@ function PlanCard({
         "relative flex min-w-0 flex-col overflow-hidden rounded-[24px] border p-5 sm:p-6",
         marketing
           ? highlighted
-            ? "border-[#171216]/35 bg-white shadow-[0_20px_50px_rgba(23,18,22,.11)]"
-            : "border-[#E8E2DE] bg-white shadow-[0_10px_30px_rgba(23,18,22,.035)]"
+            ? "border-foreground/35 bg-card shadow-[0_20px_50px_rgba(23,18,22,.11)]"
+            : "border-border bg-card shadow-[0_10px_30px_rgba(23,18,22,.035)]"
           : highlighted
             ? "border-brand/30 bg-card shadow-e2"
             : "border-border bg-card",
@@ -219,7 +219,7 @@ function PlanCard({
       )}
     >
       {highlighted && marketing ? (
-        <div className="absolute inset-x-0 top-0 h-1 bg-[#FF4D00]" />
+        <div className="absolute inset-x-0 top-0 h-1 bg-brand" />
       ) : null}
 
       <div className="flex min-h-7 flex-wrap items-center gap-2">
@@ -228,7 +228,7 @@ function PlanCard({
             className={cn(
               "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black uppercase tracking-[.08em]",
               marketing
-                ? "bg-[#FFEEE3] text-[#B23300]"
+                ? "bg-brand-soft text-brand-soft-foreground"
                 : "bg-brand-soft text-brand-soft-foreground",
             )}
           >
@@ -245,7 +245,7 @@ function PlanCard({
             className={cn(
               "rounded-full px-2.5 py-1 text-[11px] font-black",
               marketing
-                ? "bg-[#F4FBF7] text-[#17663A]"
+                ? "bg-success-soft text-success"
                 : "bg-success-soft text-success",
             )}
           >
@@ -257,7 +257,7 @@ function PlanCard({
       <h3
         className={cn(
           "mt-5 font-display text-2xl font-black tracking-[-.035em]",
-          marketing ? "text-[#171216]" : "text-foreground",
+          "text-foreground",
         )}
       >
         {plan.name}
@@ -265,7 +265,7 @@ function PlanCard({
       <p
         className={cn(
           "mt-2 min-h-12 text-sm leading-6",
-          marketing ? "text-[#6E646B]" : "text-muted-foreground",
+          "text-muted-foreground",
         )}
       >
         {plan.description || "Plano comercial Comandiva."}
@@ -310,7 +310,7 @@ function PlanCard({
       <div
         className={cn(
           "mt-5 border-t pt-5",
-          marketing ? "border-[#E8E2DE]" : "border-border",
+          "border-border",
         )}
       >
         <p className="text-[11px] font-black uppercase tracking-[.12em] opacity-55">
@@ -319,7 +319,7 @@ function PlanCard({
         <ul className="mt-3 space-y-2.5">
           {limits(plan).map((item) => (
             <li key={item} className="flex gap-2 text-xs leading-5">
-              <Check className="mt-0.5 size-3.5 shrink-0 text-[#188653]" />
+              <Check className="mt-0.5 size-3.5 shrink-0 text-success" />
               <span>{item}</span>
             </li>
           ))}
@@ -340,7 +340,7 @@ function PlanCard({
               )}
             >
               {item.enabled ? (
-                <Check className="mt-0.5 size-3.5 shrink-0 text-[#188653]" />
+                <Check className="mt-0.5 size-3.5 shrink-0 text-success" />
               ) : (
                 <Minus className="mt-0.5 size-3.5 shrink-0" />
               )}
@@ -410,7 +410,7 @@ export function PlanCatalog({
         className={cn(
           "rounded-[24px] border p-6 text-center sm:p-8",
           marketing
-            ? "border-[#E8E2DE] bg-white text-[#171216]"
+            ? "border-border bg-card text-foreground"
             : "border-border bg-card text-foreground",
           className,
         )}
@@ -419,7 +419,7 @@ export function PlanCatalog({
         <p
           className={cn(
             "mx-auto mt-2 max-w-xl text-sm leading-6",
-            marketing ? "text-[#6E646B]" : "text-muted-foreground",
+            "text-muted-foreground",
           )}
         >
           Não exibimos valores de exemplo quando o catálogo comercial não está disponível.
@@ -427,7 +427,7 @@ export function PlanCatalog({
         {marketing ? (
           <a
             href="/criar-loja"
-            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-[14px] bg-[#FF4D00] px-5 text-sm font-extrabold text-white"
+            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-[14px] bg-brand px-5 text-sm font-extrabold text-brand-foreground"
           >
             Criar minha loja grátis
           </a>
@@ -462,7 +462,7 @@ export function PlanCatalog({
           aria-label="Período de cobrança"
           className={cn(
             "inline-flex rounded-[14px] border p-1",
-            marketing ? "border-[#E8E2DE] bg-white" : "border-border bg-muted/50",
+            marketing ? "border-border bg-card" : "border-border bg-muted/50",
           )}
         >
           {(["monthly", "annual"] as const).map((value) => (
@@ -476,10 +476,10 @@ export function PlanCatalog({
                 "min-h-10 rounded-xl px-5 text-sm font-extrabold transition disabled:opacity-40",
                 interval === value
                   ? marketing
-                    ? "bg-[#171216] text-white shadow-sm"
+                    ? "bg-foreground text-background shadow-sm"
                     : "bg-background text-foreground shadow-sm"
                   : marketing
-                    ? "text-[#6E646B] hover:text-[#171216]"
+                    ? "text-muted-foreground hover:text-foreground"
                     : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -504,8 +504,8 @@ export function PlanCatalog({
                 className={cn(
                   "min-h-11 shrink-0 rounded-full border px-4 text-sm font-extrabold transition",
                   selectedMobilePlan.code === plan.code && !compareAllMobile
-                    ? "border-[#171216] bg-[#171216] text-white"
-                    : "border-[#E8E2DE] bg-white text-[#171216]",
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border bg-card text-foreground",
                 )}
               >
                 {plan.name}
@@ -528,7 +528,7 @@ export function PlanCatalog({
           <button
             type="button"
             onClick={() => setCompareAllMobile((value) => !value)}
-            className="mx-auto mt-4 flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-extrabold text-[#171216] underline decoration-[#171216]/25 underline-offset-4 md:hidden"
+            className="mx-auto mt-4 flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-extrabold text-foreground underline decoration-foreground/25 underline-offset-4 md:hidden"
           >
             {compareAllMobile ? "Ver apenas o plano selecionado" : "Comparar todos os planos"}
           </button>

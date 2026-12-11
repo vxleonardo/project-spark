@@ -87,12 +87,12 @@ function RecoveryPage() {
         <form onSubmit={handleSubmit} className="space-y-5" noValidate>
           {error ? <AuthAlert message={error} /> : null}
           <div className="space-y-2.5">
-            <Label htmlFor="recovery-email" className="text-sm font-bold text-[#2B183B]">
+            <Label htmlFor="recovery-email" className="text-sm font-bold text-foreground">
               E-mail
             </Label>
             <div className="relative">
               <Mail
-                className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#171216]"
+                className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-foreground"
                 aria-hidden
               />
               <Input
@@ -110,7 +110,7 @@ function RecoveryPage() {
                 autoFocus
                 placeholder="seu@email.com"
                 aria-invalid={error ? true : undefined}
-                className="h-14 rounded-2xl border-[#E0D6D0] bg-white pl-12 text-base text-[#171216] shadow-none placeholder:text-[#A39A94] focus-visible:border-[#171216]/45 focus-visible:ring-[#171216]/12"
+                className="h-14 rounded-2xl border-input bg-surface pl-12 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:border-foreground/45 focus-visible:ring-foreground/12"
               />
             </div>
           </div>
@@ -118,7 +118,7 @@ function RecoveryPage() {
             type="submit"
             loading={busy}
             loadingLabel="Enviando"
-            className="h-14 w-full rounded-2xl bg-[#FF4D00] text-base font-extrabold text-white shadow-[0_10px_24px_rgba(255,77,0,.20)] hover:bg-[#E84800]"
+            className="h-14 w-full rounded-2xl bg-brand text-base font-extrabold text-brand-foreground shadow-[0_10px_24px_rgba(255,77,0,.20)] hover:bg-brand-strong"
             size="lg"
           >
             {busy ? "Enviando…" : "Enviar link"}

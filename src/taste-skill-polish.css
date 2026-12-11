@@ -583,3 +583,23 @@ main p {
     display: none;
   }
 }
+
+/* Tema escuro (Ciclo 3): os dois realces que misturavam brand-soft com BRANCO
+   viravam cartões claros sobre o fundo escuro. No .dark a mistura vai em
+   direção à superfície, preservando a intenção (card tingido de marca) sem
+   vazar luz. O tema claro não muda. */
+.dark #recursos article:nth-child(4n + 1),
+.dark #recursos article:nth-child(4n + 4) {
+  background: color-mix(in srgb, var(--brand-soft) 42%, var(--surface));
+}
+
+.dark #duvidas details[open] {
+  background: color-mix(in srgb, var(--brand-soft) 28%, var(--surface));
+}
+
+/* O card "filled" da grade (data-filled) é o pôster em cor plena da marca:
+   a regra de alternância acima não pode tingi-lo no escuro, senão o texto
+   brand-foreground (tinta) fica ilegível sobre o tingido escuro. */
+.dark #recursos article[data-filled] {
+  background: var(--brand);
+}

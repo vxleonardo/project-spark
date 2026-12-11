@@ -64,7 +64,7 @@ export function ProductMock() {
   return (
     <div ref={rootRef} className="relative select-none" aria-hidden="true">
       {/* painel do lojista */}
-      <div className="relative rounded-[2rem] border border-[#171216] bg-surface p-3 sm:p-4">
+      <div className="relative rounded-[2rem] border border-foreground bg-surface p-3 sm:p-4">
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <span className="size-2.5 rounded-full bg-danger/70" />
           <span className="size-2.5 rounded-full bg-warning/70" />
@@ -95,7 +95,7 @@ export function ProductMock() {
       </div>
 
       {/* cardápio no celular, sobreposto */}
-      <div className="absolute -bottom-8 -right-1 w-[38%] min-w-[132px] max-w-[190px] rounded-[1.75rem] border border-[#171216] bg-carbon p-2 sm:-right-3">
+      <div className="absolute -bottom-8 -right-1 w-[38%] min-w-[132px] max-w-[190px] rounded-[1.75rem] border border-foreground bg-carbon p-2 sm:-right-3">
         <div className="rounded-[1.35rem] bg-surface p-2.5">
           <div className="h-12 rounded-lg bg-brand/25" />
           <div className="mt-2 flex gap-1.5">
