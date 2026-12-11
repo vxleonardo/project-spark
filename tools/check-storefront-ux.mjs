@@ -201,6 +201,23 @@ if (!generatedKey) {
   }
 }
 
+// Guardião do catálogo (Ciclo 3): as imagens de produto da vitrine precisam
+// declarar dimensões intrínsecas (width/height) pra o navegador reservar a
+// caixa antes do download — sem isso, cada foto que chega empurra a lista
+// (CLS) e a rolagem perde a posição. A virtualização por CSS
+// (catalog-defer-item) também é obrigatória: é ela que mantém o custo de
+// renderização proporcional à tela, sem windowing JS (que quebraria as
+// âncoras de categoria e o scroll-spy).
+const catalogSource = await readFile(join(root, "src/routes/loja/$slug/index.tsx"), "utf8");
+if (!catalogSource.includes("catalog-defer-item")) {
+  violations.push("catálogo da vitrine perdeu a virtualização por CSS (catalog-defer-item)");
+}
+for (const imgTag of catalogSource.match(/<img[^>]*product\.image_url[^>]*>/g) ?? []) {
+  if (!/\bwidth=\{/.test(imgTag) || !/\bheight=\{/.test(imgTag)) {
+    violations.push(`imagem de produto do catálogo sem width/height intrínsecos (CLS): ${imgTag.slice(0, 80)}…`);
+  }
+}
+
 if (violations.length > 0) {
   console.error("Storefront UX guard falhou:\n");
   for (const violation of violations) console.error(`- ${violation}`);
