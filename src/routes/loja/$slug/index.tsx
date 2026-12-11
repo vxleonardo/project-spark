@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { createFileRoute, getRouteApi, useNavigate } from "@tanstack/react-router";
 import {
   Beef,
@@ -26,7 +26,12 @@ import {
 
 import { CartBar } from "@/components/storefront/CartBar";
 import { OrderingContextBar } from "@/components/storefront/OrderingContextBar";
-import { ProductConfigurator } from "@/components/storefront/ProductConfigurator";
+// O configurador (Sheet/Dialog internos, cotações e adicionais) só é
+// necessário quando o cliente abre um item: carregar sob demanda tira
+// esse peso do bundle inicial da vitrine, que é a página mais acessada.
+const ProductConfigurator = lazy(() =>
+  import("@/components/storefront/ProductConfigurator").then((m) => ({ default: m.ProductConfigurator })),
+);
 import { StorefrontIdentityMark } from "@/components/storefront/StorefrontIdentityMark";
 import { WEEKDAY_LABELS, brl, foldText, shortTime } from "@/components/storefront/format";
 import { Reveal } from "@/components/motion/Reveal";
@@ -624,14 +629,34 @@ function StorefrontPage() {
         <Sheet open={Boolean(produto)} onOpenChange={(open) => !open && closeProduct()}>
           <SheetContent side="bottom" className="flex h-[min(92dvh,52rem)] max-h-[calc(100dvh-env(safe-area-inset-top))] flex-col gap-0 rounded-t-2xl px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <SheetHeader className="px-0"><SheetTitle className="sr-only">Detalhes do item</SheetTitle></SheetHeader>
-            {produto ? <ProductConfigurator slug={slug} productId={produto} storeOpen={isOpen} editLineId={linha ?? null} onClose={closeProduct} /> : null}
+            {produto ? (
+              <Suspense
+                fallback={
+                  <div className="flex flex-1 items-center justify-center py-16" role="status" aria-label="Carregando detalhes do item">
+                    <span className="size-8 animate-spin rounded-full border-2 border-muted border-t-brand" aria-hidden="true" />
+                  </div>
+                }
+              >
+                <ProductConfigurator slug={slug} productId={produto} storeOpen={isOpen} editLineId={linha ?? null} onClose={closeProduct} />
+              </Suspense>
+            ) : null}
           </SheetContent>
         </Sheet>
       ) : (
         <Dialog open={Boolean(produto)} onOpenChange={(open) => !open && closeProduct()}>
           <DialogContent className="flex h-[min(85dvh,52rem)] max-w-xl flex-col gap-0 overflow-hidden rounded-2xl p-4">
             <DialogHeader className="p-0"><DialogTitle className="sr-only">Detalhes do item</DialogTitle></DialogHeader>
-            {produto ? <ProductConfigurator slug={slug} productId={produto} storeOpen={isOpen} editLineId={linha ?? null} onClose={closeProduct} /> : null}
+            {produto ? (
+              <Suspense
+                fallback={
+                  <div className="flex flex-1 items-center justify-center py-16" role="status" aria-label="Carregando detalhes do item">
+                    <span className="size-8 animate-spin rounded-full border-2 border-muted border-t-brand" aria-hidden="true" />
+                  </div>
+                }
+              >
+                <ProductConfigurator slug={slug} productId={produto} storeOpen={isOpen} editLineId={linha ?? null} onClose={closeProduct} />
+              </Suspense>
+            ) : null}
           </DialogContent>
         </Dialog>
       )}
