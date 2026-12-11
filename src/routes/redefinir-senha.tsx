@@ -18,7 +18,7 @@ export const Route = createFileRoute("/redefinir-senha")({
       { name: "description", content: "Defina uma nova senha para a sua conta Comandiva." },
       { property: "og:title", content: "Redefinir senha | Comandiva" },
       { property: "og:description", content: "Defina uma nova senha para a sua conta." },
-      { name: "robots", content: "noindex" },
+      { name: "robots", content: "noindex,nofollow" },
     ],
   }),
   component: ResetPasswordPage,

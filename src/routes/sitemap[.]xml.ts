@@ -7,6 +7,16 @@ interface SitemapEntry {
   path: string;
   changefreq?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
   priority?: string;
+  lastmod?: string;
+}
+
+type StoreSlugEntry = string | { slug?: unknown; updated_at?: unknown };
+
+function toLastmod(value: unknown): string | undefined {
+  if (typeof value !== "string" || value.length === 0) return undefined;
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return undefined;
+  return parsed.toISOString().slice(0, 10);
 }
 
 /** Lojas ativas são páginas públicas indexáveis; as demais ficam fora do sitemap. */
@@ -15,10 +25,22 @@ async function activeStorePaths(): Promise<SitemapEntry[]> {
     const { invokePediuPublicSupport } = await import(
       "@/integrations/supabase/public-support.server"
     );
-    const slugs = await invokePediuPublicSupport<string[]>({ action: "store_slugs" });
-    return slugs
-      .filter((slug) => typeof slug === "string" && slug.length > 0)
-      .map((slug) => ({ path: `/loja/${slug}`, changefreq: "daily" as const, priority: "0.8" }));
+    const entries = await invokePediuPublicSupport<StoreSlugEntry[]>({ action: "store_slugs" });
+    return entries
+      .map((entry): SitemapEntry | null => {
+        // Compatível com os dois formatos da Edge: string (antigo) e
+        // { slug, updated_at } (atual, com lastmod pro sitemap).
+        const slug = typeof entry === "string" ? entry : entry?.slug;
+        if (typeof slug !== "string" || slug.length === 0) return null;
+        const lastmod = typeof entry === "string" ? undefined : toLastmod(entry?.updated_at);
+        return {
+          path: `/loja/${slug}`,
+          changefreq: "daily",
+          priority: "0.8",
+          ...(lastmod ? { lastmod } : {}),
+        };
+      })
+      .filter((entry): entry is SitemapEntry => entry !== null);
   } catch {
     return [];
   }
@@ -60,6 +82,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           [
             "  <url>",
             `    <loc>${escapeXml(`${baseUrl}${entry.path}`)}</loc>`,
+            entry.lastmod ? `    <lastmod>${entry.lastmod}</lastmod>` : null,
             entry.changefreq ? `    <changefreq>${entry.changefreq}</changefreq>` : null,
             entry.priority ? `    <priority>${entry.priority}</priority>` : null,
             "  </url>",

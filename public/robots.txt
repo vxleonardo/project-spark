@@ -11,6 +11,9 @@ Disallow: /trocar-senha-inicial
 Disallow: /redefinir-senha
 Disallow: /recuperar-acesso
 Disallow: /sem-acesso
-
+Disallow: /loja/*/carrinho
+Disallow: /loja/*/checkout
+Disallow: /loja/*/acompanhar
+Disallow: /loja/*/pedido-enviado
 Sitemap: https://shark-cardapio.lovable.app/sitemap.xml
 Host: shark-cardapio.lovable.app

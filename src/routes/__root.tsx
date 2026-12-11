@@ -114,6 +114,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       meta: [
         { charSet: "utf-8" },
         { title: "Comandiva · Cardápio digital para o seu negócio" },
+        { name: "description", content: defaultDescription },
         { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
         { name: "author", content: "Comandiva" },
         { name: "application-name", content: "Comandiva" },
@@ -141,6 +142,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       ],
       links: [
         { rel: "canonical", href: canonicalUrl },
+        // A API pública (Supabase) é a origem crítica de dados de todas as
+        // superfícies: preconnect economiza DNS+TLS na primeira chamada.
+        { rel: "preconnect", href: EXPECTED_SUPABASE_URL, crossOrigin: "anonymous" },
+        { rel: "dns-prefetch", href: EXPECTED_SUPABASE_URL },
         { rel: "stylesheet", href: appCss },
         { rel: "stylesheet", href: comandivaCss },
         { rel: "stylesheet", href: tasteSkillCss },

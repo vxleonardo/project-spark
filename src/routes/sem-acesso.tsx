@@ -18,7 +18,7 @@ export const Route = createFileRoute("/sem-acesso")({
       },
       { property: "og:title", content: "Acesso indisponível | Comandiva" },
       { property: "og:description", content: "Sua conta não tem acesso liberado no momento." },
-      { name: "robots", content: "noindex" },
+      { name: "robots", content: "noindex,nofollow" },
     ],
   }),
   component: NoAccessPage,

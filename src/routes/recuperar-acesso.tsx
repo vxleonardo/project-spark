@@ -21,7 +21,7 @@ export const Route = createFileRoute("/recuperar-acesso")({
       },
       { property: "og:title", content: "Recuperar acesso | Comandiva" },
       { property: "og:description", content: "Redefina a senha da sua conta Comandiva." },
-      { name: "robots", content: "noindex" },
+      { name: "robots", content: "noindex,nofollow" },
     ],
   }),
   component: RecoveryPage,

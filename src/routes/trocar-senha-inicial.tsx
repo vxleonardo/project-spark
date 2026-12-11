@@ -22,7 +22,7 @@ export const Route = createFileRoute("/trocar-senha-inicial")({
       },
       { property: "og:title", content: "Criar sua senha | Comandiva" },
       { property: "og:description", content: "Troca obrigatória da senha temporária." },
-      { name: "robots", content: "noindex" },
+      { name: "robots", content: "noindex,nofollow" },
     ],
   }),
   component: () => (

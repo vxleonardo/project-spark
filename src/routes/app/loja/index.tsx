@@ -33,7 +33,7 @@ export const Route = createFileRoute("/app/loja/")({
     meta: [
       { title: "Início | Comandiva" },
       { name: "description", content: "Resumo da operação da loja na Comandiva." },
-      { name: "robots", content: "noindex" },
+      { name: "robots", content: "noindex,nofollow" },
     ],
   }),
   component: StoreHome,

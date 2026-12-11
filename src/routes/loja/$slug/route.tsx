@@ -16,6 +16,47 @@ import { getDefaultStoreBanner } from "@/storefront/default-banners";
 import { loadStorefrontForRoute } from "@/storefront/public-edge";
 import { OG_IMAGE_PATH, absoluteUrl } from "@/lib/site.functions";
 
+/** store_hours.weekday: 0=domingo … 6=sábado (convenção do banco). */
+const WEEKDAY_SCHEMA_ORG = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+] as const;
+
+/** Segmentos de alimentação viram FoodEstablishment no JSON-LD; o resto
+ * fica LocalBusiness — tipo específico só quando o dado sustenta. */
+const FOOD_SEGMENT_HINTS = [
+  "pizza",
+  "burger",
+  "hamburguer",
+  "restaurante",
+  "lanchonete",
+  "padaria",
+  "confeitaria",
+  "doceria",
+  "sorvete",
+  "acai",
+  "açai",
+  "marmita",
+  "pastel",
+  "sushi",
+  "espetinho",
+  "comida",
+  "lanches",
+  "cafe",
+  "café",
+];
+
+function isFoodSegment(segment: string | null | undefined): boolean {
+  if (!segment) return false;
+  const folded = segment.toLowerCase();
+  return FOOD_SEGMENT_HINTS.some((hint) => folded.includes(hint));
+}
+
 const searchSchema = z.object({
   /** Produto aberto na folha de montagem. */
   produto: z.string().uuid().optional(),
@@ -24,9 +65,37 @@ const searchSchema = z.object({
 });
 
 export const Route = createFileRoute("/loja/$slug")({
-  ssr: false,
+  // "data-only": o componente segue renderizando só no cliente, mas o
+  // loader roda no servidor na primeira requisição — é o que alimenta o
+  // head (título/OG/JSON-LD reais da loja) para robôs sem JS. No cliente
+  // o loader reexecuta e traz o catálogo completo, como antes.
+  ssr: "data-only",
   validateSearch: searchSchema,
   loader: async ({ params }) => {
+    // SSR do head (SEO): o loader do cliente é client-only e devolve
+    // undefined no servidor — sem esta fonte, título/descrição/OG/JSON-LD
+    // saíam genéricos para robôs que não executam JS (prévia de link no
+    // WhatsApp, primeira passada dos buscadores). No servidor buscamos o
+    // payload público completo (loja + catálogo) pelos loaders de
+    // servidor; o cliente segue com o fluxo de sempre nas navegações.
+    if (typeof window === "undefined") {
+      try {
+        const { getPublicStorefrontHead } = await import("@/lib/storefront-head.functions");
+        const payload = await getPublicStorefrontHead({ data: { slug: params.slug } });
+        if (payload) {
+          if (!payload.store.settings.cover_url) {
+            payload.store.settings.cover_url = getDefaultStoreBanner(payload.store.store.segment);
+          }
+          return {
+            store: payload.store,
+            catalog: payload.catalog,
+            origin: "",
+          };
+        }
+      } catch {
+        // Sem payload no servidor, o head degrada para o genérico (antes).
+      }
+    }
     try {
       const storefront = await loadStorefrontForRoute(params.slug);
       const origin = typeof window !== "undefined" ? window.location.origin : "";
@@ -65,6 +134,20 @@ export const Route = createFileRoute("/loja/$slug")({
     const logo = settings?.logo_url ? absoluteUrl(origin, settings.logo_url) : undefined;
     const siteHome = absoluteUrl(origin, "/");
     const imageAlt = `${name} — cardápio online${city ? ` em ${city}` : ""}`;
+    // JSON-LD só com dado real da loja (nada inventado): telefone,
+    // endereço, horários e tipo de negócio derivados do payload público.
+    const telephone = storeData?.phone || storeData?.whatsapp || undefined;
+    const streetAddress = storeData?.address_line || undefined;
+    const openingHours = (loaderData?.store.hours ?? [])
+      .filter((hour) => hour.weekday >= 0 && hour.weekday <= 6 && hour.opens_at && hour.closes_at)
+      .map((hour) => ({
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: WEEKDAY_SCHEMA_ORG[hour.weekday],
+        opens: hour.opens_at.slice(0, 5),
+        closes: hour.closes_at.slice(0, 5),
+      }));
+    const businessType = isFoodSegment(segment) ? "FoodEstablishment" : "LocalBusiness";
+    const coverPreload = settings?.cover_url ? absoluteUrl(origin, settings.cover_url) : undefined;
 
     return {
       meta: [
@@ -86,7 +169,14 @@ export const Route = createFileRoute("/loja/$slug")({
         { name: "twitter:image:alt", content: imageAlt },
         { name: "robots", content: "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" },
       ],
-      links: [{ rel: "canonical", href: url }],
+      links: [
+        { rel: "canonical", href: url },
+        // A capa é o elemento visual dominante da vitrine: preload no head
+        // (mesma URL assinada que o <img> usa) encurta a descoberta do LCP.
+        ...(coverPreload
+          ? [{ rel: "preload", as: "image", href: coverPreload, fetchPriority: "high" } as const]
+          : []),
+      ],
       scripts: [
         {
           type: "application/ld+json",
@@ -94,7 +184,7 @@ export const Route = createFileRoute("/loja/$slug")({
             "@context": "https://schema.org",
             "@graph": [
               {
-                "@type": "LocalBusiness",
+                "@type": businessType,
                 "@id": `${url}#business`,
                 name,
                 description,
@@ -102,16 +192,19 @@ export const Route = createFileRoute("/loja/$slug")({
                 image: ogImage,
                 ...(logo ? { logo } : {}),
                 ...(segment ? { category: segment } : {}),
-                ...(city || state
+                ...(telephone ? { telephone } : {}),
+                ...(city || state || streetAddress
                   ? {
                       address: {
                         "@type": "PostalAddress",
+                        ...(streetAddress ? { streetAddress } : {}),
                         ...(city ? { addressLocality: city } : {}),
                         ...(state ? { addressRegion: state } : {}),
                         addressCountry: "BR",
                       },
                     }
                   : {}),
+                ...(openingHours.length > 0 ? { openingHoursSpecification: openingHours } : {}),
                 hasMenu: url,
                 potentialAction: {
                   "@type": "OrderAction",

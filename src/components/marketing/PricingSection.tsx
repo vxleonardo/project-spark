@@ -62,7 +62,7 @@ export function PricingSection({
           <PlanCatalog plans={plans} context="marketing" />
         </div>
 
-        <p className="mt-6 max-w-3xl text-sm leading-6 text-foreground/55">
+        <p className="mt-6 max-w-3xl text-sm leading-6 text-foreground/65">
           Os valores, limites e recursos exibidos aqui são carregados do catálogo comercial atual
           da Comandiva.
         </p>

@@ -165,14 +165,21 @@ async function listStoreSlugs(req: Request) {
   const admin = adminClient();
   const { data, error } = await admin
     .from("stores")
-    .select("slug")
+    .select("slug, updated_at")
     .eq("status", "ativa")
     .order("created_at", { ascending: false })
     .limit(5000);
   if (error) return json(req, { ok: false, error: "stores_unavailable" }, 502);
+  // updated_at alimenta o <lastmod> do sitemap.xml (SEO): o consumidor
+  // aceita objetos {slug, updated_at} e, por compatibilidade, strings.
   return json(req, {
     ok: true,
-    data: (data ?? []).map((row) => row.slug).filter((slug): slug is string => typeof slug === "string" && slug.length > 0),
+    data: (data ?? [])
+      .filter((row) => typeof row.slug === "string" && row.slug.length > 0)
+      .map((row) => ({
+        slug: row.slug,
+        updated_at: typeof row.updated_at === "string" ? row.updated_at : null,
+      })),
   });
 }
 
