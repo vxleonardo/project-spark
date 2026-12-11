@@ -90,6 +90,32 @@ async function signMany(bucket: "store-branding" | "store-catalog", paths: unkno
   return map;
 }
 
+type ImageRef = { path: unknown; url: unknown };
+
+/**
+ * Ciclo 2/P1: a Edge atual já devolve as URLs assinadas no próprio payload
+ * da RPC (`logo_url`/`cover_url`/`image_url`), então o caminho padrão NÃO
+ * chama `sign_paths`. O fallback abaixo cobre payload sem URL (Edge antiga
+ * em produção ou assinatura best-effort que falhou no servidor): só os
+ * caminhos que vieram sem URL passam pelo `signMany` de antes.
+ */
+async function resolveImageUrls(
+  bucket: "store-branding" | "store-catalog",
+  refs: ImageRef[],
+): Promise<(string | null)[]> {
+  const missing = refs.filter(
+    (ref) =>
+      !(typeof ref.url === "string" && ref.url.length > 0) &&
+      typeof ref.path === "string" &&
+      ref.path.length > 0,
+  );
+  const signed = missing.length > 0 ? await signMany(bucket, missing.map((ref) => ref.path)) : new Map<string, string>();
+  return refs.map((ref) => {
+    if (typeof ref.url === "string" && ref.url.length > 0) return ref.url;
+    return typeof ref.path === "string" ? (signed.get(ref.path) ?? null) : null;
+  });
+}
+
 export async function loadPublicStoreFromBrowser(rawSlug: string): Promise<PublicStorePayload> {
   const slug = normalizeSlug(rawSlug);
   const payload = await rpc<Record<string, unknown> | null>("storefront_store", { _slug: slug });
@@ -97,7 +123,10 @@ export async function loadPublicStoreFromBrowser(rawSlug: string): Promise<Publi
 
   const store = payload.store as PublicStorePayload["store"];
   const settings = (payload.settings ?? {}) as Record<string, unknown>;
-  const signed = await signMany("store-branding", [settings.logo_path, settings.cover_path]);
+  const [logoUrl, coverUrl] = await resolveImageUrls("store-branding", [
+    { path: settings.logo_path, url: settings.logo_url },
+    { path: settings.cover_path, url: settings.cover_url },
+  ]);
 
   return {
     store,
@@ -114,8 +143,8 @@ export async function loadPublicStoreFromBrowser(rawSlug: string): Promise<Publi
         typeof settings.default_prep_minutes === "number" && settings.default_prep_minutes > 0
           ? settings.default_prep_minutes
           : null,
-      logo_url: typeof settings.logo_path === "string" ? (signed.get(settings.logo_path) ?? null) : null,
-      cover_url: typeof settings.cover_path === "string" ? (signed.get(settings.cover_path) ?? null) : null,
+      logo_url: logoUrl,
+      cover_url: coverUrl,
     },
     hours: Array.isArray(payload.hours) ? (payload.hours as PublicStoreHour[]) : [],
     is_open: Boolean(payload.is_open),
@@ -129,20 +158,22 @@ export async function loadPublicCatalogFromBrowser(rawSlug: string): Promise<Pub
 
   const categories = Array.isArray(payload.categories) ? payload.categories as Record<string, unknown>[] : [];
   const products = Array.isArray(payload.products) ? payload.products as Record<string, unknown>[] : [];
-  const signed = await signMany("store-catalog", [
-    ...categories.map((category) => category.image_path),
-    ...products.map((product) => product.image_path),
+  const imageUrls = await resolveImageUrls("store-catalog", [
+    ...categories.map((category) => ({ path: category.image_path, url: category.image_url })),
+    ...products.map((product) => ({ path: product.image_path, url: product.image_url })),
   ]);
+  const categoryImageUrls = imageUrls.slice(0, categories.length);
+  const productImageUrls = imageUrls.slice(categories.length);
 
   return {
-    categories: categories.map((category) => ({
+    categories: categories.map((category, index) => ({
       id: String(category.id),
       name: String(category.name ?? ""),
       description: typeof category.description === "string" ? category.description : null,
       sort_order: Number(category.sort_order ?? 0),
-      image_url: typeof category.image_path === "string" ? (signed.get(category.image_path) ?? null) : null,
+      image_url: categoryImageUrls[index] ?? null,
     })),
-    products: products.map((product) => ({
+    products: products.map((product, productIndex) => ({
       id: String(product.id),
       category_id: String(product.category_id),
       name: String(product.name ?? ""),
@@ -162,7 +193,7 @@ export async function loadPublicCatalogFromBrowser(rawSlug: string): Promise<Pub
       quantity_step: Number(product.quantity_step ?? 1),
       max_quantity: product.max_quantity == null ? null : Number(product.max_quantity),
       allows_notes: Boolean(product.allows_notes),
-      image_url: typeof product.image_path === "string" ? (signed.get(product.image_path) ?? null) : null,
+      image_url: productImageUrls[productIndex] ?? null,
     })),
   };
 }
@@ -185,7 +216,9 @@ export async function loadPublicProductFromBrowser(
   const optionGroups = Array.isArray(payload.option_groups)
     ? payload.option_groups as Record<string, unknown>[]
     : [];
-  const signed = await signMany("store-catalog", [product.image_path]);
+  const [productImageUrl] = await resolveImageUrls("store-catalog", [
+    { path: product.image_path, url: product.image_url },
+  ]);
 
   return {
     product: {
@@ -204,7 +237,7 @@ export async function loadPublicProductFromBrowser(
       quantity_step: Number(product.quantity_step ?? 1),
       max_quantity: product.max_quantity == null ? null : Number(product.max_quantity),
       allows_notes: Boolean(product.allows_notes),
-      image_url: typeof product.image_path === "string" ? (signed.get(product.image_path) ?? null) : null,
+      image_url: productImageUrl,
     },
     variants: variants.map((variant) => ({
       id: String(variant.id),
