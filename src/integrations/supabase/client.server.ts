@@ -9,17 +9,29 @@ const BACKEND_EDGE_URL = `${EXTERNAL_SUPABASE_URL}/functions/v1/pediu-backend-ap
 const STORE_SIGNUP_EDGE_URL = `${EXTERNAL_SUPABASE_URL}/functions/v1/comandiva-store-signup`;
 const EDGE_REQUEST_TIMEOUT_MS = 15_000;
 
+// Deve permanecer IDÊNTICA a PUBLIC_RPCS da Edge pediu-backend-api
+// (supabase/functions/pediu-backend-api/index.ts): uma RPC fora de
+// qualquer uma das duas listas falha deterministicamente no servidor
+// (Ciclo 3: recomendações, promoções, enriquecimento de catálogo e
+// avaliações públicas ficaram fora e quebravam em silêncio).
+// O guardião em tools/check-storefront-ux.mjs cobra a igualdade.
 const EDGE_RPC_ALLOWLIST = new Set([
   "check_public_store_slug",
   "storefront_store",
   "storefront_catalog",
+  "storefront_catalog_enrichment",
   "storefront_product",
   "storefront_price",
+  "storefront_price_with_promotions",
   "storefront_fulfillment",
   "storefront_validate_fulfillment",
   "storefront_payment_methods",
   "storefront_submit_order",
   "storefront_order_tracking",
+  "storefront_product_recommendations",
+  "storefront_review_summary",
+  "get_public_order_review_state",
+  "submit_store_order_review",
 ]);
 
 async function publishableKey(): Promise<string> {
