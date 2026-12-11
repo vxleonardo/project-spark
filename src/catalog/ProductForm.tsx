@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import type { CatalogCategory, CatalogProduct } from "./types";
-import { formatPriceBRL, parsePriceInput } from "./types";
+import { formatPriceBRL, parsePriceInput, maskPriceInput } from "./types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -193,7 +193,7 @@ export function ProductForm({
                 inputMode="decimal"
                 value={values.price}
                 aria-invalid={touched && priceInvalid}
-                onChange={(e) => set("price", e.target.value)}
+                onChange={(e) => set("price", maskPriceInput(e.target.value))}
                 placeholder="0,00"
                 className="max-w-[180px]"
               />

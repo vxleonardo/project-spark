@@ -64,6 +64,7 @@ function NovoProduto() {
     { id: crypto.randomUUID(), name: "", price: "" },
     { id: crypto.randomUUID(), name: "", price: "" },
   ]);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const imageInput = useRef<HTMLInputElement | null>(null);
@@ -132,19 +133,34 @@ function NovoProduto() {
 
   async function submit() {
     if (!storeId || !template) return;
+    // Nenhuma saída silenciosa: toda recusa mostra o motivo no formulário
+    // (antes estes returns faziam "cliquei e nada aconteceu" — P1-1 do E2E).
+    setSubmitError(null);
     const price = parsePriceInput(values.price);
-    if (price === null) return;
+    if (price === null) {
+      setSubmitError("Revise o preço do produto.");
+      return;
+    }
 
     const minQty = Number(minimumQuantity.replace(",", "."));
     const stepQty = Number(quantityStep.replace(",", "."));
-    if (needsMeasure && (!Number.isFinite(minQty) || minQty <= 0 || !Number.isFinite(stepQty) || stepQty <= 0)) return;
+    if (needsMeasure && (!Number.isFinite(minQty) || minQty <= 0 || !Number.isFinite(stepQty) || stepQty <= 0)) {
+      setSubmitError("Revise a quantidade mínima e o passo do produto por peso.");
+      return;
+    }
 
     const cleanVariants = variants
       .map((variant) => ({ ...variant, name: variant.name.trim(), parsedPrice: parsePriceInput(variant.price) }))
       .filter((variant) => variant.name.length > 0 || variant.price.trim().length > 0);
 
-    if (needsVariants && cleanVariants.length === 0) return;
-    if (cleanVariants.some((variant) => variant.name.length < 1 || variant.parsedPrice === null || variant.parsedPrice <= 0)) return;
+    if (needsVariants && cleanVariants.length === 0) {
+      setSubmitError("Adicione ao menos uma opção (tamanho ou versão) com nome e preço.");
+      return;
+    }
+    if (cleanVariants.some((variant) => variant.name.length < 1 || variant.parsedPrice === null || variant.parsedPrice <= 0)) {
+      setSubmitError("Revise as opções: cada uma precisa de nome e preço maior que zero.");
+      return;
+    }
 
     const created = await run(
       async () => createProductFromTemplate({
@@ -173,13 +189,14 @@ function NovoProduto() {
           : [],
       }),
       "Produto criado e configurado.",
+      (message) => setSubmitError(message),
     );
 
     if (created?.product?.id && imageFile) {
       await run(async () => {
         const path = await uploadCatalogImage({ storeId, scope: "products", entityId: created.product.id, file: imageFile });
         return setProductImage(storeId, created.product.id, path);
-      }, "Foto adicionada ao produto.");
+      }, "Foto adicionada ao produto.", (message) => setSubmitError(message));
     }
 
     if (created?.product?.id) {
@@ -308,6 +325,15 @@ function NovoProduto() {
             <Button type="button" variant="outline" onClick={() => setVariants((current) => [...current, { id: crypto.randomUUID(), name: "", price: "" }])}><Plus className="mr-1 size-4" /> Adicionar tamanho ou versão</Button>
           </CardContent>
         </Card>
+      ) : null}
+
+      {submitError ? (
+        <p
+          role="alert"
+          className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
+        >
+          {submitError}
+        </p>
       ) : null}
 
       <ProductForm
