@@ -20,13 +20,13 @@ export function AuthLoadingBoundary({ children }: { children: ReactNode }) {
   if (isInitializing) {
     return (
       <div
-        className="flex min-h-screen flex-col items-center justify-center gap-5 bg-[#FAF8F7] px-6"
+        className="flex min-h-screen flex-col items-center justify-center gap-5 bg-background px-6"
         role="status"
         aria-live="polite"
       >
-        <BrandLogo lockup="horizontal" className="h-10 w-auto" />
-        <Loader2 className="size-8 animate-spin text-[#FF4D00]" aria-hidden />
-        <span className="text-sm font-medium text-[#6E646B]">Carregando…</span>
+        <BrandLogo lockup="horizontal" className="h-10 w-auto dark:brightness-0 dark:invert" />
+        <Loader2 className="size-8 animate-spin text-brand" aria-hidden />
+        <span className="text-sm font-medium text-muted-foreground">Carregando…</span>
       </div>
     );
   }
@@ -69,13 +69,13 @@ export function AuthContextErrorState({ signIn }: { signIn?: string }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#FAF8F7] px-4 py-10 text-[#171216]">
-      <div className="w-full max-w-md rounded-[26px] border border-[#E8E2DE] bg-white p-6 shadow-[0_18px_55px_rgba(23,18,22,.08)] sm:p-8">
-        <BrandLogo lockup="horizontal" className="h-9 w-auto" />
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10 text-foreground">
+      <div className="w-full max-w-md rounded-[26px] border border-border bg-card p-6 shadow-[0_18px_55px_rgba(23,18,22,.08)] sm:p-8">
+        <BrandLogo lockup="horizontal" className="h-9 w-auto dark:brightness-0 dark:invert" />
         <h1 className="mt-6 font-display text-2xl font-extrabold tracking-[-.03em]">
           Não conseguimos carregar o seu acesso
         </h1>
-        <p className="mt-3 text-base leading-7 text-[#6E646B]">
+        <p className="mt-3 text-base leading-7 text-muted-foreground">
           Você entrou, mas algo falhou ao buscar as suas informações. Isso pode ser uma falha
           passageira de conexão. Tente de novo — se continuar, saia e entre novamente.
         </p>
@@ -84,7 +84,7 @@ export function AuthContextErrorState({ signIn }: { signIn?: string }) {
             type="button"
             onClick={() => void handleRetry()}
             disabled={retrying || leaving}
-            className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#FF4D00] px-5 text-base font-extrabold text-white shadow-[0_10px_24px_rgba(255,77,0,.20)] transition hover:bg-[#E84800] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand px-5 text-base font-extrabold text-brand-foreground shadow-[0_10px_24px_rgba(255,77,0,.20)] transition hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-60"
           >
             {retrying ? (
               <>
@@ -98,7 +98,7 @@ export function AuthContextErrorState({ signIn }: { signIn?: string }) {
             type="button"
             onClick={() => void handleSignOut()}
             disabled={retrying || leaving}
-            className="inline-flex h-14 w-full items-center justify-center rounded-2xl border border-[#E0D6D0] bg-white px-5 text-base font-extrabold text-[#171216] transition hover:bg-[#F4F1EF] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-14 w-full items-center justify-center rounded-2xl border border-input bg-card px-5 text-base font-extrabold text-foreground transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-60"
           >
             {leaving ? "Saindo…" : "Sair e entrar de novo"}
           </button>

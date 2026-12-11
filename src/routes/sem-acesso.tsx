@@ -71,7 +71,7 @@ function NoAccessPage() {
           </p>
         ) : null}
         <Button
-          className="h-14 w-full rounded-2xl bg-[#FF4D00] text-base font-extrabold text-white shadow-[0_10px_24px_rgba(255,77,0,.20)] hover:bg-[#E84800]"
+          className="h-14 w-full rounded-2xl bg-brand text-base font-extrabold text-brand-foreground shadow-[0_10px_24px_rgba(255,77,0,.20)] hover:bg-brand-strong"
           loading={retrying}
           loadingLabel="Tentando de novo"
           onClick={() => void handleRetry()}

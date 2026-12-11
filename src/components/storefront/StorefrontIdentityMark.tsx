@@ -38,7 +38,7 @@ export function StorefrontIdentityMark({
   });
   const summary = reviews.data;
   const showRating = Boolean(summary && summary.total > 0 && summary.averageRating > 0);
-  const shellClass = `${className} grid shrink-0 place-items-center overflow-hidden rounded-[28px] border border-black/5 bg-white shadow-[0_14px_34px_rgba(44,24,15,.13)]`;
+  const shellClass = `${className} grid shrink-0 place-items-center overflow-hidden rounded-[28px] border border-border bg-card shadow-[0_14px_34px_rgba(44,24,15,.13)]`;
 
   const profile = resolveStorefrontThemeProfile(segment);
   const Icon =
@@ -72,7 +72,7 @@ export function StorefrontIdentityMark({
 
       {showRating ? (
         <span
-          className="absolute -bottom-2 -right-3 inline-flex min-h-8 items-center gap-1 rounded-full border border-black/8 bg-white px-2.5 py-1 text-xs font-black text-foreground shadow-[0_7px_18px_rgba(44,24,15,.14)]"
+          className="absolute -bottom-2 -right-3 inline-flex min-h-8 items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-black text-foreground shadow-[0_7px_18px_rgba(44,24,15,.14)]"
           aria-label={`${summary?.averageRating.toFixed(1)} estrelas em ${summary?.total} avaliações verificadas`}
           title={`${summary?.total} avaliações de pedidos verificados`}
         >

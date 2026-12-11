@@ -14,7 +14,7 @@ export const THEME_STORAGE_KEY = "pediu-aqui:theme";
 /** Cores da meta theme-color por tema resolvido (barra do navegador mobile). */
 const THEME_COLOR: Record<ResolvedTheme, string> = {
   light: "#F8F5F0",
-  dark: "#0B171C",
+  dark: "#171216",
 };
 
 type ThemeContextValue = {

@@ -34,12 +34,12 @@ export function PasswordField({
 
   return (
     <div className="space-y-2.5">
-      <Label htmlFor={id} className="text-sm font-bold text-[#2B183B]">
+      <Label htmlFor={id} className="text-sm font-bold text-foreground">
         {label}
       </Label>
       <div className="relative">
         <LockKeyhole
-          className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#171216]"
+          className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-foreground"
           aria-hidden
         />
         <Input
@@ -53,12 +53,12 @@ export function PasswordField({
           aria-describedby={[error ? errorId : null, describedBy].filter(Boolean).join(" ") || undefined}
           disabled={disabled}
           autoFocus={autoFocus}
-          className="h-14 rounded-2xl border-[#E0D6D0] bg-white pl-12 pr-12 text-base text-[#171216] shadow-none placeholder:text-[#A39A94] focus-visible:border-[#171216]/45 focus-visible:ring-[#171216]/12"
+          className="h-14 rounded-2xl border-input bg-surface pl-12 pr-12 text-base text-foreground shadow-none placeholder:text-muted-foreground focus-visible:border-foreground/45 focus-visible:ring-foreground/12"
         />
         <button
           type="button"
           onClick={() => setVisible((current) => !current)}
-          className="absolute inset-y-0 right-1 flex h-14 w-12 items-center justify-center rounded-xl text-[#171216] transition hover:bg-[#F4F1EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171216]/25"
+          className="absolute inset-y-0 right-1 flex h-14 w-12 items-center justify-center rounded-xl text-foreground transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/25"
           aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
         >
           {visible ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
