@@ -216,7 +216,7 @@ async function runPublicRpc(req: Request, payload: Record<string, unknown>) {
     console.error(`[pediu-backend-api] rpc failed: ${rpc} (${error.code ?? "unknown"})`);
     return response(req, { ok: false, error: "operation_failed" }, 502);
   }
-  return response(req, { ok: true, data });
+  return response(req, { ok: true, data: await enrichStorefrontPayload(admin, rpc, data) });
 }
 
 type AssetCandidate = { path: string; store_id: string };
@@ -253,6 +253,110 @@ async function filterPublicAssetPaths(
   return paths.filter((path) => publicPaths.has(path));
 }
 
+type SignOutcome =
+  | { ok: true; entries: SignedEntry[] }
+  | { ok: false; error: "asset_validation_failed" | "signing_failed" };
+
+type SignedEntry = { path: string | null; signedUrl: string | null };
+
+/**
+ * Núcleo de assinatura compartilhado: valida os caminhos contra os ativos
+ * públicos (mesma regra do action `sign_paths`) e assina em lote.
+ */
+async function signPublicPaths(
+  admin: ReturnType<typeof adminClient>,
+  bucket: string,
+  paths: string[],
+  ttlSeconds: number,
+): Promise<SignOutcome> {
+  let publicPaths: string[];
+  try {
+    publicPaths = await filterPublicAssetPaths(admin, bucket, paths);
+  } catch {
+    return { ok: false, error: "asset_validation_failed" };
+  }
+  if (publicPaths.length === 0) return { ok: true, entries: [] };
+  const { data, error } = await admin.storage.from(bucket).createSignedUrls(publicPaths, ttlSeconds);
+  if (error || !data) return { ok: false, error: "signing_failed" };
+  return { ok: true, entries: data.map((item) => ({ path: item.path, signedUrl: item.signedUrl ?? null })) };
+}
+
+async function signedUrlMap(
+  admin: ReturnType<typeof adminClient>,
+  bucket: "store-branding" | "store-catalog",
+  rawPaths: unknown[],
+): Promise<Map<string, string>> {
+  const paths = Array.from(
+    new Set(
+      rawPaths
+        .filter((value): value is string => typeof value === "string")
+        .map((value) => value.trim())
+        .filter((value) => value.length > 0 && value.length <= 512 && !value.includes("..")),
+    ),
+  ).slice(0, MAX_SIGN_PATHS);
+  const map = new Map<string, string>();
+  if (paths.length === 0) return map;
+  const outcome = await signPublicPaths(admin, bucket, paths, DEFAULT_SIGN_TTL);
+  if (!outcome.ok) return map;
+  for (const entry of outcome.entries) {
+    if (entry.path && entry.signedUrl) map.set(entry.path, entry.signedUrl);
+  }
+  return map;
+}
+
+/**
+ * Vitrine (Ciclo 2/P1): as RPCs públicas de leitura devolvem só `*_path`;
+ * o cliente precisava de uma SEGUNDA invocação (`sign_paths`) antes da
+ * primeira imagem baixar. Aqui a própria resposta da RPC já sai com as
+ * URLs assinadas (`logo_url`, `cover_url`, `image_url`), assinadas com a
+ * mesma validação de ativos públicos do `sign_paths`. Best-effort: se a
+ * assinatura falhar, o payload volta sem as URLs e o cliente cai pro
+ * fluxo antigo de `sign_paths`.
+ */
+async function enrichStorefrontPayload(
+  admin: ReturnType<typeof adminClient>,
+  rpc: string,
+  data: unknown,
+): Promise<unknown> {
+  if (rpc !== "storefront_store" && rpc !== "storefront_catalog" && rpc !== "storefront_product") {
+    return data;
+  }
+  if (!data || typeof data !== "object") return data;
+  const payload = data as Record<string, unknown>;
+  try {
+    if (rpc === "storefront_store") {
+      const settings = payload.settings as Record<string, unknown> | undefined;
+      if (settings && typeof settings === "object") {
+        const signed = await signedUrlMap(admin, "store-branding", [settings.logo_path, settings.cover_path]);
+        if (typeof settings.logo_path === "string") settings.logo_url = signed.get(settings.logo_path) ?? null;
+        if (typeof settings.cover_path === "string") settings.cover_url = signed.get(settings.cover_path) ?? null;
+      }
+    } else if (rpc === "storefront_catalog") {
+      const categories = (Array.isArray(payload.categories) ? payload.categories : []) as Record<string, unknown>[];
+      const products = (Array.isArray(payload.products) ? payload.products : []) as Record<string, unknown>[];
+      const signed = await signedUrlMap(admin, "store-catalog", [
+        ...categories.map((category) => category?.image_path),
+        ...products.map((product) => product?.image_path),
+      ]);
+      for (const item of [...categories, ...products]) {
+        if (item && typeof item.image_path === "string") {
+          item.image_url = signed.get(item.image_path) ?? null;
+        }
+      }
+    } else {
+      const product = payload.product as Record<string, unknown> | undefined;
+      if (product && typeof product === "object" && typeof product.image_path === "string") {
+        const signed = await signedUrlMap(admin, "store-catalog", [product.image_path]);
+        product.image_url = signed.get(product.image_path) ?? null;
+      }
+    }
+  } catch {
+    // Enriquecimento é otimização de performance, nunca requisito: o
+    // cliente mantém o fallback via `sign_paths`.
+  }
+  return payload;
+}
+
 async function signPaths(req: Request, payload: Record<string, unknown>) {
   const bucket = typeof payload.bucket === "string" ? payload.bucket : "";
   if (!SIGNABLE_BUCKETS.has(bucket)) return response(req, { ok: false, error: "bucket_not_allowed" }, 403);
@@ -261,18 +365,11 @@ async function signPaths(req: Request, payload: Record<string, unknown>) {
   if (paths.length > MAX_SIGN_PATHS) return response(req, { ok: false, error: "too_many_paths" }, 400);
   if (paths.length === 0) return response(req, { ok: true, data: [] });
   const admin = adminClient();
-  let publicPaths: string[];
-  try {
-    publicPaths = await filterPublicAssetPaths(admin, bucket, paths);
-  } catch {
-    return response(req, { ok: false, error: "asset_validation_failed" }, 502);
-  }
-  if (publicPaths.length === 0) return response(req, { ok: true, data: [] });
   const requestedTtl = Number(payload.ttlSeconds ?? DEFAULT_SIGN_TTL);
   const ttl = Number.isFinite(requestedTtl) ? Math.max(60, Math.min(Math.floor(requestedTtl), MAX_SIGN_TTL)) : DEFAULT_SIGN_TTL;
-  const { data, error } = await admin.storage.from(bucket).createSignedUrls(publicPaths, ttl);
-  if (error || !data) return response(req, { ok: false, error: "signing_failed" }, 502);
-  return response(req, { ok: true, data: data.map((item) => ({ path: item.path, signedUrl: item.signedUrl ?? null })) });
+  const outcome = await signPublicPaths(admin, bucket, paths, ttl);
+  if (!outcome.ok) return response(req, { ok: false, error: outcome.error }, 502);
+  return response(req, { ok: true, data: outcome.entries });
 }
 
 async function createStoreAccount(req: Request, payload: Record<string, unknown>) {
