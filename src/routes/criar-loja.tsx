@@ -99,6 +99,42 @@ const STEPS = [
   },
 ] as const;
 
+const BRAZILIAN_UFS: { code: string; name: string }[] = [
+  { code: "AC", name: "Acre" },
+  { code: "AL", name: "Alagoas" },
+  { code: "AP", name: "Amapá" },
+  { code: "AM", name: "Amazonas" },
+  { code: "BA", name: "Bahia" },
+  { code: "CE", name: "Ceará" },
+  { code: "DF", name: "Distrito Federal" },
+  { code: "ES", name: "Espírito Santo" },
+  { code: "GO", name: "Goiás" },
+  { code: "MA", name: "Maranhão" },
+  { code: "MT", name: "Mato Grosso" },
+  { code: "MS", name: "Mato Grosso do Sul" },
+  { code: "MG", name: "Minas Gerais" },
+  { code: "PA", name: "Pará" },
+  { code: "PB", name: "Paraíba" },
+  { code: "PR", name: "Paraná" },
+  { code: "PE", name: "Pernambuco" },
+  { code: "PI", name: "Piauí" },
+  { code: "RJ", name: "Rio de Janeiro" },
+  { code: "RN", name: "Rio Grande do Norte" },
+  { code: "RS", name: "Rio Grande do Sul" },
+  { code: "RO", name: "Rondônia" },
+  { code: "RR", name: "Roraima" },
+  { code: "SC", name: "Santa Catarina" },
+  { code: "SP", name: "São Paulo" },
+  { code: "SE", name: "Sergipe" },
+  { code: "TO", name: "Tocantins" },
+];
+
+const STEP_ERROR_KEYS: Record<number, string[]> = {
+  0: ["storeName", "slug", "profileCode", "otherBusinessType"],
+  1: ["city", "state", "phone"],
+  2: ["ownerName", "email", "password"],
+};
+
 const PLAN_NAMES: Record<PlanCode, string> = {
   gratis: "Gratuito",
   essencial: "Essencial",
@@ -158,6 +194,7 @@ function CreateStorePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [slugState, setSlugState] = useState<{ available: boolean } | null>(null);
+  const [slugChecking, setSlugChecking] = useState(false);
   const [slugTouched, setSlugTouched] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
@@ -186,28 +223,40 @@ function CreateStorePage() {
     }
   }, [isInitializing, isAuthenticated, authContext, paid, selected.plan, selected.interval]);
 
-  async function verifySlug(value: string) {
+  /**
+   * Retorna true (disponível), false (em uso) ou null (não deu para conferir
+   * agora). Quem chama decide com o resultado em mãos — nada avança "no escuro".
+   */
+  async function verifySlug(value: string): Promise<boolean | null> {
     const normalized = slugify(value);
     if (normalized.length < 3) {
       setSlugState({ available: false });
-      return;
+      return false;
     }
 
+    setSlugChecking(true);
     try {
       const result = await checkSlug({ data: { slug: normalized } });
       setSlugState({ available: result.available });
+      return result.available;
     } catch {
       setSlugState(null);
+      return null;
+    } finally {
+      setSlugChecking(false);
     }
   }
 
-  function validate(target: number) {
+  function validate(target: number, slugAvailable?: boolean | null) {
     const nextErrors: Record<string, string> = {};
 
     if (target === 0) {
       if (form.storeName.trim().length < 3) nextErrors.storeName = "Informe o nome da loja.";
       if (effectiveSlug.length < 3) nextErrors.slug = "O endereço precisa ter ao menos 3 caracteres.";
-      else if (slugState && !slugState.available) nextErrors.slug = "Esse endereço já está em uso.";
+      else if (slugAvailable === null)
+        nextErrors.slug = "Não conseguimos conferir esse endereço agora. Toque em Continuar para tentar de novo.";
+      else if (slugAvailable === false || (slugAvailable === undefined && slugState && !slugState.available))
+        nextErrors.slug = "Esse endereço já está em uso.";
       if (!form.profileCode) nextErrors.profileCode = "Escolha o tipo da sua loja.";
       if (form.profileCode === "outros" && form.otherBusinessType.trim().length < 2) {
         nextErrors.otherBusinessType = "Informe qual é o seu tipo de negócio.";
@@ -216,7 +265,7 @@ function CreateStorePage() {
 
     if (target === 1) {
       if (form.city.trim().length < 2) nextErrors.city = "Informe a cidade.";
-      if (form.state.trim().length !== 2) nextErrors.state = "Use a sigla do estado.";
+      if (!BRAZILIAN_UFS.some((uf) => uf.code === form.state)) nextErrors.state = "Escolha o estado (UF).";
       if (form.phone.trim().length < 8) nextErrors.phone = "Informe um WhatsApp válido.";
     }
 
@@ -227,7 +276,13 @@ function CreateStorePage() {
       if (!passwordValidation.valid) nextErrors.password = passwordValidation.message;
     }
 
-    setErrors(nextErrors);
+    // Mescla com os erros já mostrados: validar uma etapa não apaga os erros
+    // das outras — só substitui os campos desta etapa.
+    setErrors((previous) => {
+      const merged = { ...previous };
+      for (const key of STEP_ERROR_KEYS[target] ?? []) delete merged[key];
+      return { ...merged, ...nextErrors };
+    });
     return Object.keys(nextErrors).length === 0;
   }
 
@@ -235,7 +290,10 @@ function CreateStorePage() {
     event.preventDefault();
     if (busy) return;
 
-    if (!validate(0) || !validate(1) || !validate(2) || !form.profileCode) {
+    // Confere o endereço de novo, já com o resultado em mãos, antes de validar.
+    const slugAvailable = await verifySlug(effectiveSlug);
+    const results = [validate(0, slugAvailable), validate(1), validate(2)];
+    if (results.some((ok) => !ok) || !form.profileCode) {
       setError("Revise os campos destacados.");
       return;
     }
@@ -299,9 +357,16 @@ function CreateStorePage() {
         [key]: key === "state" ? event.target.value.toUpperCase() : event.target.value,
       }));
 
-  function advance() {
-    if (!validate(step)) return;
-    if (step === 0) void verifySlug(effectiveSlug);
+  async function advance() {
+    if (slugChecking) return;
+    if (step === 0) {
+      // Só avança DEPOIS que a conferência do endereço termina: sem corrida
+      // entre "Continuar" e o resultado da disponibilidade.
+      const slugAvailable = await verifySlug(effectiveSlug);
+      if (!validate(0, slugAvailable)) return;
+    } else if (!validate(step)) {
+      return;
+    }
     setError(null);
     setStep((value) => Math.min(3, value + 1));
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
@@ -374,7 +439,7 @@ function CreateStorePage() {
           </div>
 
           <form onSubmit={submit}>
-            <div className="p-5 sm:p-7 lg:p-8">
+            <div className="p-5 pb-32 sm:p-7 lg:p-8">
               <div className="max-w-3xl">
                 <h1 className="font-display text-3xl font-extrabold tracking-[-.04em] text-[#171216] sm:text-4xl">
                   {STEPS[step].title}
@@ -566,14 +631,22 @@ function CreateStorePage() {
 
                   <div className="space-y-2.5">
                     <Label htmlFor="state" className="font-bold text-[#2B183B]">UF</Label>
-                    <Input
+                    <select
                       id="state"
-                      maxLength={2}
                       value={form.state}
-                      onChange={set("state")}
-                      placeholder="MG"
-                      className={cn(inputClass, "uppercase")}
-                    />
+                      onChange={(event) =>
+                        setForm((value) => ({ ...value, state: event.target.value }))
+                      }
+                      className={cn(inputClass, "w-full appearance-none border px-4")}
+                      aria-label="Estado (UF)"
+                    >
+                      <option value="">Escolha o estado</option>
+                      {BRAZILIAN_UFS.map((uf) => (
+                        <option key={uf.code} value={uf.code}>
+                          {uf.code} — {uf.name}
+                        </option>
+                      ))}
+                    </select>
                     <FieldError value={errors.state} />
                   </div>
                 </div>
@@ -664,7 +737,7 @@ function CreateStorePage() {
               ) : null}
             </div>
 
-            <div className="sticky bottom-0 z-10 border-t border-[#E8E2DE] bg-white/95 p-4 backdrop-blur-xl sm:static sm:px-7 sm:py-5 lg:px-8">
+            <div className="sticky bottom-0 z-10 border-t border-[#E8E2DE] bg-white/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:static sm:px-7 sm:py-5 lg:px-8">
               <div className="flex gap-3">
                 {step > 0 ? (
                   <button
@@ -678,17 +751,19 @@ function CreateStorePage() {
                 ) : null}
                 <button
                   type={step === 3 ? "submit" : "button"}
-                  onClick={step < 3 ? advance : undefined}
-                  disabled={busy}
+                  onClick={step < 3 ? () => void advance() : undefined}
+                  disabled={busy || slugChecking}
                   className="inline-flex h-14 flex-1 items-center justify-center rounded-2xl bg-[#FF4D00] px-5 text-center text-base font-extrabold text-white shadow-[0_10px_24px_rgba(255,77,0,.20)] transition hover:bg-[#E84800] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {busy
                     ? "Criando loja…"
-                    : step === 3
-                      ? paid
-                        ? "Criar loja e continuar"
-                        : "Criar loja grátis"
-                      : "Continuar"}
+                    : slugChecking && step === 0
+                      ? "Conferindo endereço…"
+                      : step === 3
+                        ? paid
+                          ? "Criar loja e continuar"
+                          : "Criar loja grátis"
+                        : "Continuar"}
                 </button>
               </div>
               <p className="mt-3 text-center text-xs text-[#807684] sm:hidden">

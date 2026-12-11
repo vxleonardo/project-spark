@@ -1,6 +1,8 @@
-import { Navigate, useLocation } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { Navigate, useLocation, useNavigate } from "@tanstack/react-router";
+import { Loader2 } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { StoreScopeProvider } from "@/store-scope/StoreScopeProvider";
 
 import { AUTH_ROUTES } from "./auth.routes";
@@ -18,15 +20,92 @@ export function AuthLoadingBoundary({ children }: { children: ReactNode }) {
   if (isInitializing) {
     return (
       <div
-        className="flex min-h-screen items-center justify-center bg-background"
+        className="flex min-h-screen flex-col items-center justify-center gap-5 bg-[#FAF8F7] px-6"
         role="status"
         aria-live="polite"
       >
-        <span className="text-sm text-muted-foreground">Carregando…</span>
+        <BrandLogo lockup="horizontal" className="h-10 w-auto" />
+        <Loader2 className="size-8 animate-spin text-[#FF4D00]" aria-hidden />
+        <span className="text-sm font-medium text-[#6E646B]">Carregando…</span>
       </div>
     );
   }
   return <>{children}</>;
+}
+
+/**
+ * Sessão válida, mas o contexto de acesso não carregou (ex.: a consulta do
+ * contexto falhou). Em vez de jogar a pessoa entre a tela de login e a de
+ * "sem acesso" num ciclo sem explicação, mostramos o erro com duas saídas:
+ * tentar de novo ou sair e entrar de novo.
+ */
+export function AuthContextErrorState({ signIn }: { signIn?: string }) {
+  const { refreshAuthContext, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [retrying, setRetrying] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+
+  async function handleRetry() {
+    if (retrying) return;
+    setRetrying(true);
+    try {
+      const context = await refreshAuthContext();
+      if (context?.profile_active) {
+        await navigate({ to: routeForContext(context) as never, replace: true });
+      }
+    } finally {
+      setRetrying(false);
+    }
+  }
+
+  async function handleSignOut() {
+    if (leaving) return;
+    setLeaving(true);
+    await signOut("local");
+    if (signIn) {
+      await navigate({ to: signIn as never, search: { retorno: undefined } as never, replace: true });
+    }
+    setLeaving(false);
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#FAF8F7] px-4 py-10 text-[#171216]">
+      <div className="w-full max-w-md rounded-[26px] border border-[#E8E2DE] bg-white p-6 shadow-[0_18px_55px_rgba(23,18,22,.08)] sm:p-8">
+        <BrandLogo lockup="horizontal" className="h-9 w-auto" />
+        <h1 className="mt-6 font-display text-2xl font-extrabold tracking-[-.03em]">
+          Não conseguimos carregar o seu acesso
+        </h1>
+        <p className="mt-3 text-base leading-7 text-[#6E646B]">
+          Você entrou, mas algo falhou ao buscar as suas informações. Isso pode ser uma falha
+          passageira de conexão. Tente de novo — se continuar, saia e entre novamente.
+        </p>
+        <div className="mt-7 space-y-3">
+          <button
+            type="button"
+            onClick={() => void handleRetry()}
+            disabled={retrying || leaving}
+            className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#FF4D00] px-5 text-base font-extrabold text-white shadow-[0_10px_24px_rgba(255,77,0,.20)] transition hover:bg-[#E84800] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {retrying ? (
+              <>
+                <Loader2 className="size-5 animate-spin" aria-hidden /> Tentando de novo…
+              </>
+            ) : (
+              "Tentar de novo"
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleSignOut()}
+            disabled={retrying || leaving}
+            className="inline-flex h-14 w-full items-center justify-center rounded-2xl border border-[#E0D6D0] bg-white px-5 text-base font-extrabold text-[#171216] transition hover:bg-[#F4F1EF] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {leaving ? "Saindo…" : "Sair e entrar de novo"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function RequireAuth({ children, signIn }: { children: ReactNode; signIn: string }) {
@@ -36,7 +115,10 @@ export function RequireAuth({ children, signIn }: { children: ReactNode; signIn:
   if (!isAuthenticated) {
     return <Navigate to={signIn} search={{ retorno: location.pathname }} replace />;
   }
-  if (!authContext || !authContext.profile_active) {
+  if (!authContext) {
+    return <AuthContextErrorState signIn={signIn} />;
+  }
+  if (!authContext.profile_active) {
     return <Navigate to={AUTH_ROUTES.noAccess} replace />;
   }
   return <>{children}</>;
@@ -50,7 +132,7 @@ export function RequireEnvironment({
   children: ReactNode;
 }) {
   const { authContext } = useAuth();
-  if (!authContext) return <Navigate to={AUTH_ROUTES.noAccess} replace />;
+  if (!authContext) return <AuthContextErrorState />;
   if (authContext.account_environment !== environment) {
     return <Navigate to={routeForContext(authContext)} replace />;
   }
@@ -74,6 +156,11 @@ export function PublicOnlyRoute({ children }: { children: ReactNode }) {
   if (isInitializing) return <AuthLoadingBoundary>{null}</AuthLoadingBoundary>;
   if (isAuthenticated && authContext) {
     return <Navigate to={routeForContext(authContext)} replace />;
+  }
+  if (isAuthenticated && !authContext) {
+    // Sessão válida sem contexto: mostrar o login de novo criava o ciclo
+    // login → sem-acesso → login. Aqui a pessoa vê o erro e as saídas.
+    return <AuthContextErrorState />;
   }
   return <>{children}</>;
 }
