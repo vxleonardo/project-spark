@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.111.0";
+import { webhookHealthResponse } from "../_shared/webhook-guard.ts";
 
 /**
  * Lote H — Trabalhador da integracao iFood (Merchant API).
@@ -303,8 +304,8 @@ async function verifyWorkerSecret(admin: Admin, candidate: string): Promise<bool
 
 Deno.serve(async (req: Request) => {
   if (req.method === "GET") {
-    const configured = ifoodConfigured();
-    return json(configured ? 200 : 503, { ok: configured, service: "comandiva-ifood-worker", configured });
+    // Health generico (Ciclo 2/S1b): nao expoe estado de configuracao.
+    return webhookHealthResponse("comandiva-ifood-worker");
   }
   if (req.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" });
 

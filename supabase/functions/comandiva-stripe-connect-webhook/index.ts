@@ -1,5 +1,10 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.111.0";
+import {
+  consumeWebhookRateLimit,
+  webhookHealthResponse,
+  webhookRateLimitedResponse,
+} from "../_shared/webhook-guard.ts";
 
 type J = Record<string, unknown>;
 const TOLERANCE_SECONDS = 300;
@@ -47,8 +52,9 @@ async function syncDispute(raw:J,eventId:string,connectedAccount:string|null,eve
 
 Deno.serve(async(req:Request)=>{
   const secret=Deno.env.get("STRIPE_CONNECT_WEBHOOK_SECRET")?.trim()??"";
-  if(req.method==="GET")return response(secret?200:503,{ok:Boolean(secret),provider:"stripe",scope:"connect"});
+  if(req.method==="GET")return webhookHealthResponse("comandiva-stripe-connect-webhook");
   if(req.method!=="POST")return response(405,{ok:false,error:"method_not_allowed"});
+  if(!(await consumeWebhookRateLimit(admin(),"stripe-connect",req)))return webhookRateLimitedResponse();
   const len=Number(req.headers.get("content-length")??0);if(Number.isFinite(len)&&len>MAX_BODY_BYTES)return response(413,{ok:false,error:"payload_too_large"});
   if(!secret)return response(503,{ok:false,error:"webhook_not_configured"});
   const raw=await req.text(),sig=req.headers.get("stripe-signature")??"";if(!await validSignature(raw,sig,secret))return response(401,{ok:false,error:"invalid_signature"});
