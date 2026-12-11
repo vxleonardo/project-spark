@@ -83,6 +83,8 @@ export function WizardThemeFrame({
           <img
             src={logoUrl}
             alt="Comandiva"
+            width={480}
+            height={160}
             className="h-auto w-full max-w-[92px] object-contain sm:max-w-[104px] md:max-w-[112px]"
             style={{ filter: visual.logoFilter }}
           />

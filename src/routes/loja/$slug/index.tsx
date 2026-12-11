@@ -53,6 +53,7 @@ import type { PublicCatalog, PublicStorePayload } from "@/lib/storefront.server"
 import {
   getDefaultStoreBanner,
   getStorefrontThemeVisual,
+  resolveResponsiveDefaultBanner,
   resolveStorefrontThemeProfile,
 } from "@/storefront/default-banners";
 import { useStorefrontPreferences } from "@/storefront/preferences/storefront-preferences";
@@ -233,6 +234,7 @@ function StorefrontPage() {
   const { store, settings, hours, is_open: isOpen } = storePayload;
   const profile = resolveStorefrontThemeProfile(store.segment);
   const effectiveCoverUrl = settings.cover_url || getDefaultStoreBanner(profile);
+  const responsiveCover = resolveResponsiveDefaultBanner(effectiveCoverUrl);
   const visual = getStorefrontThemeVisual(profile);
 
   const ProductFallbackIcon =
@@ -368,7 +370,11 @@ function StorefrontPage() {
       <header className="relative overflow-hidden">
         <div className="relative h-[236px] sm:h-[300px]">
           <img
-            src={effectiveCoverUrl}
+            src={responsiveCover?.src ?? effectiveCoverUrl}
+            srcSet={responsiveCover?.srcSet}
+            sizes={responsiveCover ? "100vw" : undefined}
+            width={responsiveCover?.width}
+            height={responsiveCover?.height}
             alt=""
             className="size-full object-cover"
             fetchPriority="high"
