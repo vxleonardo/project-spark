@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { replaceVariantOptionPrices } from "../advanced-api";
 import { describeVariant, type AdvancedBuilder, type VariantOptionPrice } from "../advanced-types";
 import { useCatalog } from "../CatalogProvider";
-import { formatPriceBRL, parsePriceInput } from "../types";
+import { formatPriceBRL, parsePriceInput, maskPriceInput } from "../types";
 
 /**
  * Preço específico por variação. Quando vazio, vale o preço adicional do item.
@@ -108,7 +108,7 @@ export function VariantPricesCard({
                           aria-label={`Preço de ${item.name} em ${variant.name}`}
                           placeholder="padrão"
                           value={draft[key] ?? ""}
-                          onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
+                          onChange={(e) => setDraft({ ...draft, [key]: maskPriceInput(e.target.value) })}
                         />
                       </td>
                     );

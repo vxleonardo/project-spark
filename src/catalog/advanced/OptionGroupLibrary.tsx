@@ -40,7 +40,7 @@ import {
   type PricingStrategy,
 } from "../advanced-types";
 import { useCatalog } from "../CatalogProvider";
-import { formatPriceBRL, parsePriceInput } from "../types";
+import { formatPriceBRL, parsePriceInput, maskPriceInput } from "../types";
 
 interface GroupDraft extends OptionGroupInput {
   portionEnabled: boolean;
@@ -488,7 +488,7 @@ export function OptionGroupLibrary() {
                                 onChange={(e) =>
                                   setItemDrafts({
                                     ...itemDrafts,
-                                    [group.id]: { ...itemDraft, price: e.target.value },
+                                    [group.id]: { ...itemDraft, price: maskPriceInput(e.target.value) },
                                   })
                                 }
                               />
