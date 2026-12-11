@@ -40,11 +40,11 @@ export function PricingSection({
 
           <div className="mt-7 flex flex-wrap gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#171216] bg-white px-3.5 py-2 text-xs font-extrabold text-[#171216]">
-              <Check className="size-3.5" /> Comece com R$ 0
+              <Check className="size-3.5 shrink-0" /> Comece com R$ 0
             </span>
             {usageBilling?.enabled ? (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#171216] bg-white px-3.5 py-2 text-xs font-extrabold text-[#171216]">
-                <Check className="size-3.5" /> Grátis até {usageBilling.freeOrdersPerMonth} pedidos
+                <Check className="size-3.5 shrink-0" /> Grátis até {usageBilling.freeOrdersPerMonth} pedidos
                 concluídos/mês · depois{" "}
                 {formatBrlCents(usageBilling.pricePerOrderCents, usageBilling.currency)} por pedido
                 excedente
@@ -52,7 +52,7 @@ export function PricingSection({
             ) : null}
             {maximumTrialDays > 0 ? (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#171216] bg-[#FF4D00] px-3.5 py-2 text-xs font-extrabold text-[#171216]">
-                <Sparkles className="size-3.5" /> Até {maximumTrialDays} dias grátis em plano elegível
+                <Sparkles className="size-3.5 shrink-0" /> Até {maximumTrialDays} dias grátis em plano elegível
               </span>
             ) : null}
           </div>

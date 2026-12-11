@@ -15,6 +15,7 @@ import { listMyStores } from "@/store-config/api";
 import type { StoreOption } from "@/store-config/types";
 
 import { setSelectedStoreId, useSelectedStoreId } from "./store-scope";
+import { FINANCIAL_STALE_MS } from "@/lib/query-stale-times";
 
 type StoreScopeValue = {
   storeId: string | null;
@@ -65,7 +66,7 @@ export function StoreScopeProvider({ children }: { children: ReactNode }) {
   const storesQuery = useQuery({
     queryKey: ["store-scope", "stores", authContext?.user_id ?? null],
     queryFn: listMyStores,
-    staleTime: 60_000,
+    staleTime: FINANCIAL_STALE_MS,
     retry: false,
   });
 

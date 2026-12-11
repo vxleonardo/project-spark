@@ -7,6 +7,7 @@ import {
   listStoreWhatsAppConsents,
   listStoreWhatsAppMessageHistory,
 } from "@/lib/store-whatsapp-center.functions";
+import { OPERATIONAL_STALE_MS } from "@/lib/query-stale-times";
 
 export function useStoreWhatsAppConsentSummary(storeId: string | null) {
   const fn = useServerFn(getStoreWhatsAppConsentSummary);
@@ -14,7 +15,7 @@ export function useStoreWhatsAppConsentSummary(storeId: string | null) {
     queryKey: ["store-growth", storeId, "whatsapp-consent-summary"],
     queryFn: () => fn({ data: { storeId: storeId! } }),
     enabled: Boolean(storeId),
-    staleTime: 30_000,
+    staleTime: OPERATIONAL_STALE_MS,
     refetchOnWindowFocus: true,
   });
 }

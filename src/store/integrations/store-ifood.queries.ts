@@ -6,13 +6,14 @@ import {
   fetchStoreIfoodIntegration,
   requestStoreIfoodLink,
 } from "./store-ifood.api";
+import { OPERATIONAL_STALE_MS } from "@/lib/query-stale-times";
 
 export function useStoreIfoodIntegration(storeId: string | null | undefined) {
   return useQuery({
     queryKey: ["store", storeId, "ifood-integration"],
     queryFn: () => fetchStoreIfoodIntegration(storeId ?? null),
     enabled: Boolean(storeId),
-    staleTime: 30_000,
+    staleTime: OPERATIONAL_STALE_MS,
   });
 }
 

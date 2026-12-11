@@ -7,13 +7,14 @@ import {
   listAdminUsageBilling,
   updateAdminUsageBillingConfig,
 } from "@/lib/usage-billing.functions";
+import { FINANCIAL_STALE_MS } from "@/lib/query-stale-times";
 
 export function useAdminUsageBillingConfig() {
   const fn = useServerFn(getAdminUsageBillingConfig);
   return useQuery({
     queryKey: ["platform", "usage-billing", "config"],
     queryFn: () => fn({ data: undefined }),
-    staleTime: 30_000,
+    staleTime: FINANCIAL_STALE_MS,
     retry: 0,
   });
 }

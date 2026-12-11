@@ -8,12 +8,13 @@ import { Badge } from "@/components/ui/badge";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { getOtherProfileDemand } from "@/lib/platform-admin.functions";
+import { OPERATIONAL_STALE_MS } from "@/lib/query-stale-times";
 
 export const Route = createFileRoute("/admin/modelos-solicitados")({ component: RequestedModelsPage });
 
 function RequestedModelsPage(){
   const fn=useServerFn(getOtherProfileDemand);
-  const query=useQuery({queryKey:["admin","other-profile-demand"],queryFn:()=>fn(),staleTime:30_000});
+  const query=useQuery({queryKey:["admin","other-profile-demand"],queryFn:()=>fn(),staleTime: OPERATIONAL_STALE_MS});
   const data=query.data;
   return <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
     <section><div className="flex items-center gap-2 text-[#171216]"><Layers3 className="size-5"/><span className="text-xs font-black uppercase tracking-[.14em]">Expansão de modelos</span></div><h1 className="mt-2 font-display text-3xl font-black tracking-tight">Tipos de loja ainda sem modelo</h1><p className="mt-2 max-w-3xl text-sm text-muted-foreground">Toda escolha “Outro” fica registrada aqui. Use a recorrência para decidir quais novos cardápios, regras e banners devem entrar na Comandiva.</p></section>

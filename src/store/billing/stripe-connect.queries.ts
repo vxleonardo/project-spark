@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { getStripeConnectStatus, getStripeRuntimeReadiness } from "@/lib/stripe-connect.functions";
+import { FINANCIAL_STALE_MS } from "@/lib/query-stale-times";
 
 export function useStripeConnectStatus(storeId: string | null) {
   return useQuery({
@@ -20,6 +21,6 @@ export function useStripeRuntimeReadiness() {
   return useQuery({
     queryKey: ["stripe", "runtime-readiness"],
     queryFn: () => getStripeRuntimeReadiness(),
-    staleTime: 30_000,
+    staleTime: FINANCIAL_STALE_MS,
   });
 }

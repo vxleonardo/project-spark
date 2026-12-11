@@ -15,6 +15,7 @@ import { CART_MESSAGES } from "@/storefront/cart/cart.errors";
 import { useCart } from "@/storefront/cart/cart.context";
 import { useStorefrontPreferences } from "@/storefront/preferences/storefront-preferences";
 import type { PublicProductDetail } from "@/lib/storefront.server";
+import { PUBLIC_STALE_MS } from "@/lib/query-stale-times";
 
 type Selection = { option_group_id: string; option_item_id: string; quantity: number };
 
@@ -61,7 +62,7 @@ export function ProductConfigurator({
   const { data, isPending, isError } = useQuery({
     queryKey: ["storefront-product", slug, productId],
     queryFn: () => fetchProduct(slug, productId),
-    staleTime: 60_000,
+    staleTime: PUBLIC_STALE_MS,
   });
 
   const [variantId, setVariantId] = useState<string | null>(null);

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { OPERATIONAL_STALE_MS } from "@/lib/query-stale-times";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const rpc = supabase.rpc.bind(supabase) as any;
@@ -29,6 +30,6 @@ export function usePlatformStoreIntegrations() {
       if (error) throw new Error(error.message);
       return (data?.links ?? []) as PlatformStoreIntegration[];
     },
-    staleTime: 30_000,
+    staleTime: OPERATIONAL_STALE_MS,
   });
 }

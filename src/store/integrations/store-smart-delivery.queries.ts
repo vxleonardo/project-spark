@@ -7,6 +7,7 @@ import {
   getStoreSmartDeliveryReadiness,
   setStoreSmartDeliveryPause,
 } from "@/lib/store-smart-delivery.functions";
+import { OPERATIONAL_STALE_MS } from "@/lib/query-stale-times";
 
 export function useStoreSmartDeliveryReadiness(storeId: string | null | undefined) {
   const fn = useServerFn(getStoreSmartDeliveryReadiness);
@@ -15,7 +16,7 @@ export function useStoreSmartDeliveryReadiness(storeId: string | null | undefine
     queryKey: ["store", storeId, "smart-delivery-readiness"],
     queryFn: () => fn({ data: { storeId: storeId! } }),
     enabled: Boolean(storeId),
-    staleTime: 30_000,
+    staleTime: OPERATIONAL_STALE_MS,
   });
 }
 
