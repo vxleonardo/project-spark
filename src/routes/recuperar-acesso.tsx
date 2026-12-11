@@ -1,11 +1,13 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Mail } from "lucide-react";
 import { useState } from "react";
 
+import { AuthAlert } from "@/components/auth/AuthAlert";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AUTH_MESSAGES, mapAuthError } from "@/auth/auth.errors";
 import { AUTH_ROUTES } from "@/auth/auth.routes";
 import { useAuth } from "@/auth/useAuth";
 
@@ -25,19 +27,35 @@ export const Route = createFileRoute("/recuperar-acesso")({
   component: RecoveryPage,
 });
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 function RecoveryPage() {
   const { sendPasswordRecovery } = useAuth();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (busy) return;
+    const normalizedEmail = email.trim();
+    if (!EMAIL_PATTERN.test(normalizedEmail)) {
+      setError("Informe um e-mail válido — por exemplo, seu@email.com.");
+      return;
+    }
     setBusy(true);
-    await sendPasswordRecovery(email);
-    setBusy(false);
-    setSent(true);
+    setError(null);
+    try {
+      await sendPasswordRecovery(normalizedEmail);
+      setSent(true);
+    } catch (cause) {
+      // Só distinguimos "enviado" de "falha de envio" (rede/serviço).
+      // Se a conta existe ou não, a mensagem de sucesso continua a mesma.
+      setError(mapAuthError(cause, AUTH_MESSAGES.recoverySendFailed));
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -67,22 +85,42 @@ function RecoveryPage() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-          <div className="space-y-2">
-            <Label htmlFor="recovery-email">E-mail</Label>
-            <Input
-              id="recovery-email"
-              type="email"
-              inputMode="email"
-              enterKeyHint="go"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              disabled={busy}
-              autoFocus
-              className="h-12 text-base"
-            />
+          {error ? <AuthAlert message={error} /> : null}
+          <div className="space-y-2.5">
+            <Label htmlFor="recovery-email" className="text-sm font-bold text-[#2B183B]">
+              E-mail
+            </Label>
+            <div className="relative">
+              <Mail
+                className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#171216]"
+                aria-hidden
+              />
+              <Input
+                id="recovery-email"
+                type="email"
+                inputMode="email"
+                enterKeyHint="go"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  if (error) setError(null);
+                }}
+                disabled={busy}
+                autoFocus
+                placeholder="seu@email.com"
+                aria-invalid={error ? true : undefined}
+                className="h-14 rounded-2xl border-[#E0D6D0] bg-white pl-12 text-base text-[#171216] shadow-none placeholder:text-[#A39A94] focus-visible:border-[#171216]/45 focus-visible:ring-[#171216]/12"
+              />
+            </div>
           </div>
-          <Button type="submit" loading={busy} loadingLabel="Enviando" className="w-full text-base" size="lg">
+          <Button
+            type="submit"
+            loading={busy}
+            loadingLabel="Enviando"
+            className="h-14 w-full rounded-2xl bg-[#FF4D00] text-base font-extrabold text-white shadow-[0_10px_24px_rgba(255,77,0,.20)] hover:bg-[#E84800]"
+            size="lg"
+          >
             {busy ? "Enviando…" : "Enviar link"}
           </Button>
           <p className="text-sm text-muted-foreground">

@@ -9,6 +9,7 @@ export const AUTH_MESSAGES = {
   courierSignInFailed: "Identificador ou senha inválidos.",
   sessionEnded: "Sua sessão terminou. Entre novamente.",
   recoveryFailed: "Não conseguimos concluir a recuperação agora.",
+  recoverySendFailed: "Não conseguimos enviar agora — verifique sua conexão e tente de novo.",
   linkInvalid: "Este link não é mais válido.",
   passwordsDiffer: "As senhas não são iguais.",
   weakPassword: "Escolha uma senha mais segura.",

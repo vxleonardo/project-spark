@@ -182,11 +182,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refreshAuthContext,
 
       async sendPasswordRecovery(email) {
-        const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-          redirectTo: `${allowedOrigin()}${AUTH_ROUTES.resetPassword}`,
-        });
-        // A mensagem exibida é sempre a mesma; nunca revelamos existência de conta.
-        if (error) logAuthFailure("recuperacao_email");
+        let error: unknown = null;
+        try {
+          const result = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+            redirectTo: `${allowedOrigin()}${AUTH_ROUTES.resetPassword}`,
+          });
+          error = result.error;
+        } catch (cause) {
+          error = cause;
+        }
+        if (error) {
+          logAuthFailure("recuperacao_email");
+          // Falha de envio (rede/serviço) é informada com honestidade. Isso não
+          // revela se a conta existe: para e-mail sem conta, o provedor responde
+          // sucesso da mesma forma — a distinção é só "enviado" × "não enviado".
+          throw new AuthFlowError(AUTH_MESSAGES.recoverySendFailed);
+        }
       },
 
       async updatePassword(password) {

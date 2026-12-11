@@ -1,8 +1,10 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LifeBuoy } from "lucide-react";
+import { useState } from "react";
 
 import { AuthShell } from "@/components/auth/AuthShell";
 import { Button } from "@/components/ui/button";
+import { routeForContext } from "@/auth/auth.redirects";
 import { AUTH_ROUTES } from "@/auth/auth.routes";
 import { useAuth } from "@/auth/useAuth";
 
@@ -23,8 +25,26 @@ export const Route = createFileRoute("/sem-acesso")({
 });
 
 function NoAccessPage() {
-  const { signOut } = useAuth();
+  const { signOut, refreshAuthContext } = useAuth();
   const navigate = useNavigate();
+  const [retrying, setRetrying] = useState(false);
+  const [retryFailed, setRetryFailed] = useState(false);
+
+  async function handleRetry() {
+    if (retrying) return;
+    setRetrying(true);
+    setRetryFailed(false);
+    try {
+      const context = await refreshAuthContext();
+      if (context?.profile_active) {
+        await navigate({ to: routeForContext(context) as never, replace: true });
+        return;
+      }
+      setRetryFailed(true);
+    } finally {
+      setRetrying(false);
+    }
+  }
 
   return (
     <AuthShell
@@ -44,6 +64,20 @@ function NoAccessPage() {
             acesso. Assim que liberado, basta entrar novamente.
           </p>
         </div>
+        {retryFailed ? (
+          <p role="status" className="text-sm font-medium text-danger">
+            Ainda não conseguimos liberar o seu acesso. Tente de novo em instantes ou saia e entre
+            novamente.
+          </p>
+        ) : null}
+        <Button
+          className="h-14 w-full rounded-2xl bg-[#FF4D00] text-base font-extrabold text-white shadow-[0_10px_24px_rgba(255,77,0,.20)] hover:bg-[#E84800]"
+          loading={retrying}
+          loadingLabel="Tentando de novo"
+          onClick={() => void handleRetry()}
+        >
+          {retrying ? "Tentando de novo…" : "Tentar de novo"}
+        </Button>
         <Button
           variant="outline"
           className="h-12 w-full"
@@ -51,7 +85,7 @@ function NoAccessPage() {
             void signOut("local").then(() => navigate({ to: AUTH_ROUTES.storeSignIn as never }))
           }
         >
-          Sair da conta
+          Sair e entrar de novo
         </Button>
       </div>
     </AuthShell>
