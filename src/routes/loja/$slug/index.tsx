@@ -32,6 +32,15 @@ import { OrderingContextBar } from "@/components/storefront/OrderingContextBar";
 const ProductConfigurator = lazy(() =>
   import("@/components/storefront/ProductConfigurator").then((m) => ({ default: m.ProductConfigurator })),
 );
+// Ciclo 2 · P2: a casca do configurador também é sob demanda e exclusiva
+// por dispositivo — Sheet só no celular, Dialog só no desktop; nenhum dos
+// dois entra no chunk inicial da rota.
+const ProductSheet = lazy(() =>
+  import("@/components/storefront/ProductSheet").then((m) => ({ default: m.ProductSheet })),
+);
+const ProductDialog = lazy(() =>
+  import("@/components/storefront/ProductDialog").then((m) => ({ default: m.ProductDialog })),
+);
 import { StorefrontIdentityMark } from "@/components/storefront/StorefrontIdentityMark";
 import { WEEKDAY_LABELS, brl, foldText, shortTime } from "@/components/storefront/format";
 import { Reveal } from "@/components/motion/Reveal";
@@ -39,8 +48,6 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { PublicCatalog, PublicStorePayload } from "@/lib/storefront.server";
 import {
@@ -538,12 +545,15 @@ function StorefrontPage() {
               </div>
 
               <ul className="mt-4 space-y-3">
-                {items.map((product, productIndex) => {
+                {items.map((product) => {
                   const favorite = preferences.isFavorite(product.id);
                   const promotion = promotionFor(product);
                   const originalLabel = promotion ? originalPriceLabel(product, promotion) : null;
                   return (
-                    <Reveal as="li" key={product.id} delay={Math.min(productIndex, 6) * 45}>
+                    // Sem Reveal por item (Ciclo 2 · P2): a animação de entrada
+                    // é só da seção; a linha usa virtualização por CSS
+                    // (catalog-defer-item) — zero observers/estado por produto.
+                    <li key={product.id} className="catalog-defer-item">
                       <div className="relative">
                         <button
                           type="button"
@@ -601,7 +611,7 @@ function StorefrontPage() {
                           <Heart className={`size-5 ${favorite ? "fill-brand text-brand" : "text-foreground/70"}`} />
                         </button>
                       </div>
-                    </Reveal>
+                    </li>
                   );
                 })}
               </ul>
@@ -625,41 +635,25 @@ function StorefrontPage() {
 
       <CartBar slug={slug} />
 
-      {isMobile ? (
-        <Sheet open={Boolean(produto)} onOpenChange={(open) => !open && closeProduct()}>
-          <SheetContent side="bottom" className="flex h-[min(92dvh,52rem)] max-h-[calc(100dvh-env(safe-area-inset-top))] flex-col gap-0 rounded-t-2xl px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-            <SheetHeader className="px-0"><SheetTitle className="sr-only">Detalhes do item</SheetTitle></SheetHeader>
-            {produto ? (
-              <Suspense
-                fallback={
-                  <div className="flex flex-1 items-center justify-center py-16" role="status" aria-label="Carregando detalhes do item">
-                    <span className="size-8 animate-spin rounded-full border-2 border-muted border-t-brand" aria-hidden="true" />
-                  </div>
-                }
-              >
-                <ProductConfigurator slug={slug} productId={produto} storeOpen={isOpen} editLineId={linha ?? null} onClose={closeProduct} />
-              </Suspense>
-            ) : null}
-          </SheetContent>
-        </Sheet>
-      ) : (
-        <Dialog open={Boolean(produto)} onOpenChange={(open) => !open && closeProduct()}>
-          <DialogContent className="flex h-[min(85dvh,52rem)] max-w-xl flex-col gap-0 overflow-hidden rounded-2xl p-4">
-            <DialogHeader className="p-0"><DialogTitle className="sr-only">Detalhes do item</DialogTitle></DialogHeader>
-            {produto ? (
-              <Suspense
-                fallback={
-                  <div className="flex flex-1 items-center justify-center py-16" role="status" aria-label="Carregando detalhes do item">
-                    <span className="size-8 animate-spin rounded-full border-2 border-muted border-t-brand" aria-hidden="true" />
-                  </div>
-                }
-              >
-                <ProductConfigurator slug={slug} productId={produto} storeOpen={isOpen} editLineId={linha ?? null} onClose={closeProduct} />
-              </Suspense>
-            ) : null}
-          </DialogContent>
-        </Dialog>
-      )}
+      {produto ? (
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-50 flex items-center justify-center" role="status" aria-label="Carregando detalhes do item">
+              <span className="size-8 animate-spin rounded-full border-2 border-muted border-t-brand" aria-hidden="true" />
+            </div>
+          }
+        >
+          {isMobile ? (
+            <ProductSheet onClose={closeProduct}>
+              <ProductConfigurator slug={slug} productId={produto} storeOpen={isOpen} editLineId={linha ?? null} onClose={closeProduct} />
+            </ProductSheet>
+          ) : (
+            <ProductDialog onClose={closeProduct}>
+              <ProductConfigurator slug={slug} productId={produto} storeOpen={isOpen} editLineId={linha ?? null} onClose={closeProduct} />
+            </ProductDialog>
+          )}
+        </Suspense>
+      ) : null}
     </main>
   );
 }
