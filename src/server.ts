@@ -30,25 +30,21 @@ function withSecurityHeaders(response: Response): Response {
     "strict-transport-security",
     "max-age=31536000; includeSubDomains",
   );
-  // CSP conservadora (Onda 2/S1): so as diretivas que nao quebram o app
-  // nem o preview do editor Lovable (frame-ancestors inclui lovable.dev).
-  // default-src restritivo fica como follow-up: exige inventario de
-  // origens (Supabase, Fonts, Stripe) para nao quebrar em silencio.
+  // CSP estrita ENFORCED (Perfeicao C3/SEO-producao): a politica que
+  // rodou em Report-Only desde o C2/C1 foi promovida a bloqueio,
+  // consolidada num unico header com o frame-ancestors da CSP minima
+  // original (Onda 2/S1 — mantem o preview do editor Lovable).
+  // Inventario de origens conferido no codigo: o navegador so fala com
+  // a propria origem e com o Supabase (REST/Auth/Storage/Realtime
+  // https+wss, imagens do Storage); previews usam data:/blob:
+  // (URL.createObjectURL); fontes sao self-hosted (public/fonts);
+  // Stripe/BrasilAPI/maps sao server-side ou links de navegacao.
+  // Scripts/estilos inline seguem permitidos (bootstrap de tema e
+  // hidratacao do TanStack) — migrar pra nonce e o proximo passo.
+  // report-uri fica: violacoes reais continuam chegando em
+  // /api/csp-report como telemetria pos-enforce.
   headers.set(
     "content-security-policy",
-    "object-src 'none'; base-uri 'self'; frame-ancestors 'self' https://lovable.dev https://*.lovable.dev",
-  );
-  // CSP estrita em Report-Only (Perfeicao C2/C1): NAO bloqueia nada —
-  // so coleta violacoes reais em /api/csp-report antes de um futuro
-  // endurecimento da politica vigente acima. Excecoes derivadas do
-  // codigo: Supabase (REST/Auth/Storage/Realtime https+wss), imagens
-  // do Storage + data:/blob: (previews via URL.createObjectURL),
-  // scripts/estilos inline (bootstrap do Supabase, tema e hidratacao
-  // do TanStack — migrar pra nonce e o passo seguinte ao endurecer).
-  // Fontes sao self-hosted (public/fonts), logo font-src 'self'.
-  // frame-ancestors fica de fora aqui: ja vale na politica enforced.
-  headers.set(
-    "content-security-policy-report-only",
     [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline'",
@@ -59,6 +55,7 @@ function withSecurityHeaders(response: Response): Response {
       "media-src 'self' blob: data: https://*.supabase.co",
       "worker-src 'self' blob:",
       "frame-src 'self'",
+      "frame-ancestors 'self' https://lovable.dev https://*.lovable.dev",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
