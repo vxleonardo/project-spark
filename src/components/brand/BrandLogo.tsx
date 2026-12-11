@@ -6,10 +6,17 @@ export type BrandLockup = "horizontal" | "stacked";
 export type BrandSymbolTone = "auto" | "carbon-teal" | "carbon" | "teal" | "white";
 
 const BRAND_NAME = "Comandiva";
-const HORIZONTAL_LOGO = "/brand/comandiva-logo-horizontal.png";
-const STACKED_LOGO = "/brand/comandiva-logo-stacked.png";
-const SYMBOL = "/brand/comandiva-symbol.png";
-const WORDMARK = "/brand/comandiva-wordmark.png";
+// SVGs oficiais (gerados por tools/generate-comandiva-brand.mjs): o lockup
+// PNG tem 2072px e era exibido a 32-40px. width/height = viewBox de cada SVG,
+// declarados para reservar o espaco e evitar CLS.
+const HORIZONTAL_LOGO = "/brand/comandiva-logo-horizontal.svg";
+const HORIZONTAL_SIZE = { width: 414, height: 64 } as const;
+const STACKED_LOGO = "/brand/comandiva-logo-stacked.svg";
+const STACKED_SIZE = { width: 228, height: 115 } as const;
+const SYMBOL = "/brand/comandiva-symbol.svg";
+const SYMBOL_SIZE = { width: 64, height: 64 } as const;
+const WORDMARK = "/brand/comandiva-wordmark.svg";
+const WORDMARK_SIZE = { width: 10857, height: 1630 } as const;
 
 function shouldRenderMonochrome(tone: BrandTone | BrandSymbolTone, className?: string) {
   return tone === "white" || tone === "monochrome" || /(?:^|\s)(?:brightness-0|invert)(?:\s|$)/.test(className ?? "");
@@ -30,6 +37,7 @@ export function BrandLogo({
   return (
     <img
       src={lockup === "stacked" ? STACKED_LOGO : HORIZONTAL_LOGO}
+      {...(lockup === "stacked" ? STACKED_SIZE : HORIZONTAL_SIZE)}
       alt={BRAND_NAME}
       data-no-dim
       className={cn(
@@ -57,6 +65,7 @@ export function BrandSymbol({
   return (
     <img
       src={SYMBOL}
+      {...SYMBOL_SIZE}
       alt="Símbolo Comandiva"
       data-no-dim
       className={cn("size-11 shrink-0 object-contain", monochrome && "brightness-0 invert", className)}
@@ -71,6 +80,7 @@ export function BrandWordmark({ className }: { className?: string }) {
   return (
     <img
       src={WORDMARK}
+      {...WORDMARK_SIZE}
       alt={BRAND_NAME}
       data-no-dim
       className={cn("h-8 w-auto shrink-0 object-contain", className)}

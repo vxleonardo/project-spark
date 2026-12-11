@@ -95,7 +95,7 @@ export type PublicStoreSettings = {
   welcome_message: string | null;
   closed_message: string | null;
   min_order_amount: number;
-  default_prep_minutes: number;
+  default_prep_minutes: number | null;
   logo_url: string | null;
   cover_url: string | null;
 };
@@ -127,13 +127,18 @@ export async function loadPublicStore(rawSlug: string): Promise<PublicStorePaylo
   return {
     store: payload.store as PublicStore,
     settings: {
-      brand_primary: settings.brand_primary ?? "#0f766e",
-      brand_accent: settings.brand_accent ?? "#14b8a6",
+      // Fallback = tokens atuais da marca (comandiva-theme.css), nunca a paleta antiga.
+      brand_primary: settings.brand_primary ?? "#ff4d00",
+      brand_accent: settings.brand_accent ?? "#ff6a2b",
       description: settings.description ?? null,
       welcome_message: settings.welcome_message ?? null,
       closed_message: settings.closed_message ?? null,
       min_order_amount: Number(settings.min_order_amount ?? 0),
-      default_prep_minutes: Number(settings.default_prep_minutes ?? 30),
+      // Sem config da loja, o preparo e omitido na vitrine — nunca um numero inventado.
+      default_prep_minutes:
+        typeof settings.default_prep_minutes === "number" && settings.default_prep_minutes > 0
+          ? settings.default_prep_minutes
+          : null,
       logo_url: settings.logo_path ? (signed.get(settings.logo_path) ?? null) : null,
       cover_url: settings.cover_path ? (signed.get(settings.cover_path) ?? null) : null,
     },

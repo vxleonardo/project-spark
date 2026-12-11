@@ -18,8 +18,6 @@ export const PUBLIC_ROUTE_PREFIXES = [
   "/",
   "/loja",
   "/criar-loja",
-  "/preview",
-  "/design-system",
   "/entrar",
   "/recuperar-acesso",
   "/redefinir-senha",

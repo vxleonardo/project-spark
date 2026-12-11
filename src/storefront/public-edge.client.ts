@@ -102,13 +102,18 @@ export async function loadPublicStoreFromBrowser(rawSlug: string): Promise<Publi
   return {
     store,
     settings: {
-      brand_primary: typeof settings.brand_primary === "string" ? settings.brand_primary : "#0f766e",
-      brand_accent: typeof settings.brand_accent === "string" ? settings.brand_accent : "#14b8a6",
+      // Fallback = tokens atuais da marca (comandiva-theme.css), nunca a paleta antiga.
+      brand_primary: typeof settings.brand_primary === "string" ? settings.brand_primary : "#ff4d00",
+      brand_accent: typeof settings.brand_accent === "string" ? settings.brand_accent : "#ff6a2b",
       description: typeof settings.description === "string" ? settings.description : null,
       welcome_message: typeof settings.welcome_message === "string" ? settings.welcome_message : null,
       closed_message: typeof settings.closed_message === "string" ? settings.closed_message : null,
       min_order_amount: Number(settings.min_order_amount ?? 0),
-      default_prep_minutes: Number(settings.default_prep_minutes ?? 30),
+      // Sem config da loja, o preparo e omitido na vitrine — nunca um numero inventado.
+      default_prep_minutes:
+        typeof settings.default_prep_minutes === "number" && settings.default_prep_minutes > 0
+          ? settings.default_prep_minutes
+          : null,
       logo_url: typeof settings.logo_path === "string" ? (signed.get(settings.logo_path) ?? null) : null,
       cover_url: typeof settings.cover_path === "string" ? (signed.get(settings.cover_path) ?? null) : null,
     },
