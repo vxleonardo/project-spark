@@ -102,7 +102,7 @@ export const getMyStoreUsageBilling = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => storeUsageInput.parse(data))
   .handler(async ({ data, context }) => {
-    const rpc = context.supabase.rpc as unknown as RpcCaller;
+    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as RpcCaller;
     const result = await rpc("get_my_store_usage_billing", { _store_id: data.storeId, _month: data.month ?? null });
     if (result.error) throw result.error;
     return result.data as UsageBillingSummary;
@@ -111,7 +111,7 @@ export const getMyStoreUsageBilling = createServerFn({ method: "GET" })
 export const getAdminUsageBillingConfig = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const rpc = context.supabase.rpc as unknown as RpcCaller;
+    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as RpcCaller;
     const result = await rpc("admin_get_usage_billing_config");
     if (result.error) throw result.error;
     return result.data as UsageBillingConfig;
@@ -121,7 +121,7 @@ export const updateAdminUsageBillingConfig = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => configInput.parse(data))
   .handler(async ({ data, context }) => {
-    const rpc = context.supabase.rpc as unknown as RpcCaller;
+    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as RpcCaller;
     const result = await rpc("admin_update_usage_billing_config", {
       _enabled: data.enabled,
       _free_orders_per_month: data.freeOrdersPerMonth,
@@ -135,7 +135,7 @@ export const listAdminUsageBilling = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => monthInput.parse(data))
   .handler(async ({ data, context }) => {
-    const rpc = context.supabase.rpc as unknown as RpcCaller;
+    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as RpcCaller;
     const result = await rpc("admin_list_usage_billing", { _month: data.month ?? null });
     if (result.error) throw result.error;
     return result.data as AdminUsageBillingList;
@@ -145,7 +145,7 @@ export const closeAdminUsageBillingCycle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => closeInput.parse(data))
   .handler(async ({ data, context }) => {
-    const rpc = context.supabase.rpc as unknown as RpcCaller;
+    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as RpcCaller;
     const result = await rpc("admin_close_usage_billing_cycle", { _month: data.month, _store_id: data.storeId ?? null });
     if (result.error) throw result.error;
     return result.data as CloseUsageBillingCycleResult;
