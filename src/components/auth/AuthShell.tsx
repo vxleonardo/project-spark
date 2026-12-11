@@ -3,6 +3,7 @@ import { ArrowLeft, Check, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { cn } from "@/lib/utils";
 
 export function AuthShell({
@@ -25,6 +26,9 @@ export function AuthShell({
       data-ui-release="comandiva-auth-redesign-2026-08-20-v2"
       className="relative min-h-dvh overflow-hidden bg-background text-foreground lg:grid lg:grid-cols-[.9fr_1.1fr]"
     >
+      {/* Alternar tema: canto superior direito do shell, fora do card,
+          visivel em todas as telas de acesso sem deslocar o conteudo. */}
+      <ThemeToggle className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6 lg:right-10 lg:top-8" />
       <aside className="relative hidden overflow-hidden border-r border-border bg-surface-muted px-12 py-12 lg:flex lg:flex-col lg:justify-between xl:px-16">
         <div className="pointer-events-none absolute -left-24 top-24 size-80 rounded-full bg-foreground/8 blur-3xl" />
         <div className="pointer-events-none absolute -right-16 bottom-12 size-72 rounded-full bg-brand/10 blur-3xl" />

@@ -27,6 +27,7 @@ import { useAuth } from "@/auth/useAuth";
 import { AuthAlert } from "@/components/auth/AuthAlert";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { checkStoreSlug, createStoreAccount } from "@/lib/store-onboarding.functions";
@@ -420,12 +421,15 @@ function CreateStorePage() {
           <Link to="/" aria-label="Comandiva, voltar ao início">
             <BrandLogo lockup="horizontal" className="h-9 w-auto dark:brightness-0 dark:invert sm:h-10" />
           </Link>
-          <Link
-            to="/entrar/loja"
-            className="hidden text-sm font-bold text-foreground hover:underline sm:inline-flex"
-          >
-            Já possui conta? Entrar
-          </Link>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
+            <Link
+              to="/entrar/loja"
+              className="hidden text-sm font-bold text-foreground hover:underline sm:inline-flex"
+            >
+              Já possui conta? Entrar
+            </Link>
+          </div>
         </div>
       </header>
 
