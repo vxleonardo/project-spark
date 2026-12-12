@@ -12,7 +12,7 @@ import {
   useCustomerWizard,
 } from "@/storefront/customer/customer-wizard.context";
 import { CartProvider } from "@/storefront/cart/cart.context";
-import { getDefaultStoreBanner } from "@/storefront/default-banners";
+import { getDefaultStoreBanner, resolveResponsiveDefaultBanner } from "@/storefront/default-banners";
 import { loadStorefrontForRoute } from "@/storefront/public-edge";
 import { OG_IMAGE_PATH, absoluteUrl } from "@/lib/site.functions";
 
@@ -152,6 +152,14 @@ export const Route = createFileRoute("/loja/$slug")({
     // precisa continuar relativo — absolutizar com a origem canônica
     // gerava preload cross-origin em preview/dev, bloqueado pelo CSP.
     const coverPreload = settings?.cover_url || undefined;
+    // Capa padrao (loja sem capa propria): o <img> usa as variantes WebP
+    // via srcSet (resolveResponsiveDefaultBanner) — o preload precisa
+    // espelhar essa selecao. Preloadar o PNG cru baixava ~1,9 MB a toa e
+    // disputava banda com o LCP (medido no Lighthouse de producao:
+    // vitrine mobile 38, LCP ~13 s, 1.724 KiB desperdicados no PNG).
+    const responsiveCoverPreload = coverPreload
+      ? resolveResponsiveDefaultBanner(coverPreload)
+      : null;
 
     return {
       meta: [
@@ -181,9 +189,20 @@ export const Route = createFileRoute("/loja/$slug")({
         // (falha real na auditoria canonical do Lighthouse).
         // A capa é o elemento visual dominante da vitrine: preload no head
         // (mesma URL assinada que o <img> usa) encurta a descoberta do LCP.
-        ...(coverPreload
-          ? [{ rel: "preload", as: "image", href: coverPreload, fetchPriority: "high" } as const]
-          : []),
+        ...(responsiveCoverPreload
+          ? [
+              {
+                rel: "preload",
+                as: "image",
+                href: responsiveCoverPreload.src,
+                imageSrcSet: responsiveCoverPreload.srcSet,
+                imageSizes: "100vw",
+                fetchPriority: "high",
+              } as const,
+            ]
+          : coverPreload
+            ? [{ rel: "preload", as: "image", href: coverPreload, fetchPriority: "high" } as const]
+            : []),
       ],
       scripts: [
         {

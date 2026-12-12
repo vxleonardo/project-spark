@@ -80,6 +80,12 @@ const checks = [
     ],
     reason: "rastreamento deve manter o segredo fora da URL persistente e nunca ser cacheado",
   },
+  {
+    path: "src/routes/loja/$slug/route.tsx",
+    markers: ["resolveResponsiveDefaultBanner", "imageSrcSet", "imageSizes"],
+    reason:
+      "preload da capa padrao precisa espelhar o srcSet WebP do <img>; preloadar o PNG cru baixava ~1,9 MB e disputava banda com o LCP (Lighthouse de producao, rodada 03:36 de 12/12)",
+  },
 ];
 
 const violations = [];
