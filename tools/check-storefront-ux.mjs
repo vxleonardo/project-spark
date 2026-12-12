@@ -81,6 +81,12 @@ const checks = [
     reason: "rastreamento deve manter o segredo fora da URL persistente e nunca ser cacheado",
   },
   {
+    path: "src/lib/storefront-head.functions.ts",
+    markers: ["catalogPromise", "await catalogPromise"],
+    reason:
+      "loja e catalogo do head precisam disparar em paralelo; voltar a sequencial reintroduz uma onda extra no TTFB do SSR da vitrine (rodada 06:36 de 12/12)",
+  },
+  {
     path: "src/routes/loja/$slug/route.tsx",
     markers: ["resolveResponsiveDefaultBanner", "imageSrcSet", "imageSizes"],
     reason:
