@@ -95,13 +95,18 @@ for (const check of checks) {
 
 // CORS das rotas públicas nunca pode voltar a ser curinga: os chamadores
 // são same-origin e a reflexão de origem mora em public-cors.server.ts.
+// A detecção é por regex tolerante a formatação (aspas simples/duplas/
+// crase, espaços, quebra de linha): a string exata anterior deixava
+// passar qualquer variante reformatada do mesmo defeito.
+const WILDCARD_CORS_PATTERN =
+  /["'`]Access-Control-Allow-Origin["'`]\s*:\s*["'`]\*["'`]/;
 async function scanForWildcardCors(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) await scanForWildcardCors(full);
     else if (entry.name.endsWith(".ts") || entry.name.endsWith(".tsx")) {
       const source = await readFile(full, "utf8");
-      if (source.includes('"Access-Control-Allow-Origin": "*"')) {
+      if (WILDCARD_CORS_PATTERN.test(source)) {
         violations.push(
           `${relative(root, full)}: CORS curinga proibido — use publicCorsHeaders de @/lib/public-cors.server`,
         );
