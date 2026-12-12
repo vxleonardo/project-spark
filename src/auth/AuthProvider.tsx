@@ -1,7 +1,6 @@
 import type { Session, User } from "@supabase/supabase-js";
+import { useRouterState } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-
-import { supabase } from "@/integrations/supabase/client";
 import {
   prioritizeStoreIds,
   setSelectedStoreId,
@@ -15,7 +14,38 @@ import { AUTH_ROUTES } from "./auth.routes";
 import type { AuthContextData, AuthValue } from "./auth.types";
 import { courierIdentifierToSyntheticEmail, validateCourierIdentifier } from "./courierIdentifier";
 
+// O cliente Supabase (auth/realtime/storage, ~200 KB) só é necessário nas
+// áreas com sessão. Carregá-lo sob demanda tira esse peso do chunk inicial
+// das páginas públicas: vitrine e landing não têm nenhum consumidor de
+// useAuth (auditoria de consumidores em src/, Ciclo 3 — 12/12/2026).
+type SupabaseBrowserClient = (typeof import("@/integrations/supabase/client"))["supabase"];
+
+let supabasePromise: Promise<SupabaseBrowserClient> | null = null;
+
+function loadSupabase(): Promise<SupabaseBrowserClient> {
+  supabasePromise ??= import("@/integrations/supabase/client").then((m) => m.supabase);
+  return supabasePromise;
+}
+
+// Rotas cujas telas consomem useAuth ou disparam ações de sessão: login,
+// áreas logadas (loja/entregador/admin), criar-loja e os fluxos de senha.
+const AUTH_ROUTE_PREFIXES = [
+  "/entrar",
+  "/app",
+  "/admin",
+  "/criar-loja",
+  "/recuperar-acesso",
+  "/redefinir-senha",
+  "/trocar-senha-inicial",
+  "/sem-acesso",
+] as const;
+
+function routeNeedsAuth(pathname: string): boolean {
+  return AUTH_ROUTE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
 async function loadAuthContext(): Promise<AuthContextData | null> {
+  const supabase = await loadSupabase();
   const { data, error } = await supabase.rpc("get_my_auth_context");
   if (error) {
     logAuthFailure("carregar_contexto");
@@ -50,33 +80,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return next;
   }, []);
 
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const needsAuth = routeNeedsAuth(pathname);
+
   useEffect(() => {
     mounted.current = true;
 
+    if (!needsAuth) {
+      // Página pública: nenhum consumidor de sessão nesta rota, então o
+      // cliente Supabase nem é baixado aqui. O isInitializing exposto no
+      // contexto é mascarado para false fora das rotas de sessão (ver o
+      // useMemo do valor), então nada precisa mudar de estado aqui.
+      return () => {
+        mounted.current = false;
+      };
+    }
+
     let unsubscribe: () => void = () => undefined;
 
-    try {
-      // Única assinatura de onAuthStateChange em toda a aplicação.
-      const { data: subscription } = supabase.auth.onAuthStateChange((event, nextSession) => {
+    void (async () => {
+      try {
+        const supabase = await loadSupabase();
         if (!mounted.current) return;
-        setSession(nextSession);
-        setUser(nextSession?.user ?? null);
 
-        if (event === "PASSWORD_RECOVERY") setIsRecoverySession(true);
-        if (event === "SIGNED_OUT") {
-          setSelectedStoreId(null);
-          setAuthContext(null);
-          setIsRecoverySession(false);
-          return;
-        }
-        if (event === "SIGNED_IN" || event === "USER_UPDATED" || event === "INITIAL_SESSION") {
-          // Trabalho assíncrono fora do callback para não bloquear o SDK.
-          if (nextSession) queueMicrotask(() => void refreshAuthContext());
-        }
-      });
-      unsubscribe = () => subscription.subscription.unsubscribe();
+        // Única assinatura de onAuthStateChange em toda a aplicação.
+        const { data: subscription } = supabase.auth.onAuthStateChange((event, nextSession) => {
+          if (!mounted.current) return;
+          setSession(nextSession);
+          setUser(nextSession?.user ?? null);
 
-      void (async () => {
+          if (event === "PASSWORD_RECOVERY") setIsRecoverySession(true);
+          if (event === "SIGNED_OUT") {
+            setSelectedStoreId(null);
+            setAuthContext(null);
+            setIsRecoverySession(false);
+            return;
+          }
+          if (event === "SIGNED_IN" || event === "USER_UPDATED" || event === "INITIAL_SESSION") {
+            // Trabalho assíncrono fora do callback para não bloquear o SDK.
+            if (nextSession) queueMicrotask(() => void refreshAuthContext());
+          }
+        });
+        unsubscribe = () => subscription.subscription.unsubscribe();
+
         try {
           const { data } = await supabase.auth.getSession();
           if (!mounted.current) return;
@@ -88,23 +134,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } finally {
           if (mounted.current) setIsInitializing(false);
         }
-      })();
-    } catch (error) {
-      // Uma configuração ausente não pode derrubar páginas públicas.
-      console.error("[auth] cliente de autenticação indisponível", error);
-      queueMicrotask(() => {
-        if (mounted.current) setIsInitializing(false);
-      });
-    }
+      } catch (error) {
+        // Uma configuração ausente não pode derrubar páginas públicas.
+        console.error("[auth] cliente de autenticação indisponível", error);
+        queueMicrotask(() => {
+          if (mounted.current) setIsInitializing(false);
+        });
+      }
+    })();
 
     return () => {
       mounted.current = false;
       unsubscribe();
     };
-  }, [refreshAuthContext]);
+  }, [refreshAuthContext, needsAuth]);
 
   const signInWithEmail = useCallback(
     async (email: string, password: string, expected: "store" | "platform_admin") => {
+      const supabase = await loadSupabase();
       const { error } = await supabase.auth.signInWithPassword({
         email: email.trim().toLowerCase(),
         password,
@@ -133,7 +180,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       user,
       authContext: effectiveAuthContext,
-      isInitializing,
+      isInitializing: needsAuth && isInitializing,
       isAuthenticated: Boolean(session),
       requiresPasswordChange: effectiveAuthContext?.requires_password_change === true,
       isRecoverySession,
@@ -147,6 +194,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           throw new AuthFlowError(AUTH_MESSAGES.courierSignInFailed);
         }
         const syntheticEmail = await courierIdentifierToSyntheticEmail(validation.value);
+        const supabase = await loadSupabase();
         const { error } = await supabase.auth.signInWithPassword({
           email: syntheticEmail,
           password,
@@ -169,6 +217,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
 
       async signOut(scope = "local") {
+        const supabase = await loadSupabase();
         await supabase.auth.signOut({ scope });
         setSelectedStoreId(null);
         if (mounted.current) {
@@ -184,6 +233,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async sendPasswordRecovery(email) {
         let error: unknown = null;
         try {
+          const supabase = await loadSupabase();
           const result = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
             redirectTo: `${allowedOrigin()}${AUTH_ROUTES.resetPassword}`,
           });
@@ -201,6 +251,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
 
       async updatePassword(password) {
+        const supabase = await loadSupabase();
         const { error } = await supabase.auth.updateUser({ password });
         if (error) {
           logAuthFailure("atualizar_senha");
@@ -209,6 +260,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
 
       async completeInitialPasswordChange(password) {
+        const supabase = await loadSupabase();
         const { error } = await supabase.auth.updateUser({ password });
         if (error) {
           logAuthFailure("atualizar_senha");
@@ -223,7 +275,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await refreshAuthContext();
       },
     };
-  }, [session, user, effectiveAuthContext, isInitializing, isRecoverySession, refreshAuthContext, signInWithEmail]);
+  }, [session, user, effectiveAuthContext, isInitializing, isRecoverySession, refreshAuthContext, signInWithEmail, needsAuth]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
