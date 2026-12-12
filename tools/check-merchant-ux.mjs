@@ -74,33 +74,16 @@ for (const path of criticalSurfaces) {
 }
 
 const shellSource = await readFile(merchantShellPath, "utf8");
+// Marcadores de presença do shell (hooks/componentes ligados): presença é
+// a verificação certa aqui — não há lista de objetos pra parsear.
 for (const required of [
   "useStoreScope",
   "StoreSwitcher",
   "Navegação principal",
-  "Início",
-  "Pedidos",
-  "Cozinha",
-  "Cardápio",
-  "Entregas",
-  "Clientes",
-  "WhatsApp",
-  "Relatórios",
-  "Recursos",
-  "Configurações",
   "useOrderRealtime",
   "NewOrderAlertControl",
 ]) {
   if (!shellSource.includes(required)) fail(merchantShellPath, `shell global sem marcador obrigatório: ${required}`);
-}
-
-for (const forbidden of [
-  '/app/loja/avaliacoes',
-  '/app/loja/financeiro',
-  '/app/loja/ajuda',
-  'label: "Plano',
-]) {
-  if (shellSource.includes(forbidden)) fail(merchantShellPath, `item não deve estar na navegação principal do lojista: ${forbidden}`);
 }
 
 // Navegação mobile: verificação ESTRUTURAL de NAV_ITEMS (não string
@@ -122,6 +105,7 @@ function parseNavItems(source) {
       body.match(new RegExp(`${name}:\\s*([A-Za-z0-9_]+)`))?.[1] ??
       null;
     items.push({
+      to: field("to"),
       label: field("label"),
       icon: field("icon"),
       section: field("section"),
@@ -134,6 +118,49 @@ const navItems = parseNavItems(shellSource);
 if (!navItems) {
   fail(merchantShellPath, "NAV_ITEMS não encontrado ou ilegível no shell global");
 } else {
+  // Navegação completa do lojista: verificação ESTRUTURAL sobre os campos
+  // parseados de NAV_ITEMS (antes era `includes` de cada rótulo no arquivo
+  // inteiro — um rótulo citado em comentário ou em outra superfície
+  // passava sem o item existir, e a lista proibida varria texto que não é
+  // navegação, como os casos especiais de isActive).
+  for (const requiredNav of [
+    { label: "Início", to: "/app/loja", section: "Operação" },
+    { label: "Pedidos", to: "/app/loja/pedidos", section: "Operação" },
+    { label: "Cozinha", to: "/app/loja/cozinha", section: "Operação" },
+    { label: "Cardápio", to: "/app/loja/cardapio", section: "Operação" },
+    { label: "Entregas", to: "/app/loja/entregas", section: "Operação" },
+    { label: "Clientes", to: "/app/loja/crescimento", section: "Gestão" },
+    { label: "WhatsApp", to: "/app/loja/whatsapp", section: "Gestão" },
+    { label: "Relatórios", to: "/app/loja/relatorios/entregas", section: "Gestão" },
+    { label: "Equipe", to: "/app/loja/equipe", section: "Gestão" },
+    { label: "Recursos", to: "/app/loja/modulos", section: "Conta" },
+    { label: "Configurações", to: "/app/loja/configuracoes", section: "Conta" },
+  ]) {
+    const found = navItems.some(
+      (item) =>
+        item.label === requiredNav.label &&
+        item.to === requiredNav.to &&
+        item.section === requiredNav.section,
+    );
+    if (!found) {
+      fail(
+        merchantShellPath,
+        `item de navegação obrigatório ausente ou alterado: ${requiredNav.label} (${requiredNav.to}, ${requiredNav.section})`,
+      );
+    }
+  }
+  // Áreas fora da navegação principal do lojista: a proibição vale pro
+  // DESTINO (campo `to`) e pro rótulo dos itens — não pro arquivo inteiro.
+  for (const item of navItems) {
+    for (const forbiddenTo of ["/app/loja/avaliacoes", "/app/loja/financeiro", "/app/loja/ajuda"]) {
+      if (item.to === forbiddenTo || item.to?.startsWith(`${forbiddenTo}/`)) {
+        fail(merchantShellPath, `item não deve estar na navegação principal do lojista: ${forbiddenTo}`);
+      }
+    }
+    if (item.label?.startsWith("Plano")) {
+      fail(merchantShellPath, `item não deve estar na navegação principal do lojista: label "${item.label}"`);
+    }
+  }
   const mobileItems = navItems.filter((item) => item.mobile);
   if (mobileItems.length !== 4) {
     fail(merchantShellPath, `mobile deve ter exatamente 4 itens primários antes de Mais; encontrado: ${mobileItems.length}`);
