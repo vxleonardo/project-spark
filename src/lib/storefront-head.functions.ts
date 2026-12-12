@@ -32,14 +32,20 @@ export const getPublicStorefrontHead = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     try {
       const { loadPublicStore, loadPublicCatalog } = await import("@/lib/storefront.server");
-      const store = await loadPublicStore(data.slug);
-      const catalog = await loadPublicCatalog(data.slug).catch((error: unknown) => {
+      // Loja e catalogo sao independentes (cada loader faz a propria RPC
+      // por slug + o proprio signMany): disparar os dois em paralelo corta
+      // uma onda sequencial do SSR, que e o TTFB da vitrine. A semantica
+      // de erro nao muda: falha do catalogo degrada pra vazio e falha da
+      // loja propaga pro catch externo (head generico), como antes.
+      const catalogPromise = loadPublicCatalog(data.slug).catch((error: unknown) => {
         console.error(
           "[storefront] head catalog unavailable",
           error instanceof Error ? error.message : "unknown",
         );
         return { categories: [], products: [] };
       });
+      const store = await loadPublicStore(data.slug);
+      const catalog = await catalogPromise;
       return { store, catalog };
     } catch (error) {
       const code =
