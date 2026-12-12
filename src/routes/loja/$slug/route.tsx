@@ -1,9 +1,16 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { createFileRoute, Link, notFound, Outlet, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { Store } from "lucide-react";
 import { z } from "zod";
 
-import { ThemedCustomerWizard } from "@/components/storefront/ThemedCustomerWizard";
+// O wizard de pedidos só aparece fora do contexto cardápio/carrinho (ex.:
+// checkout). Carregar sob demanda tira o wizard (e suas dependências) do
+// chunk inicial da vitrine, que todo visitante baixa só pra ver o cardápio.
+const ThemedCustomerWizard = lazy(() =>
+  import("@/components/storefront/ThemedCustomerWizard").then((m) => ({
+    default: m.ThemedCustomerWizard,
+  })),
+);
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { StorefrontSkeleton } from "@/components/feedback/Skeletons";
@@ -324,7 +331,9 @@ function StorefrontGate() {
   // Fora do cardápio/carrinho (ex.: checkout) sem contexto: aí sim o wizard.
   return (
     <>
-      <ThemedCustomerWizard segment={store.store.segment} />
+      <Suspense fallback={null}>
+        <ThemedCustomerWizard segment={store.store.segment} />
+      </Suspense>
       <div className="fixed inset-x-0 bottom-0 z-50 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <Button
           type="button"
