@@ -47,7 +47,20 @@ child.stderr.on("data", (chunk) => {
 
 const sleep = (ms) => new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
 
-async function request(path, timeoutMs = 8_000) {
+// Orcamentos de tempo do smoke (medidos na rodada 12:36 de 12/12/2026):
+// numa maquina lenta, o Vite frio leva ~20 s pra ficar pronto e a PRIMEIRA
+// renderizacao SSR passa de 30 s (otimizador de dependencias + compilacao);
+// a segunda ja cai pra ~10 s e as seguintes pra ~2 s. Com o teto antigo
+// (2,5 s por tentativa e 45 s no total), o waitForServer abortava a
+// primeira renderizacao no meio, o servidor registrava "Error: aborted"
+// (500) e o smoke reprovava sem nenhuma rota estar quebrada — falso
+// negativo provado duas vezes seguidas na mesma main que o CI aprovou.
+// Os tetos abaixo cobrem a partida a frio sem afrouxar nenhuma assercao:
+// status, corpo proibido e corpo vazio seguem identicos.
+const SERVER_READY_DEADLINE_MS = 180_000;
+const REQUEST_TIMEOUT_MS = 30_000;
+
+async function request(path, timeoutMs = REQUEST_TIMEOUT_MS) {
   return fetch(`${origin}${path}`, {
     redirect: "manual",
     signal: AbortSignal.timeout(timeoutMs),
@@ -56,13 +69,13 @@ async function request(path, timeoutMs = 8_000) {
 }
 
 async function waitForServer() {
-  const deadline = Date.now() + 45_000;
+  const deadline = Date.now() + SERVER_READY_DEADLINE_MS;
   while (Date.now() < deadline) {
     if (child.exitCode !== null) {
       throw new Error(`Servidor encerrou antes do smoke test.\n${output}`);
     }
     try {
-      const response = await request("/entrar/loja", 2_500);
+      const response = await request("/entrar/loja");
       if (response.status > 0) return;
     } catch {
       // Ainda inicializando.
