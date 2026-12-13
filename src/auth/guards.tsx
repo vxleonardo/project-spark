@@ -108,14 +108,35 @@ export function AuthContextErrorState({ signIn }: { signIn?: string }) {
   );
 }
 
+/**
+ * Contexto de acesso ainda carregando (ex.: a consulta acabou de ser
+ * disparada pelo login). Mostrar a tela de erro aqui criava um flash de
+ * "não conseguimos carregar o seu acesso" em logins saudáveis — o erro só
+ * aparece quando a carga terminou sem contexto.
+ */
+export function AuthContextLoadingState() {
+  return (
+    <div
+      className="flex min-h-screen flex-col items-center justify-center gap-5 bg-background px-6"
+      role="status"
+      aria-live="polite"
+    >
+      <BrandLogo lockup="horizontal" className="h-10 w-auto dark:brightness-0 dark:invert" />
+      <Loader2 className="size-8 animate-spin text-brand" aria-hidden />
+      <span className="text-sm font-medium text-muted-foreground">Carregando…</span>
+    </div>
+  );
+}
+
 export function RequireAuth({ children, signIn }: { children: ReactNode; signIn: string }) {
-  const { isAuthenticated, authContext, isInitializing } = useAuth();
+  const { isAuthenticated, authContext, isInitializing, isLoadingContext } = useAuth();
   const location = useLocation();
   if (isInitializing) return <AuthLoadingBoundary>{null}</AuthLoadingBoundary>;
   if (!isAuthenticated) {
     return <Navigate to={signIn} search={{ retorno: location.pathname }} replace />;
   }
   if (!authContext) {
+    if (isLoadingContext) return <AuthContextLoadingState />;
     return <AuthContextErrorState signIn={signIn} />;
   }
   if (!authContext.profile_active) {
@@ -131,8 +152,11 @@ export function RequireEnvironment({
   environment: AccountEnvironment;
   children: ReactNode;
 }) {
-  const { authContext } = useAuth();
-  if (!authContext) return <AuthContextErrorState />;
+  const { authContext, isLoadingContext } = useAuth();
+  if (!authContext) {
+    if (isLoadingContext) return <AuthContextLoadingState />;
+    return <AuthContextErrorState />;
+  }
   if (authContext.account_environment !== environment) {
     return <Navigate to={routeForContext(authContext)} replace />;
   }
@@ -152,12 +176,14 @@ export function RequirePasswordChangeCompleted({ children }: { children: ReactNo
 }
 
 export function PublicOnlyRoute({ children }: { children: ReactNode }) {
-  const { isAuthenticated, authContext, isInitializing } = useAuth();
+  const { isAuthenticated, authContext, isInitializing, isLoadingContext } = useAuth();
   if (isInitializing) return <AuthLoadingBoundary>{null}</AuthLoadingBoundary>;
   if (isAuthenticated && authContext) {
     return <Navigate to={routeForContext(authContext)} replace />;
   }
   if (isAuthenticated && !authContext) {
+    // Contexto ainda carregando (pós-login): esperar, sem flash de erro.
+    if (isLoadingContext) return <AuthContextLoadingState />;
     // Sessão válida sem contexto: mostrar o login de novo criava o ciclo
     // login → sem-acesso → login. Aqui a pessoa vê o erro e as saídas.
     return <AuthContextErrorState />;
