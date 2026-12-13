@@ -243,6 +243,45 @@ for (const imgTag of catalogSource.match(/<img[^>]*product\.image_url[^>]*>/g) ?
   }
 }
 
+// Cache de borda das páginas públicas (Ciclo 3): landing e vitrine são
+// conteúdo público anônimo e declaram a janela compartilhada de
+// public-page-cache.ts (a mesma da API pública de produto) — sem ela, o
+// runtime responde no-cache e TODA visita paga o SSR completo (TTFB de
+// 1,5–4,3 s medido no ar). O header NUNCA pode vazar pras rotas
+// transacionais da loja nem pra rota-mãe (que as irmãs herdariam).
+const pageCacheSource = await readFile(join(root, "src/lib/public-page-cache.ts"), "utf8");
+if (
+  !pageCacheSource.includes(
+    '"public, max-age=30, s-maxage=60, stale-while-revalidate=300"',
+  )
+) {
+  violations.push(
+    "public-page-cache.ts perdeu a janela de cache de borda aprovada (public, max-age=30, s-maxage=60, stale-while-revalidate=300)",
+  );
+}
+for (const publicPage of ["src/routes/index.tsx", "src/routes/loja/$slug/index.tsx"]) {
+  const source = await readFile(join(root, publicPage), "utf8");
+  if (!source.includes("PUBLIC_PAGE_CACHE_CONTROL")) {
+    violations.push(
+      `${publicPage}: página pública sem o cache de borda (PUBLIC_PAGE_CACHE_CONTROL) — toda visita volta a pagar o SSR completo`,
+    );
+  }
+}
+for (const transactional of [
+  "src/routes/loja/$slug/route.tsx",
+  "src/routes/loja/$slug/carrinho.tsx",
+  "src/routes/loja/$slug/checkout.tsx",
+  "src/routes/loja/$slug/pedido-enviado.tsx",
+  "src/routes/loja/$slug/acompanhar.tsx",
+]) {
+  const source = await readFile(join(root, transactional), "utf8");
+  if (source.includes("PUBLIC_PAGE_CACHE_CONTROL")) {
+    violations.push(
+      `${transactional}: rota transacional NÃO pode usar o cache de borda público (PUBLIC_PAGE_CACHE_CONTROL)`,
+    );
+  }
+}
+
 if (violations.length > 0) {
   console.error("Storefront UX guard falhou:\n");
   for (const violation of violations) console.error(`- ${violation}`);

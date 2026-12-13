@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 
 import { CartBar } from "@/components/storefront/CartBar";
+import { PUBLIC_PAGE_CACHE_CONTROL } from "@/lib/public-page-cache";
 import { OrderingContextBar } from "@/components/storefront/OrderingContextBar";
 // O configurador (Sheet/Dialog internos, cotações e adicionais) só é
 // necessário quando o cliente abre um item: carregar sob demanda tira
@@ -74,6 +75,12 @@ type MerchandisedProduct = CatalogProduct & {
 };
 
 export const Route = createFileRoute("/loja/$slug/")({
+  // Só a vitrine (folha desta rota): cache de borda curto pro documento
+  // público — o cliente revalida loja/catálogo ao montar, então o HTML em
+  // cache só acelera head/primeira pintura. As irmãs transacionais
+  // (carrinho, checkout, pedido-enviado, acompanhar) NÃO herdam: o header
+  // mora aqui, não na rota-mãe. Ver @/lib/public-page-cache.
+  headers: () => ({ "Cache-Control": PUBLIC_PAGE_CACHE_CONTROL }),
   component: StorefrontPage,
 });
 

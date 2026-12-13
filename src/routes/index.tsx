@@ -18,12 +18,17 @@ import {
   type PublicPlan,
   type PublicUsageBilling,
 } from "@/lib/marketing.functions";
+import { PUBLIC_PAGE_CACHE_CONTROL } from "@/lib/public-page-cache";
 import { OG_IMAGE_PATH, PUBLIC_SITE_ORIGIN, absoluteUrl } from "@/lib/site.functions";
 
 const description =
   "Venda pelo seu cardápio e organize pedidos, cozinha, entregas e clientes em um só lugar com a Comandiva.";
 
 export const Route = createFileRoute("/")({
+  // Página pública anônima: cache de borda curto (mesma janela da API
+  // pública de produto) em vez do no-cache global do runtime — o TTFB do
+  // SSR deixava de ser pago a cada visita. Ver @/lib/public-page-cache.
+  headers: () => ({ "Cache-Control": PUBLIC_PAGE_CACHE_CONTROL }),
   loader: () => getLandingData(),
   component: Home,
   // Estados próprios da rota (E-03): a espera tem skeleton com a marca e
