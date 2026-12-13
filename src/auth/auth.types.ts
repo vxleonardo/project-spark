@@ -29,6 +29,7 @@ export interface AuthState {
   user: User | null;
   authContext: AuthContextData | null;
   isInitializing: boolean;
+  isLoadingContext: boolean;
   isAuthenticated: boolean;
   requiresPasswordChange: boolean;
   isRecoverySession: boolean;

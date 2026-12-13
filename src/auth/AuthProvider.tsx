@@ -74,10 +74,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [authContext, selectedStoreId]);
 
+  const contextLoads = useRef(0);
+  const [isLoadingContext, setIsLoadingContext] = useState(false);
+
   const refreshAuthContext = useCallback(async () => {
-    const next = await loadAuthContext();
-    if (mounted.current) setAuthContext(next);
-    return next;
+    contextLoads.current += 1;
+    if (mounted.current) setIsLoadingContext(true);
+    try {
+      const next = await loadAuthContext();
+      if (mounted.current) setAuthContext(next);
+      return next;
+    } finally {
+      contextLoads.current -= 1;
+      if (mounted.current && contextLoads.current <= 0) setIsLoadingContext(false);
+    }
   }, []);
 
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -181,6 +191,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       authContext: effectiveAuthContext,
       isInitializing: needsAuth && isInitializing,
+      isLoadingContext,
       isAuthenticated: Boolean(session),
       requiresPasswordChange: effectiveAuthContext?.requires_password_change === true,
       isRecoverySession,
@@ -275,7 +286,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await refreshAuthContext();
       },
     };
-  }, [session, user, effectiveAuthContext, isInitializing, isRecoverySession, refreshAuthContext, signInWithEmail, needsAuth]);
+  }, [session, user, effectiveAuthContext, isInitializing, isLoadingContext, isRecoverySession, refreshAuthContext, signInWithEmail, needsAuth]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
