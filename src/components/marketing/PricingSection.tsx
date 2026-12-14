@@ -1,6 +1,7 @@
 import { Check, Sparkles } from "lucide-react";
 
 import { PlanCatalog } from "@/components/billing/PlanCatalog";
+import { Reveal } from "@/components/motion/Reveal";
 import type { PublicPlan, PublicUsageBilling } from "@/lib/marketing.functions";
 
 export function formatBrlCents(cents: number, currency: string): string {
@@ -29,7 +30,7 @@ export function PricingSection({
   return (
     <section id="planos" className="px-4 py-24 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1240px]">
-        <div className="max-w-3xl">
+        <Reveal className="max-w-3xl">
           <h2 className="font-condensed text-5xl font-extrabold uppercase leading-[0.92] tracking-[-0.01em] text-foreground sm:text-6xl">
             Preço na mesa, sem letra miúda
           </h2>
@@ -56,11 +57,11 @@ export function PricingSection({
               </span>
             ) : null}
           </div>
-        </div>
+        </Reveal>
 
-        <div className="mt-10">
+        <Reveal className="mt-10">
           <PlanCatalog plans={plans} context="marketing" />
-        </div>
+        </Reveal>
 
         <p className="mt-6 max-w-3xl text-sm leading-6 text-foreground/65">
           Os valores, limites e recursos exibidos aqui são carregados do catálogo comercial atual
