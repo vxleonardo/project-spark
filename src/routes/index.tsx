@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { BrandLogo, BrandSymbol } from "@/components/brand/BrandLogo";
+import { Reveal } from "@/components/motion/Reveal";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { formatBrlCents, PricingSection } from "@/components/marketing/PricingSection";
 import { ProductMock } from "@/components/marketing/ProductMock";
@@ -74,7 +75,7 @@ export const Route = createFileRoute("/")({
  */
 
 const ctaClass =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-foreground bg-brand px-6 text-sm font-extrabold text-brand-foreground transition hover:bg-brand-strong";
+  "icon-nudge inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-foreground bg-brand px-6 text-sm font-extrabold text-brand-foreground transition hover:bg-brand-strong";
 
 type Step = { number: string; title: string; text: string };
 
@@ -352,22 +353,23 @@ function LandingContent({
               </div>
             </div>
 
-            <p className="mx-auto mt-16 max-w-3xl font-condensed text-3xl font-bold leading-[1.02] tracking-[-0.01em] text-foreground sm:mt-24 sm:text-5xl">
+            <Reveal as="p" className="mx-auto mt-16 max-w-3xl font-condensed text-3xl font-bold leading-[1.02] tracking-[-0.01em] text-foreground sm:mt-24 sm:text-5xl">
               A Comandiva transforma visita em pedido: seu cardápio vendendo, sua cozinha e suas
               entregas no mesmo lugar.
-            </p>
+            </Reveal>
           </div>
         </section>
 
         {/* Como funciona — 3 cards, verbo curto, uma frase. */}
         <section id="como-funciona" className="px-4 py-24 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-[1240px]">
-            <h2 className="font-condensed text-5xl font-extrabold uppercase leading-[0.92] tracking-[-0.01em] sm:text-6xl">
+            <Reveal as="h2" className="font-condensed text-5xl font-extrabold uppercase leading-[0.92] tracking-[-0.01em] sm:text-6xl">
               Como funciona
-            </h2>
+            </Reveal>
             <div className="mt-10 grid gap-4 md:grid-cols-3">
-              {steps.map((step) => (
-                <article
+              {steps.map((step, index) => (
+                <Reveal as="article"
+                  delay={index * 90}
                   key={step.number}
                   className="rounded-[1.75rem] border border-foreground bg-card p-7"
                 >
@@ -378,7 +380,7 @@ function LandingContent({
                     {step.title}
                   </h3>
                   <p className="mt-3 text-[15px] leading-6 text-foreground/65">{step.text}</p>
-                </article>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -387,14 +389,15 @@ function LandingContent({
         {/* Capacidades — grade 2×2, um card na cor plena da marca. */}
         <section id="recursos" className="px-4 py-24 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-[1240px]">
-            <h2 className="max-w-3xl font-condensed text-5xl font-extrabold uppercase leading-[0.92] tracking-[-0.01em] sm:text-6xl">
+            <Reveal as="h2" className="max-w-3xl font-condensed text-5xl font-extrabold uppercase leading-[0.92] tracking-[-0.01em] sm:text-6xl">
               Tudo da operação, sem ferramenta sobrando
-            </h2>
+            </Reveal>
             <div className="mt-10 grid gap-4 md:grid-cols-2">
-              {capabilities.map((item) => {
+              {capabilities.map((item, index) => {
                 const Icon = item.icon;
                 return (
-                  <article
+                  <Reveal as="article"
+                    delay={index * 90}
                     key={item.title}
                     data-filled={item.filled || undefined}
                     className={
@@ -424,7 +427,7 @@ function LandingContent({
                     >
                       {item.text}
                     </p>
-                  </article>
+                  </Reveal>
                 );
               })}
             </div>
@@ -440,8 +443,9 @@ function LandingContent({
               Perguntas de quem tem restaurante
             </h2>
             <div className="mt-10 grid gap-4 md:grid-cols-2">
-              {objections.map((item) => (
-                <article
+              {objections.map((item, index) => (
+                <Reveal as="article"
+                  delay={index * 90}
                   key={item.question}
                   className="rounded-[1.75rem] border border-foreground bg-card p-7 sm:p-8"
                 >
@@ -449,7 +453,7 @@ function LandingContent({
                     {item.question}
                   </h3>
                   <p className="mt-3 text-[15px] leading-6 text-foreground/65">{item.answer}</p>
-                </article>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -481,7 +485,7 @@ function LandingContent({
 
         {/* Pôster final: afirmação gigante + o mesmo CTA. */}
         <section className="px-4 pb-24 pt-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-[1240px] text-center">
+          <Reveal className="mx-auto max-w-[1240px] text-center">
             <h2 className="mx-auto max-w-5xl font-condensed text-[clamp(2.8rem,8vw,6rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.01em]">
               Seu cardápio. Suas vendas. Suas regras.
             </h2>
@@ -491,7 +495,7 @@ function LandingContent({
               </Link>
             </div>
             <p className="mt-4 text-sm text-foreground/65">Sem compromisso no plano gratuito.</p>
-          </div>
+          </Reveal>
         </section>
       </main>
 
